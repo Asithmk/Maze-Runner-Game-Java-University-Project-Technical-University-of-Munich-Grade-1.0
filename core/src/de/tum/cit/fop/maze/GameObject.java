@@ -22,7 +22,7 @@ public abstract class GameObject {
         return objectId;
     }
 
-    public boolean isHasCollision() {
+    public boolean hasCollision() {
         return hasCollision;
     }
 
