@@ -1,11 +1,16 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -18,6 +23,9 @@ public class GameScreen implements Screen {
     private final BitmapFont font;
 
     private float sinusInput = 0f;
+
+    private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid
+
 
     /**
      * Constructor for GameScreen. Sets up the camera and font.
@@ -37,6 +45,24 @@ public class GameScreen implements Screen {
     }
 
 
+
+    public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
+        GameScreen gameScreen = new GameScreen(game);
+        FileHandle file = Gdx.files.absolute(loadPath);
+        String text = file.readString();
+        for (String line : text.split("\n")) {
+            System.out.println(line);
+            String[] splitLine = line.split("=");
+            GridPos gPos = GridPos.fromString(splitLine[0]);
+            System.out.println(gPos);
+            GameObject obj = GameObject.fromId(Integer.parseInt(splitLine[1].substring(0,splitLine[1].length()-1)),gPos.x(),gPos.y());
+            if (obj instanceof StaticGameObject)
+                gameScreen.grid.put(gPos,(StaticGameObject) obj);
+        }
+        return gameScreen;
+    }
+
+
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
@@ -45,7 +71,7 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
-        ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
+        ScreenUtils.clear(0.8f, 0, 0, 1); // Clear the screen
 
         camera.update(); // Update the camera
 
@@ -70,6 +96,16 @@ public class GameScreen implements Screen {
                 64,
                 128
         );
+        for (StaticGameObject obj : grid.values()) {
+            game.getSpriteBatch().draw(
+                    obj.getTexture(0),
+                    (float)obj.getIntX()*32,
+                    (float)obj.getIntY()*32,
+                    32.0f,
+                    32.0f
+            );
+        }
+
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
     }

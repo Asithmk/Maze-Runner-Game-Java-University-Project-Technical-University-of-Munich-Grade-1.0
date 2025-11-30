@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
+import com.badlogic.gdx.math.Rectangle;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -49,10 +50,9 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
+        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
-
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -71,10 +71,11 @@ public class MazeRunnerGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
-        this.setScreen(new GameScreen(this)); // Set the current screen to GameScreen
+        this.setScreen(GameScreen.fromFilePath(this,"C:\\Users\\Simon\\IdeaProjects\\fopws2526projectfop-legionzero\\maps\\level-1.properties")); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
+
         }
     }
 
