@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -24,7 +25,9 @@ public class GameScreen implements Screen {
 
     private float sinusInput = 0f;
 
-    private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid
+    private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid for StaticGameObjects
+
+    private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
 
     /**
@@ -58,6 +61,8 @@ public class GameScreen implements Screen {
             GameObject obj = GameObject.fromId(Integer.parseInt(splitLine[1].substring(0,splitLine[1].length()-1)),gPos.x(),gPos.y());
             if (obj instanceof StaticGameObject)
                 gameScreen.grid.put(gPos,(StaticGameObject) obj);
+            else if (obj instanceof DynamicGameObject)
+                gameScreen.dynamicObjects.add((DynamicGameObject)obj);
         }
         return gameScreen;
     }
@@ -71,7 +76,7 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
-        ScreenUtils.clear(0.8f, 0, 0, 1); // Clear the screen
+        ScreenUtils.clear(0.5f, 0.5f, 0, 1); // Clear the screen
 
         camera.update(); // Update the camera
 

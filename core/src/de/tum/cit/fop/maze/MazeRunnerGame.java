@@ -71,7 +71,7 @@ public class MazeRunnerGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
-        this.setScreen(GameScreen.fromFilePath(this,"C:\\Users\\Simon\\IdeaProjects\\fopws2526projectfop-legionzero\\maps\\level-1.properties")); // Set the current screen to GameScreen
+        this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;

@@ -23,4 +23,11 @@ public record GridPos(
         return "X:"+x+", Y:"+y;
     }
 
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj.getClass() != getClass()) return false;
+        GridPos gp = (GridPos)obj;
+        return (x == gp.x && y == gp.y);
+    }
+
 }
