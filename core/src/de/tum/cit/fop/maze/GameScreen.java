@@ -6,6 +6,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
@@ -28,6 +29,12 @@ public class GameScreen implements Screen {
     private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid for StaticGameObjects
 
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
+
+    private Player player;
+
+    private float cameraTransition = 0f;
+    private Vector3 cameraOrigin;
+    private Vector3 cameraDest;
 
 
     /**
@@ -54,19 +61,39 @@ public class GameScreen implements Screen {
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
         for (String line : text.split("\n")) {
-            System.out.println(line);
             String[] splitLine = line.split("=");
             GridPos gPos = GridPos.fromString(splitLine[0]);
-            System.out.println(gPos);
-            GameObject obj = GameObject.fromId(Integer.parseInt(splitLine[1].substring(0,splitLine[1].length()-1)),gPos.x(),gPos.y());
+            GameObject obj = GameObject.fromId(gameScreen, Integer.parseInt(splitLine[1].strip()),gPos.x(),gPos.y());
             if (obj instanceof StaticGameObject)
                 gameScreen.grid.put(gPos,(StaticGameObject) obj);
+            else if (obj instanceof Player)
+                gameScreen.player = ((Player)obj);
             else if (obj instanceof DynamicGameObject)
-                gameScreen.dynamicObjects.add((DynamicGameObject)obj);
+                gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
         }
         return gameScreen;
     }
 
+
+    public void updateCameraPos(float delta) {
+        camera.update(); // Update the camera
+        Vector3 playerPos = new Vector3(player.getIntX()*32,player.getIntY()*32,0);
+        //Vector3 newCamPos = new Vector3(0,1,0);
+        if (!playerPos.equals(cameraDest)) {
+            cameraDest = playerPos;
+            cameraOrigin = camera.position.cpy();
+            cameraTransition = 0.0f;
+        }
+        if (cameraTransition < 1f) {
+            cameraTransition = Math.min(cameraTransition+delta*Constants.CAM_SPEED,1.0f);
+        }
+        if (cameraTransition >= 1) {
+            camera.position.set(cameraDest);
+            cameraOrigin = null;
+        } else {
+            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest,cameraTransition, Interpolation.fastSlow));
+        }
+    }
 
     // Screen interface methods with necessary functionality
     @Override
@@ -76,10 +103,13 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
+        player.handleInputs();
+        player.tick(delta);
+
         ScreenUtils.clear(0.5f, 0.5f, 0, 1); // Clear the screen
 
-        camera.update(); // Update the camera
 
+        updateCameraPos(delta);
         // Move text in a circular path to have an example of a moving object
         sinusInput += delta;
         float textX = (float) (camera.position.x + Math.sin(sinusInput) * 100);
@@ -91,16 +121,17 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
 
         // Render the text
-        font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
+        //font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
         // Draw the character next to the text :) / We can reuse sinusInput here
-        game.getSpriteBatch().draw(
-                game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                textX - 96,
-                textY - 64,
-                64,
-                128
-        );
+//        game.getSpriteBatch().draw(
+//                game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
+//                textX - 96,
+//                textY - 64,
+//                64,
+//                128
+//        );
+
         for (StaticGameObject obj : grid.values()) {
             game.getSpriteBatch().draw(
                     obj.getTexture(0),
@@ -110,6 +141,19 @@ public class GameScreen implements Screen {
                     32.0f
             );
         }
+
+        player.draw(game.getSpriteBatch());
+
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            game.getSpriteBatch().draw(
+                    game.getCharacterDownAnimation().getKeyFrame(sinusInput,true),
+                    dynObj.getIntX()*32,
+                    dynObj.getIntY()*32,
+                    32.0f,
+                    36.0f
+            );
+        }
+
 
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
@@ -139,6 +183,24 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+    }
+
+    public DynamicGameObject getObjAt(GridPos gp) {
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            if (dynObj.getGridPos().equals(gp)) {
+                return dynObj;
+            }
+        }
+        return null;
+    }
+
+
+    public boolean isPosEmpty(GridPos gp) {
+        if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
+            return false;
+        }
+
+        return (getObjAt(gp) == null);
     }
 
     // Additional methods and logic can be added as needed for the game screen

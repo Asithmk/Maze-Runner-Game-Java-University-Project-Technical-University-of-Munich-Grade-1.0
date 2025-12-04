@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
@@ -7,9 +8,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
  */
 public abstract class GameObject {
 
-    public GameObject(int objId, boolean hasCollision) {
+    public GameObject(GameScreen gameScreen, int objId, boolean hasCollision) {
         objectId = objId;
         this.hasCollision = hasCollision;
+        this.gameScreen = gameScreen;
     }
 
     private final int objectId;
@@ -17,6 +19,8 @@ public abstract class GameObject {
     Consider changing hasCollision to an Interface -> Collidable
      */
     private final boolean hasCollision;
+
+    protected final GameScreen gameScreen;
 
     public int getObjectId() {
         return objectId;
@@ -26,16 +30,20 @@ public abstract class GameObject {
         return hasCollision;
     }
 
+
+
+
     public abstract int getIntX();
     public abstract int getIntY();
+    public abstract GridPos getGridPos();
 
-    public static GameObject fromId(int objId, int initX, int initY) {
+    public static GameObject fromId(GameScreen gameScreen, int objId, int initX, int initY) {
         switch (objId) {
             case 0:
-                MazeWall wall = new MazeWall(initX,initY);
+                MazeWall wall = new MazeWall(gameScreen,initX,initY);
                 return wall;
             case 1:
-                return null;
+                return new Player(gameScreen,initX,initY);
             default:
                 System.err.println("Could not find an object for id: "+objId);
                 return null;
@@ -44,6 +52,8 @@ public abstract class GameObject {
     }
 
     public abstract TextureRegion getTexture(long millis);
+    public void tick(float delta) {};
+    public abstract void draw(SpriteBatch batch);
 
 
 
