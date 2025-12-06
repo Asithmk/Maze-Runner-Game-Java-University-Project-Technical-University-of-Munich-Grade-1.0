@@ -13,25 +13,27 @@ public abstract class DynamicGameObject extends GameObject {
     private int posY;
 
 
+    /**
+     * Default Constructor
+     * @param gameScreen: GameScreen with which the DynamicGameObject is associated
+     * @param objId: The id w.r.t. the given id to object table
+     * @param hasCollision: If the dynamic game object can collide with other objects
+     * @param x: the initial x position
+     * @param y: the initial y position
+     */
     public DynamicGameObject(GameScreen gameScreen, int objId, boolean hasCollision, int x, int y) {
         super(gameScreen, objId, hasCollision);
         posX = x;
         posY = y;
     }
+    
 
-    public float getX() {
-        return posX;
-    }
-
-    public void setX(int posX) {
+    public void setIntX(int posX) {
         this.posX = posX;
     }
 
-    public int getY() {
-        return posY;
-    }
 
-    public void setY(int posY) {
+    public void setIntY(int posY) {
         this.posY = posY;
     }
 

@@ -37,6 +37,14 @@ public abstract class GameObject {
     public abstract int getIntY();
     public abstract GridPos getGridPos();
 
+    /**
+     * Returns an object of one of its subclasses, which is determined by the given objID
+     * @param gameScreen: Passed to specific constructor
+     * @param objId: Used for chosing the right Class
+     * @param initX: Passed to specific constructor
+     * @param initY: Passed to specific constructor
+     * @return a new GameObject matching the specified objID
+     */
     public static GameObject fromId(GameScreen gameScreen, int objId, int initX, int initY) {
         switch (objId) {
             case 0:

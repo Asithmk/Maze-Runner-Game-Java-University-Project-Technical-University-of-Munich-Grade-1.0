@@ -23,13 +23,23 @@ public class Player extends DynamicGameObject {
     private boolean isSprinting = false;
 
 
-
+    /**
+     * Default constructor for the player. Call super constructors with position and the gamescreen object
+     * @param gameScreen: The game screen, with which the player will be associated
+     * @param startX: The initial x position
+     * @param startY: the initial y position
+     */
     public Player(GameScreen gameScreen, int startX, int startY) {
         super(gameScreen, 1, true, startX, startY);
     }
 
+    /**
+     * Returns the current texture by receiving it from the static Animations class
+     * @param _millis: Not used yet
+     * @return TextureRegion specific to player status
+     */
     @Override
-    public TextureRegion getTexture(long millis) {
+    public TextureRegion getTexture(long _millis) {
         return Animations.getPlayerAnimation(facing).getKeyFrame(partialDistanceWalked * Animations.CHARACTER_WALK_FRAME_DURATION*4);
     }
 
@@ -45,13 +55,17 @@ public class Player extends DynamicGameObject {
             if (partialDistanceWalked >= 1.0f) {
                 partialDistanceWalked = 0.0f;
                 GridPos newPos = getNewPos();
-                this.setX(newPos.x());
-                this.setY(newPos.y());
+                this.setIntX(newPos.x());
+                this.setIntY(newPos.y());
 
             }
         }
     }
 
+    /**
+     * Draw the player on the spritebatch, while interpolating between start and end positions during movement via partialDistanceWalked
+     * @param batch: The SpriteBatch, which is drawn on
+     */
     @Override
     public void draw(SpriteBatch batch) {
         GridPos newPos = getNewPos();
@@ -75,6 +89,10 @@ public class Player extends DynamicGameObject {
     }
 
 
+    /**
+     * Calculates the new position which the player will reach after finishing his movement
+     * @return GridPos with coords of new Position
+     */
     public GridPos getNewPos() {
         int newX = switch(facing) {
             case LEFT-> getIntX()-1;
@@ -90,7 +108,7 @@ public class Player extends DynamicGameObject {
     }
 
     /**
-     * Should be called once per frame, to update the movement direction and status.1
+     * Should be called once per frame, to update the movement direction and status.
      */
     public void handleInputs() {
         isSprinting = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
