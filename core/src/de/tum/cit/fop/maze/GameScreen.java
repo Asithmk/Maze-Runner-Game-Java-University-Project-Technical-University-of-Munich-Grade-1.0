@@ -22,6 +22,7 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
     private final BitmapFont font;
+    private HUD hud;
 
     private float sinusInput = 0f;
 
@@ -37,6 +38,7 @@ public class GameScreen implements Screen {
      */
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
+        this.hud=new HUD();
 
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
@@ -113,10 +115,22 @@ public class GameScreen implements Screen {
 
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
+        if(hud!=null){
+            hud.updateHealth(100f,100f);
+            hud.updateScore(0);
+           // hud.updateTime(300);
+            hud.updateLivesAndKeys(3, 0, 5);
+            hud.updateExitDirection(0f);
+            hud.render(delta);
+
+        }
     }
 
     @Override
     public void resize(int width, int height) {
+        if(hud!=null){
+            hud.resize(width, height);
+        }
         camera.setToOrtho(false);
     }
 
@@ -139,7 +153,11 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        if(hud!=null){
+            hud.dispose();
+        }
     }
 
     // Additional methods and logic can be added as needed for the game screen
+
 }
