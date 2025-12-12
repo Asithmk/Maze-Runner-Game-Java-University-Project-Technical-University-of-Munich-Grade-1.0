@@ -56,6 +56,8 @@ public class GameScreen implements Screen {
 
 
 
+
+
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
         GameScreen gameScreen = new GameScreen(game);
         FileHandle file = Gdx.files.absolute(loadPath);
@@ -64,12 +66,14 @@ public class GameScreen implements Screen {
             String[] splitLine = line.split("=");
             GridPos gPos = GridPos.fromString(splitLine[0]);
             GameObject obj = GameObject.fromId(gameScreen, Integer.parseInt(splitLine[1].strip()),gPos.x(),gPos.y());
-            if (obj instanceof StaticGameObject)
-                gameScreen.grid.put(gPos,(StaticGameObject) obj);
-            else if (obj instanceof Player)
-                gameScreen.player = ((Player)obj);
-            else if (obj instanceof DynamicGameObject)
+            if (obj instanceof StaticGameObject) {
+                gameScreen.grid.put(gPos, (StaticGameObject) obj);
+                if (obj instanceof EntryPoint) {
+                    gameScreen.player = ((Player) GameObject.fromId(gameScreen, 6, gPos.x(), gPos.y()));
+                }
+            } else if (obj instanceof DynamicGameObject) {
                 gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
+            }
         }
         return gameScreen;
     }
@@ -95,6 +99,11 @@ public class GameScreen implements Screen {
         }
     }
 
+    public void removeStaticObjectFromGrid(StaticGameObject obj) {
+        if (grid.get(obj.getGridPos()) != null) {
+            grid.remove(obj.getGridPos());
+        }
+    }
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
@@ -194,6 +203,12 @@ public class GameScreen implements Screen {
         return null;
     }
 
+    public void touchAt(GridPos gp,DynamicGameObject toucher) {
+        StaticGameObject stObj = grid.get(gp);
+        if (stObj instanceof Touchable) {
+            ((Touchable)stObj).touch(toucher);
+        }
+    }
 
     public boolean isPosEmpty(GridPos gp) {
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {

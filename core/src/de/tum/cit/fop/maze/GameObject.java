@@ -51,6 +51,12 @@ public abstract class GameObject {
                 MazeWall wall = new MazeWall(gameScreen,initX,initY);
                 return wall;
             case 1:
+                return new EntryPoint(gameScreen,initX,initY);
+            case 2:
+                return new ExitPoint(gameScreen,initX,initY);
+            case 3:
+                return new RatTrap(gameScreen,initX,initY);
+            case 6:
                 return new Player(gameScreen,initX,initY);
             default:
                 System.err.println("Could not find an object for id: "+objId);

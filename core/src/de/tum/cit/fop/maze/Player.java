@@ -5,7 +5,10 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-public class Player extends DynamicGameObject {
+/**
+ * The controllable character which has to find keys, evade / fight enemies and conquer the game!
+ */
+public class Player extends DynamicGameObject implements Sufferable {
 
     /**
      * The current direction the player is facing. If the player is walking, this is the direction they are walking towards
@@ -22,6 +25,17 @@ public class Player extends DynamicGameObject {
 
     private boolean isSprinting = false;
 
+    /**
+     * The amount of hearts the player currently has
+     */
+    private int hearts = 3;
+
+    /**
+     * Whether the player is holding the key
+     */
+    private boolean hasKey = false;
+
+
 
     /**
      * Default constructor for the player. Call super constructors with position and the gamescreen object
@@ -30,7 +44,7 @@ public class Player extends DynamicGameObject {
      * @param startY: the initial y position
      */
     public Player(GameScreen gameScreen, int startX, int startY) {
-        super(gameScreen, 1, true, startX, startY);
+        super(gameScreen, 6, true, startX, startY);
     }
 
     /**
@@ -57,7 +71,7 @@ public class Player extends DynamicGameObject {
                 GridPos newPos = getNewPos();
                 this.setIntX(newPos.x());
                 this.setIntY(newPos.y());
-
+                gameScreen.touchAt(newPos,this);
             }
         }
     }
@@ -137,8 +151,10 @@ public class Player extends DynamicGameObject {
     }
 
 
-
-
-
-
+    @Override
+    public void takeDamage(int amount) {
+        hearts -= amount;
+        if (hearts <= 0) hearts = 0;
+        // TODO: End game here
+    }
 }
