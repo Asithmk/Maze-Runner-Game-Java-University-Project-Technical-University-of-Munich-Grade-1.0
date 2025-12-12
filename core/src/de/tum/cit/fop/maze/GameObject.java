@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
@@ -7,9 +8,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
  */
 public abstract class GameObject {
 
-    public GameObject(int objId, boolean hasCollision) {
+    public GameObject(GameScreen gameScreen, int objId, boolean hasCollision) {
         objectId = objId;
         this.hasCollision = hasCollision;
+        this.gameScreen = gameScreen;
     }
 
     private final int objectId;
@@ -17,6 +19,8 @@ public abstract class GameObject {
     Consider changing hasCollision to an Interface -> Collidable
      */
     private final boolean hasCollision;
+
+    protected final GameScreen gameScreen;
 
     public int getObjectId() {
         return objectId;
@@ -26,16 +30,34 @@ public abstract class GameObject {
         return hasCollision;
     }
 
+
+
+
     public abstract int getIntX();
     public abstract int getIntY();
+    public abstract GridPos getGridPos();
 
-    public static GameObject fromId(int objId, int initX, int initY) {
+    /**
+     * Returns an object of one of its subclasses, which is determined by the given objID
+     * @param gameScreen: Passed to specific constructor
+     * @param objId: Used for chosing the right Class
+     * @param initX: Passed to specific constructor
+     * @param initY: Passed to specific constructor
+     * @return a new GameObject matching the specified objID
+     */
+    public static GameObject fromId(GameScreen gameScreen, int objId, int initX, int initY) {
         switch (objId) {
             case 0:
-                MazeWall wall = new MazeWall(initX,initY);
+                MazeWall wall = new MazeWall(gameScreen,initX,initY);
                 return wall;
             case 1:
-                return null;
+                return new EntryPoint(gameScreen,initX,initY);
+            case 2:
+                return new ExitPoint(gameScreen,initX,initY);
+            case 3:
+                return new RatTrap(gameScreen,initX,initY);
+            case 6:
+                return new Player(gameScreen,initX,initY);
             default:
                 System.err.println("Could not find an object for id: "+objId);
                 return null;
@@ -44,6 +66,8 @@ public abstract class GameObject {
     }
 
     public abstract TextureRegion getTexture(long millis);
+    public void tick(float delta) {};
+    public abstract void draw(SpriteBatch batch);
 
 
 
