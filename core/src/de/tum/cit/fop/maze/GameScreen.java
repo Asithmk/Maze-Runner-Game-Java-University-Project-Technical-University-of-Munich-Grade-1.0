@@ -33,6 +33,9 @@ public class GameScreen implements Screen {
 
     private Player player;
 
+    private int maxX;
+    private int maxY;
+
     private float cameraTransition = 0f;
     private Vector3 cameraOrigin;
     private Vector3 cameraDest;
@@ -64,9 +67,13 @@ public class GameScreen implements Screen {
         GameScreen gameScreen = new GameScreen(game);
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
+        int maxX,maxY;
+        maxX = maxY = 0;
         for (String line : text.split("\n")) {
             String[] splitLine = line.split("=");
             GridPos gPos = GridPos.fromString(splitLine[0]);
+            if (gPos.x() > maxX) maxX = gPos.x();
+            if (gPos.y() > maxY) maxY = gPos.y();
             GameObject obj = GameObject.fromId(gameScreen, Integer.parseInt(splitLine[1].strip()),gPos.x(),gPos.y());
             if (obj instanceof StaticGameObject) {
                 gameScreen.grid.put(gPos, (StaticGameObject) obj);
@@ -77,6 +84,8 @@ public class GameScreen implements Screen {
                 gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
             }
         }
+        gameScreen.maxX = maxX;
+        gameScreen.maxY = maxY;
         return gameScreen;
     }
 
@@ -118,30 +127,14 @@ public class GameScreen implements Screen {
         player.tick(delta);
 
         ScreenUtils.clear(0.5f, 0.5f, 0, 1); // Clear the screen
-
-
         updateCameraPos(delta);
-        // Move text in a circular path to have an example of a moving object
-        sinusInput += delta;
-        float textX = (float) (camera.position.x + Math.sin(sinusInput) * 100);
-        float textY = (float) (camera.position.y + Math.cos(sinusInput) * 100);
 
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
 
-        // Render the text
-        //font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
-        // Draw the character next to the text :) / We can reuse sinusInput here
-//        game.getSpriteBatch().draw(
-//                game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-//                textX - 96,
-//                textY - 64,
-//                64,
-//                128
-//        );
 
         for (StaticGameObject obj : grid.values()) {
             game.getSpriteBatch().draw(
@@ -165,15 +158,12 @@ public class GameScreen implements Screen {
             );
         }
 
-
-
         game.getSpriteBatch().end(); // Important to call this after drawing everything
         if(hud!=null){
-            hud.updateHealth(100f,100f);
+            hud.updateLivesAndKeys(player.getHearts(),0,1);
             hud.updateScore(0);
            // hud.updateTime(300);
-            hud.updateLivesAndKeys(3, 0, 5);
-            hud.updateExitDirection(0f);
+            hud.updateExitDirection(90f);
             hud.render(delta);
 
         }
@@ -227,7 +217,13 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Checks if the given position is currently free / not occupied
+     * @param gp: The gridPos of question
+     * @return: Whether the gridPos is empty and can possibly be moved to. Returns false if off map
+     */
     public boolean isPosEmpty(GridPos gp) {
+        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
             return false;
         }

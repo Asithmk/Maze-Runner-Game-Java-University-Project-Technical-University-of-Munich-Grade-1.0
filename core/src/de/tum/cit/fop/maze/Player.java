@@ -102,6 +102,13 @@ public class Player extends DynamicGameObject implements Sufferable {
         return partialDistanceWalked > 0.0f;
     }
 
+    public int getHearts() {
+        return hearts;
+    }
+
+    public void setHearts(int hearts) {
+        this.hearts = hearts;
+    }
 
     /**
      * Calculates the new position which the player will reach after finishing his movement

@@ -104,7 +104,7 @@ public class HUD implements Disposable {
 
     public void updateLives(int lives) {
         TextureRegion fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
-        TextureRegion emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
+        TextureRegion emptyHeart = new TextureRegion(objectsTexture, 64+64, 0, 16, 16);
 
         for (int i = 0; i < MAX_HEARTS; i++) {
             TextureRegionDrawable drawable = (i < lives) ?
