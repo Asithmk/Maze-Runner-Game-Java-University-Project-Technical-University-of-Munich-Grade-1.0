@@ -76,7 +76,6 @@ public class MazeRunnerGame extends Game {
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
-
         }
     }
 
@@ -86,9 +85,10 @@ public class MazeRunnerGame extends Game {
     private void loadCharacterAnimation() {
         Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
 
-        int frameWidth = 16;
+        // Set to 32x32 to match Thanos sprite sheet
+        int frameWidth = 32;
         int frameHeight = 32;
-        int animationFrames = 4;
+        int animationFrames = 8;
 
         // libGDX internal Array instead of ArrayList because of performance
         Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);

@@ -86,11 +86,11 @@ public class Player extends DynamicGameObject implements Sufferable {
         float x = ((newPos.x()-getIntX())*partialDistanceWalked + getIntX());
         float y = ((newPos.y()-getIntY())*partialDistanceWalked + getIntY());
         batch.draw(
-            getTexture(0),
-            x*Constants.CELL_SIZE,
-            y*Constants.CELL_SIZE,
-            36f,
-            32f
+                getTexture(0),
+                x*Constants.CELL_SIZE,
+                y*Constants.CELL_SIZE,
+                32f,
+                32f
         );
     }
 

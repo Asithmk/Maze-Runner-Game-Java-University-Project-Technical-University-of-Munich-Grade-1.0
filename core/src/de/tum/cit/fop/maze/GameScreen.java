@@ -126,6 +126,7 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
+        sinusInput += delta;
         player.handleInputs();
         player.tick(delta);
 
@@ -159,7 +160,7 @@ public class GameScreen implements Screen {
                     dynObj.getIntX()*32,
                     dynObj.getIntY()*32,
                     32.0f,
-                    36.0f
+                    32.0f
             );
         }
 
@@ -167,7 +168,7 @@ public class GameScreen implements Screen {
         if(hud!=null){
             hud.updateLivesAndKeys(player.getHearts(),0,1);
             hud.updateScore(0);
-           // hud.updateTime(300);
+            // hud.updateTime(300);
             hud.updateExitDirection(90f);
             hud.render(delta);
 
@@ -204,6 +205,7 @@ public class GameScreen implements Screen {
         if(hud!=null){
             hud.dispose();
         }
+        backgroundTexture.dispose();
     }
 
     public DynamicGameObject getObjAt(GridPos gp) {

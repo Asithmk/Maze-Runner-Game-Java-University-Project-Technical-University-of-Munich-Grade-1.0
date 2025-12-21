@@ -21,29 +21,26 @@ public abstract class Animations {
         loadCharacterWalkAnimation(Direction.LEFT,3);
     }
 
-
-
     /**
      * Loads the character animation from the character.png file.
      */
     private static void loadCharacterWalkAnimation(Direction key,int line) {
         Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
 
-        int frameWidth = 16;
+        // Thanos frames are exactly 32x32 pixels
+        int frameWidth = 32;
         int frameHeight = 32;
-        int animationFrames = 4;
+        int animationFrames = 8;
 
         // libGDX internal Array instead of ArrayList because of performance
         Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
         // Add all frames to the animation
         for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, line*frameHeight, frameWidth, frameHeight));
+            // Slicing the sheet at 32-pixel intervals
+            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, line * frameHeight, frameWidth, frameHeight));
         }
         characterMoveAnimations.put(key,new Animation<>(CHARACTER_WALK_FRAME_DURATION, walkFrames));
-
-
     }
-
 
     /**
      * Returns the correct animation for the player considering the concrete status
@@ -53,6 +50,4 @@ public abstract class Animations {
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
     }
-
-
 }
