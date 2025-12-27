@@ -121,6 +121,7 @@ public class GameScreen implements Screen {
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
+
         // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
@@ -167,8 +168,6 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end(); // Important to call this after drawing everything
         if(hud!=null){
             hud.updateLivesAndKeys(player.getHearts(),0,1);
-            hud.updateScore(0);
-            // hud.updateTime(300);
             hud.updateExitDirection(90f);
             hud.render(delta);
 
