@@ -21,6 +21,7 @@ public abstract class Animations {
         loadCharacterWalkAnimation(Direction.LEFT,3);
     }
 
+
     /**
      * Loads the character animation from the character.png file.
      */
