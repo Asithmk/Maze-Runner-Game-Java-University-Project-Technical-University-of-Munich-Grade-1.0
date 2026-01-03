@@ -58,6 +58,8 @@ public abstract class GameObject {
                 return new RatTrap(gameScreen,initX,initY);
             case 4:
                 return new Enemy(gameScreen,initX,initY);
+            case 5:
+                return new Key(gameScreen,initX,initY);
             case 6:
                 return new Player(gameScreen,initX,initY);
             case 7:
