@@ -56,6 +56,8 @@ public abstract class GameObject {
                 return new ExitPoint(gameScreen,initX,initY);
             case 3:
                 return new RatTrap(gameScreen,initX,initY);
+            case 5:
+                return new Key(gameScreen,initX,initY);
             case 6:
                 return new Player(gameScreen,initX,initY);
             default:
