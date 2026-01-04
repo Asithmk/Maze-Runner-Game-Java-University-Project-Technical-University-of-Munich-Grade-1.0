@@ -84,6 +84,11 @@ public class GameScreen implements Screen {
                 gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
             }
         }
+        for (DynamicGameObject dynObj : gameScreen.dynamicObjects) {
+            if (dynObj instanceof Enemy) {
+                ((Enemy)dynObj).initializePlayer(gameScreen.player);
+            }
+        }
         gameScreen.maxX = maxX;
         gameScreen.maxY = maxY;
         return gameScreen;
@@ -125,6 +130,7 @@ public class GameScreen implements Screen {
 
         player.handleInputs();
         player.tick(delta);
+
 
         ScreenUtils.clear(0.5f, 0.5f, 0, 1); // Clear the screen
         updateCameraPos(delta);

@@ -1,0 +1,40 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
+/**
+ * Temporarily makes the player immune to damage.
+ */
+public class ShieldPowerUp extends PowerUp {
+
+    private static final TextureRegion texture =
+            new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")), 128, 48, 16, 16);
+
+    public ShieldPowerUp(GameScreen gameScreen, int x, int y) {
+        super(gameScreen, 8, x, y);
+    }
+
+    @Override
+    protected void apply(Player player) {
+        player.activateShield(5f);
+    }
+
+    @Override
+    public TextureRegion getTexture(long millis) {
+        return texture;
+    }
+
+    @Override
+    public void draw(SpriteBatch batch) {
+        batch.draw(
+                texture,
+                getIntX() * Constants.CELL_SIZE,
+                getIntY() * Constants.CELL_SIZE,
+                Constants.CELL_SIZE,
+                Constants.CELL_SIZE
+        );
+    }
+}
