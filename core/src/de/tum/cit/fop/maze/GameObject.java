@@ -58,6 +58,11 @@ public abstract class GameObject {
                 return new RatTrap(gameScreen,initX,initY);
             case 6:
                 return new Player(gameScreen,initX,initY);
+            case 7:
+                return new SpeedPowerUp(gameScreen, initX, initY);
+            case 8:
+                return new ShieldPowerUp(gameScreen, initX, initY);
+
             default:
                 System.err.println("Could not find an object for id: "+objId);
                 return null;
