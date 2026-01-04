@@ -5,6 +5,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector3;
@@ -19,6 +20,7 @@ import java.util.HashMap;
  * It handles the game logic and rendering of the game elements.
  */
 public class GameScreen implements Screen {
+    private Texture backgroundTexture;
 
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
@@ -49,6 +51,7 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
         this.hud=new HUD();
+        this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
 
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
@@ -138,7 +141,9 @@ public class GameScreen implements Screen {
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
-        game.getSpriteBatch().begin(); // Important to call this before drawing anything
+        game.getSpriteBatch().begin();
+        // Important to call this before drawing anything
+        game.getSpriteBatch().draw(backgroundTexture, 0, 0, (maxX + 1) * 32f, (maxY + 1) * 32f);
 
 
 
