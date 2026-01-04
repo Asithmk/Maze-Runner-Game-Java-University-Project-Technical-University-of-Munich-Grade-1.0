@@ -21,20 +21,24 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private float moveTimer = 0f;
     private final float moveInterval = 0.5f; // seconds per move
 
-    private Player targetPlayer;
+    private Player targetPlayer = null;
 
     private boolean isRed = false;   // for VFX when damaged
     private float redTimer = 0f;
 
-    public Enemy(GameScreen gameScreen, int startX, int startY, Player player) {
+    public Enemy(GameScreen gameScreen, int startX, int startY) {
         super(gameScreen, 4, true, startX, startY);
-        this.targetPlayer = player;
+        //this.targetPlayer = player;
 
         // Example: simple square patrol
         patrolPath.add(getGridPos());
         patrolPath.add(new GridPos(getIntX() + 1, getIntY()));
         patrolPath.add(new GridPos(getIntX() + 1, getIntY() + 1));
         patrolPath.add(new GridPos(getIntX(), getIntY() + 1));
+    }
+
+    public void initializePlayer(Player player) {
+        this.targetPlayer = player;
     }
 
     @Override
