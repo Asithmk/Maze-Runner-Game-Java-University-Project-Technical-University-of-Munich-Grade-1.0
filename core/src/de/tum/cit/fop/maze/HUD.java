@@ -19,10 +19,12 @@ public class HUD implements Disposable {
     private Skin skin;
     private Texture objectsTexture;
 
-    private Label scoreLabel;
+    private Label timeLabel;
     private Label keysLabel;
     private Image exitArrow;
     private Image[] hearts;
+    private float timeCount = 0;
+    private int secondsElapsed = 0;
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final int MAX_HEARTS = 3;
@@ -44,8 +46,8 @@ public class HUD implements Disposable {
         table.setFillParent(true);
         table.top();
 
-        scoreLabel = new Label("Score: 0", labelStyle);
-        scoreLabel.setFontScale(2f);
+        timeLabel = new Label("Time: 00:00", labelStyle);
+        timeLabel.setFontScale(2f);
         keysLabel = new Label("Keys: 0 / 5", labelStyle);
         keysLabel.setFontScale(2f);
 
@@ -64,7 +66,7 @@ public class HUD implements Disposable {
             heartsTable.add(hearts[i]).pad(2);
         }
 
-        table.add(scoreLabel)
+        table.add(timeLabel)
                 .left()
                 .padTop(1 * SCALE_FACTOR)
                 .padLeft(1 * SCALE_FACTOR);
@@ -94,10 +96,21 @@ public class HUD implements Disposable {
     }
 
     public void render(float delta) {
+        // 1. Logic: Update the timer based on delta time
+        timeCount += delta;
+        if (timeCount >= 1.0f) {
+            secondsElapsed++;
+            updateTimerLabel(); // Helper to update the text
+            timeCount = 0;
+        }
         stage.act(delta);
         stage.draw();
     }
-
+    private void updateTimerLabel() {
+        int minutes = secondsElapsed / 60;
+        int seconds = secondsElapsed % 60;
+        timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
+    }
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
@@ -122,8 +135,8 @@ public class HUD implements Disposable {
         updateLives(lives);
     }
 
-    public void updateScore(int score) {
-        scoreLabel.setText("Score: " + score);
+    public void updateTime(int time) {
+        timeLabel.setText("Time: " + time);
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
@@ -145,3 +158,4 @@ public class HUD implements Disposable {
         if (objectsTexture != null) objectsTexture.dispose();
     }
 }
+

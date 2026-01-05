@@ -17,10 +17,10 @@ public abstract class Animations {
     private static final HashMap<Enemy.State, Animation<TextureRegion>> enemyAnimations = new HashMap<>();
 
     public static void loadAnimations() {
-        loadCharacterWalkAnimation(Direction.DOWN, 0);
-        loadCharacterWalkAnimation(Direction.RIGHT, 1);
-        loadCharacterWalkAnimation(Direction.UP, 2);
-        loadCharacterWalkAnimation(Direction.LEFT, 3);
+        loadCharacterWalkAnimation(Direction.DOWN,0);
+        loadCharacterWalkAnimation(Direction.RIGHT,2);
+        loadCharacterWalkAnimation(Direction.UP,3);
+        loadCharacterWalkAnimation(Direction.LEFT,1);
 
         loadEnemyAnimation(Enemy.State.PATROL, 0);
         loadEnemyAnimation(Enemy.State.ATTACK, 1);
@@ -28,19 +28,25 @@ public abstract class Animations {
         loadEnemyAnimation(Enemy.State.RETREAT, 3);
     }
 
-    private static void loadCharacterWalkAnimation(Direction key, int line) {
-        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
-        int frameWidth = 16;
-        int frameHeight = 32;
-        int animationFrames = 4;
+    private static void loadCharacterWalkAnimation(Direction key,int line) {
+        Texture walkSheet = new Texture(Gdx.files.internal("character1.png"));
 
+        int frameWidth = 48;
+        int frameHeight = 48;
+        int animationFrames = 3;
+        int columnOffset=3;
+
+        // libGDX internal Array instead of ArrayList because of performance
         Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
+        // Add all frames to the animation
         for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, line * frameHeight, frameWidth, frameHeight));
-        }
-        characterMoveAnimations.put(key, new Animation<>(CHARACTER_WALK_FRAME_DURATION, walkFrames));
-    }
+            int x = (col + columnOffset) * frameWidth;
+            int y = line * frameHeight;
+            walkFrames.add(new TextureRegion(walkSheet, x, y, frameWidth, frameHeight));        }
+        characterMoveAnimations.put(key,new Animation<>(CHARACTER_WALK_FRAME_DURATION, walkFrames));
 
+
+    }
     private static void loadEnemyAnimation(Enemy.State state, int line) {
         Texture enemySheet;
         try {
@@ -78,3 +84,12 @@ public abstract class Animations {
         return enemyAnimations.get(state);
     }
 }
+
+
+
+
+
+
+
+
+
