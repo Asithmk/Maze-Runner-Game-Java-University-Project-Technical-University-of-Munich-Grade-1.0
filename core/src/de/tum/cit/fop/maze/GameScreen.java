@@ -171,7 +171,13 @@ public class GameScreen implements Screen {
             }
         }
 
-        batch.end();
+        game.getSpriteBatch().end(); // Important to call this after drawing everything
+        if(hud!=null){
+            hud.updateLivesAndKeys(player.getHearts(),player.hasKey() ? 1 : 0,1);
+            hud.updateScore(0);
+           // hud.updateTime(300);
+            hud.updateExitDirection(90f);
+            hud.render(delta);
 
         // Draw HUD
         if (hud != null) {
@@ -217,4 +223,30 @@ public class GameScreen implements Screen {
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) return false;
         return getObjAt(gp) == null;
     }
+
+    /**
+     * Check whether given position is an ExitPoint
+     * @param gp: Position to check
+     * @return Is there an exit at gp?
+     */
+    public boolean isExit(GridPos gp) {
+        return (grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint);
+    }
+
+    /**
+     * Called when exiting the maze i.e. after collecting the key and walking to the exit
+     */
+    public void exitMaze() {
+
+    }
+
+    /**
+     * Called whenever the player picks up the key
+     */
+    public void pickUpKey() {
+        player.pickupKey();
+    }
+
+    // Additional methods and logic can be added as needed for the game screen
+
 }

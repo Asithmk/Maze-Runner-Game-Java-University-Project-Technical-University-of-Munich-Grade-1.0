@@ -114,6 +114,12 @@ public class Player extends DynamicGameObject implements Sufferable {
             GridPos newGP = getNewPos();
             if (gameScreen.isPosEmpty(newGP)) {
                 partialDistanceWalked = 0.001f;
+            } else if (gameScreen.isExit(newGP)) {
+                if (hasKey) {
+                    gameScreen.exitMaze();
+                } else {
+                    // ToDo: Notify about missing key in HUD
+                }
             }
         }
     }
@@ -132,5 +138,12 @@ public class Player extends DynamicGameObject implements Sufferable {
         if (shieldTimer > 0) return;
         health -= 20;
         if (health < 0) health = 0;
+    }
+
+    public void pickupKey() {
+        hasKey = true;
+    }
+    public boolean hasKey() {
+        return hasKey;
     }
 }

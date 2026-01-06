@@ -1,0 +1,37 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
+public class Key extends StaticGameObject implements Touchable {
+    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")),96,48,16,16);
+
+    /**
+     * Default constructor for Key (objID 5)
+     *
+     * @param gameScreen : The screen, with which the object is associated
+     * @param x          : The final x position
+     * @param y          : The final y position
+     */
+    public Key(GameScreen gameScreen, int x, int y) {
+        super(gameScreen, 5, false, x, y);
+    }
+
+    @Override
+    public TextureRegion getTexture(long millis) {
+        return texture;
+    }
+
+    @Override
+    public void draw(SpriteBatch batch) {
+
+    }
+
+    @Override
+    public void touch(DynamicGameObject obj) {
+        gameScreen.pickUpKey();
+        gameScreen.removeStaticObjectFromGrid(this);
+    }
+}
