@@ -17,7 +17,6 @@ public abstract class Animations {
 
     private static boolean loaded = false;
 
-    @SuppressWarnings("unchecked")
     public static void loadAnimations() {
         if (loaded) return;
         loaded = true;
@@ -30,22 +29,27 @@ public abstract class Animations {
         loadEnemyAnimations();
     }
 
-    private static void loadCharacterWalkAnimation(Direction key, int line) {
-        Texture walkSheet = new Texture(Gdx.files.internal("character1.png"));
+    private static void loadCharacterWalkAnimation(Direction dir, int row) {
+        Texture sheet = new Texture(Gdx.files.internal("character1.png"));
 
-        int frameWidth = 48;
-        int frameHeight = 48;
-        int animationFrames = 3;
-        int columnOffset = 3;
+        int frameW = 48;
+        int frameH = 48;
+        int frames = 3;
+        int colOffset = 3;
 
-        Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
-        for (int col = 0; col < animationFrames; col++) {
-            int x = (col + columnOffset) * frameWidth;
-            int y = line * frameHeight;
-            walkFrames.add(new TextureRegion(walkSheet, x, y, frameWidth, frameHeight));
+        Array<TextureRegion> regions = new Array<>(TextureRegion.class);
+        for (int i = 0; i < frames; i++) {
+            regions.add(new TextureRegion(
+                    sheet,
+                    (i + colOffset) * frameW,
+                    row * frameH,
+                    frameW,
+                    frameH
+            ));
         }
 
-        characterMoveAnimations.put(key, new Animation<>(CHARACTER_WALK_FRAME_DURATION, walkFrames));
+        characterMoveAnimations.put(dir,
+                new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP));
     }
 
     private static void loadEnemyAnimations() {
@@ -59,16 +63,18 @@ public abstract class Animations {
             for (int col = 0; col < 12; col++) {
                 frames.add(split[row][col]);
             }
-            enemyAnimations[row] = new Animation<>(0.1f, frames, Animation.PlayMode.LOOP);
+            enemyAnimations[row] =
+                    new Animation<>(0.1f, frames, Animation.PlayMode.LOOP);
         }
     }
-
 
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
     }
 
     public static Animation<TextureRegion> getEnemyAnimation(int characterRow) {
+        if (characterRow < 0 || characterRow >= enemyAnimations.length)
+            characterRow = 0;
         return enemyAnimations[characterRow];
     }
 }
