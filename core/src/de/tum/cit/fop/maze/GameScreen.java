@@ -25,6 +25,7 @@ public class GameScreen implements Screen {
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
+
     private Player player;
     private int maxX;
     private int maxY;

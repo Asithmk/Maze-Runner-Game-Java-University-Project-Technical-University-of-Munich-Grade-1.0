@@ -63,6 +63,7 @@ public abstract class Animations {
         }
     }
 
+
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
     }

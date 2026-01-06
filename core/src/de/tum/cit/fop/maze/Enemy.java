@@ -186,6 +186,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         batch.setColor(1f, 1f, 1f, 1f);
     }
 
+
     @Override
     public TextureRegion getTexture(long millis) {
         Animation<TextureRegion> anim = Animations.getEnemyAnimation(characterRow);
