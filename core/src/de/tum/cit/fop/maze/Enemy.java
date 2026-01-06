@@ -193,6 +193,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     }
 
 
+
     private GridPos nextStep(GridPos target) {
         Queue<GridPos> q = new LinkedList<>();
         Map<GridPos, GridPos> parent = new HashMap<>();
