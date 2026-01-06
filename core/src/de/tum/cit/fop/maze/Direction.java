@@ -8,6 +8,7 @@ public enum Direction {
     DOWN(Input.Keys.DOWN),
     LEFT(Input.Keys.LEFT),
 
+
     RIGHT(Input.Keys.RIGHT);
     public int associatedKey;
     Direction(int aKey) {
