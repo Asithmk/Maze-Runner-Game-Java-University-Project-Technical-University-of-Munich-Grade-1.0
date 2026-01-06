@@ -5,9 +5,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-/**
- * The controllable character which has to find keys, evade / fight enemies and conquer the game!
- */
 public class Player extends DynamicGameObject implements Sufferable {
 
     private Direction facing = Direction.DOWN;
@@ -15,10 +12,10 @@ public class Player extends DynamicGameObject implements Sufferable {
     private Direction nextFacing = Direction.DOWN;
     private boolean isSprinting = false;
 
-    private int hearts = 3;
+    private float health = 100f;
+    private final float maxHealth = 100f;
     private boolean hasKey = false;
 
-    /* ---------- POWER-UP STATE ---------- */
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
@@ -35,7 +32,6 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     @Override
     public void tick(float delta) {
-
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
@@ -79,8 +75,8 @@ public class Player extends DynamicGameObject implements Sufferable {
         return partialDistanceWalked > 0.0f;
     }
 
-    public int getHearts() {
-        return hearts;
+    public float getHealth() {
+        return health;
     }
 
     public GridPos getNewPos() {
@@ -101,7 +97,6 @@ public class Player extends DynamicGameObject implements Sufferable {
         isSprinting = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) {
-            // keep direction
         } else if (Gdx.input.isKeyPressed(Direction.UP.associatedKey)) {
             nextFacing = Direction.UP;
         } else if (Gdx.input.isKeyPressed(Direction.DOWN.associatedKey)) {
@@ -123,8 +118,6 @@ public class Player extends DynamicGameObject implements Sufferable {
         }
     }
 
-    /* ---------- POWER-UP METHODS ---------- */
-
     public void activateSpeedBoost(float multiplier, float duration) {
         speedMultiplier = multiplier;
         speedBoostTimer = duration;
@@ -137,8 +130,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     @Override
     public void takeDamage(int amount) {
         if (shieldTimer > 0) return;
-
-        hearts -= amount;
-        if (hearts < 0) hearts = 0;
+        health -= 20;
+        if (health < 0) health = 0;
     }
 }

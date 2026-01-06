@@ -153,9 +153,9 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
 
         if (hud != null) {
-            hud.updateLivesAndKeys(player.getHearts(), 0, 1);
+            hud.updateKeys(0, 1);
             hud.updateExitDirection(90f);
-            hud.render(delta);
+            hud.render(delta, player.getHealth());
         }
     }
 
