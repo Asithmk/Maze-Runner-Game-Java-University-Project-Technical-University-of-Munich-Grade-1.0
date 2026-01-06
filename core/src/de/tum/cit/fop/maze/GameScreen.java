@@ -7,9 +7,9 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.math.Vector3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,12 +48,14 @@ public class GameScreen implements Screen {
         GameScreen screen = new GameScreen(game);
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
+
         int maxX = 0;
         int maxY = 0;
 
         for (String line : text.split("\n")) {
             if (line.isBlank()) continue;
             String[] splitLine = line.split("=");
+
             GridPos gPos = GridPos.fromString(splitLine[0]);
             int id;
             try {
@@ -78,6 +80,7 @@ public class GameScreen implements Screen {
             }
         }
 
+        // Initialize enemies with player reference
         for (DynamicGameObject dynObj : screen.dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).initializePlayer(screen.player);
@@ -113,7 +116,7 @@ public class GameScreen implements Screen {
         if (cameraTransition >= 1f) {
             camera.position.set(cameraDest);
         } else {
-            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, Interpolation.fastSlow));
+            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, com.badlogic.gdx.math.Interpolation.fastSlow));
         }
     }
 
@@ -124,32 +127,43 @@ public class GameScreen implements Screen {
         }
 
         sinusInput += delta;
+
+        // Update player
         if (player != null) {
             player.handleInputs();
             player.tick(delta);
         }
 
+        // Update enemies / other dynamic objects
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            dynObj.tick(delta);
+        }
+
         ScreenUtils.clear(0, 0, 0, 1);
         updateCameraPos(delta);
 
-        game.getSpriteBatch().setProjectionMatrix(camera.combined);
-        game.getSpriteBatch().begin();
+        SpriteBatch batch = game.getSpriteBatch();
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
 
-        game.getSpriteBatch().draw(backgroundTexture, 0, 0, (maxX + 1) * Constants.CELL_SIZE,
-                (maxY + 1) * Constants.CELL_SIZE);
+        // Draw background
+        batch.draw(backgroundTexture, 0, 0, (maxX + 1) * Constants.CELL_SIZE, (maxY + 1) * Constants.CELL_SIZE);
 
+        // Draw static objects
         for (StaticGameObject obj : grid.values()) {
-            game.getSpriteBatch().draw(obj.getTexture(0), obj.getIntX() * Constants.CELL_SIZE,
-                    obj.getIntY() * Constants.CELL_SIZE, Constants.CELL_SIZE, Constants.CELL_SIZE);
+            batch.draw(obj.getTexture(0), obj.getIntX() * Constants.CELL_SIZE, obj.getIntY() * Constants.CELL_SIZE,
+                    Constants.CELL_SIZE, Constants.CELL_SIZE);
         }
 
-        if (player != null) player.draw(game.getSpriteBatch());
+        // Draw player
+        if (player != null) player.draw(batch);
 
+        // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).draw(game.getSpriteBatch());
+                ((Enemy) dynObj).draw(batch);
             } else {
-                game.getSpriteBatch().draw(game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
+                batch.draw(game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
                         dynObj.getIntX() * Constants.CELL_SIZE,
                         dynObj.getIntY() * Constants.CELL_SIZE,
                         Constants.CELL_SIZE,
@@ -157,8 +171,9 @@ public class GameScreen implements Screen {
             }
         }
 
-        game.getSpriteBatch().end();
+        batch.end();
 
+        // Draw HUD
         if (hud != null) {
             hud.updateKeys(0, 1);
             hud.updateExitDirection(90f);
