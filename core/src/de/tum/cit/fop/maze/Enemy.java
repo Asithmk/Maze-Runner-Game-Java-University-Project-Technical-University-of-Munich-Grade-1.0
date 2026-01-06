@@ -14,6 +14,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     public enum State {
         PATROL, CHASE, MELEE, RANGED, EVADE, RETREAT
     }
+    
 
     private State state = State.PATROL;
     private Player player;
