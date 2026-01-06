@@ -24,6 +24,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private final int characterRow;
     private float animTime = 0f;
 
+
     public Enemy(GameScreen gameScreen, int x, int y) {
         super(gameScreen, 4, true, x, y);
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
