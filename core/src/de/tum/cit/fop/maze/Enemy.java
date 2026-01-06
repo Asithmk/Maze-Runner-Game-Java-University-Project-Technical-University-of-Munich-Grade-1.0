@@ -192,6 +192,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         return anim.getKeyFrame(animTime, true);
     }
 
+
     private GridPos nextStep(GridPos target) {
         Queue<GridPos> q = new LinkedList<>();
         Map<GridPos, GridPos> parent = new HashMap<>();
