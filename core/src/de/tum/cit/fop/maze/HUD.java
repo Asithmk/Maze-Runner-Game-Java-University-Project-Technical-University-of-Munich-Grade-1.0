@@ -2,13 +2,13 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
@@ -16,26 +16,32 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class HUD implements Disposable {
     private Stage stage;
-    private Skin skin;
     private Texture objectsTexture;
+    private Texture whitePixel;
 
-    private Label scoreLabel;
+    private Label timeLabel;
     private Label keysLabel;
+    private Label healthLabel;
+    private Image healthBarFront;
     private Image exitArrow;
-    private Image[] hearts;
+
+    private float timeCount = 0;
+    private int secondsElapsed = 0;
 
     private static final float SCALE_FACTOR = 32.0f;
-    private static final int MAX_HEARTS = 3;
-    private static final float HEART_WIDTH = 64f;
-    private static final float HEART_HEIGHT = 64f;
+    private static final float BAR_MAX_WIDTH = 200f;
 
     public HUD() {
         stage = new Stage(new ScreenViewport());
-        skin = new Skin();
-        LabelStyle labelStyle = new LabelStyle(new com.badlogic.gdx.graphics.g2d.BitmapFont(), Color.WHITE);
-
         objectsTexture = new Texture(Gdx.files.internal("objects.png"));
 
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixel = new Texture(pixmap);
+        pixmap.dispose();
+
+        LabelStyle labelStyle = new LabelStyle(new BitmapFont(), Color.WHITE);
         setupLayout(labelStyle);
     }
 
@@ -44,95 +50,73 @@ public class HUD implements Disposable {
         table.setFillParent(true);
         table.top();
 
-        scoreLabel = new Label("Score: 0", labelStyle);
-        scoreLabel.setFontScale(2f);
+        timeLabel = new Label("Time: 00:00", labelStyle);
+        timeLabel.setFontScale(2f);
+
         keysLabel = new Label("Keys: 0 / 5", labelStyle);
         keysLabel.setFontScale(2f);
 
-        Table heartsTable = new Table();
-        hearts = new Image[MAX_HEARTS];
-        TextureRegion fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
-        TextureRegion emptyHeart = new TextureRegion(objectsTexture, 16, 0, 16, 16);
+        healthLabel = new Label("100%", labelStyle);
+        healthLabel.setFontScale(2f);
 
-        //TextureRegion fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
-        TextureRegionDrawable fullHeartDrawable = new TextureRegionDrawable(fullHeart);
-        fullHeartDrawable.setMinWidth(HEART_WIDTH);
-        fullHeartDrawable.setMinHeight(HEART_HEIGHT);
+        healthBarFront = new Image(whitePixel);
+        healthBarFront.setColor(Color.GREEN);
 
-        for (int i = 0; i < MAX_HEARTS; i++) {
-            hearts[i] = new Image(fullHeartDrawable);
-            heartsTable.add(hearts[i]).pad(2);
-        }
+        Table healthTable = new Table();
+        healthTable.add(healthLabel).padRight(10);
+        healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(24);
 
-        table.add(scoreLabel)
-                .left()
-                .padTop(1 * SCALE_FACTOR)
-                .padLeft(1 * SCALE_FACTOR);
-
-        table.add(heartsTable)
-                .right()
-                .padTop(1 * SCALE_FACTOR)
-                .padRight(1 * SCALE_FACTOR)
-                .row();
-
-        table.add(keysLabel)
-                .left()
-                .padLeft(1 * SCALE_FACTOR)
-                .padTop(1 * SCALE_FACTOR);
-
+        table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
+        table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
+        table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(SCALE_FACTOR);
         table.add().expandX().row();
 
-        TextureRegion arrowRegion = new TextureRegion(objectsTexture, 64, 64, 16, 16);
-        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowRegion);
-        arrowDrawable.setMinWidth(200f);
-        arrowDrawable.setMinHeight(200f);
+        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(new com.badlogic.gdx.graphics.g2d.TextureRegion(objectsTexture, 64, 64, 16, 16));
+        arrowDrawable.setMinWidth(100f);
+        arrowDrawable.setMinHeight(100f);
         exitArrow = new Image(arrowDrawable);
+        exitArrow.setOrigin(50f, 50f);
 
-        table.add(exitArrow).colspan(2).center().padTop(1 * SCALE_FACTOR);
+        table.add(exitArrow).colspan(2).center().padTop(SCALE_FACTOR);
 
         stage.addActor(table);
     }
 
-    public void render(float delta) {
+    public void render(float delta, float currentHealth) {
+        timeCount += delta;
+        if (timeCount >= 1.0f) {
+            secondsElapsed++;
+            updateTimerLabel();
+            timeCount = 0;
+        }
+
+        updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
+    }
+
+    private void updateHealthBar(float health) {
+        healthLabel.setText((int)health + "%");
+        healthBarFront.setDrawable(new TextureRegionDrawable(whitePixel));
+        healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, 24);
+
+        if (health > 60) healthBarFront.setColor(Color.GREEN);
+        else if (health > 20) healthBarFront.setColor(Color.ORANGE);
+        else healthBarFront.setColor(Color.RED);
+    }
+
+    private void updateTimerLabel() {
+        int minutes = secondsElapsed / 60;
+        int seconds = secondsElapsed % 60;
+        timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
 
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
-    public void updateLives(int lives) {
-        TextureRegion fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
-        TextureRegion emptyHeart = new TextureRegion(objectsTexture, 64+64, 0, 16, 16);
-
-        for (int i = 0; i < MAX_HEARTS; i++) {
-            TextureRegionDrawable drawable = (i < lives) ?
-                    new TextureRegionDrawable(fullHeart) :
-                    new TextureRegionDrawable(emptyHeart);
-
-            drawable.setMinWidth(HEART_WIDTH);
-            drawable.setMinHeight(HEART_HEIGHT);
-            hearts[i].setDrawable(drawable);
-        }
-    }
-
-    public void updateHealth(float currentHealth, float maxHealth) {
-        int lives = (int) Math.ceil((currentHealth / maxHealth) * MAX_HEARTS);
-        updateLives(lives);
-    }
-
-    public void updateScore(int score) {
-        scoreLabel.setText("Score: " + score);
-    }
-
     public void updateKeys(int keysCollected, int totalKeys) {
         keysLabel.setText(String.format("Keys: %d / %d", keysCollected, totalKeys));
-    }
-
-    public void updateLivesAndKeys(int lives, int keysCollected, int totalKeys) {
-        updateLives(lives);
-        updateKeys(keysCollected, totalKeys);
     }
 
     public void updateExitDirection(float angleInDegrees) {
@@ -141,7 +125,8 @@ public class HUD implements Disposable {
 
     @Override
     public void dispose() {
-        if (stage != null) stage.dispose();
-        if (objectsTexture != null) objectsTexture.dispose();
+        stage.dispose();
+        objectsTexture.dispose();
+        whitePixel.dispose();
     }
 }
