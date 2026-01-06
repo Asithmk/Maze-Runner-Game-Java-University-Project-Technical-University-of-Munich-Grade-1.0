@@ -56,17 +56,10 @@ public abstract class GameObject {
                 return new ExitPoint(gameScreen,initX,initY);
             case 3:
                 return new RatTrap(gameScreen,initX,initY);
-            case 4:
-                return new Enemy(gameScreen,initX,initY);
             case 5:
                 return new Key(gameScreen,initX,initY);
             case 6:
                 return new Player(gameScreen,initX,initY);
-            case 7:
-                return new SpeedPowerUp(gameScreen, initX, initY);
-            case 8:
-                return new ShieldPowerUp(gameScreen, initX, initY);
-
             default:
                 System.err.println("Could not find an object for id: "+objId);
                 return null;

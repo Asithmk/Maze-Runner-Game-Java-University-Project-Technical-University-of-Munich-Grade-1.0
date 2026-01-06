@@ -2,103 +2,89 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.ObjectMap;
-import com.badlogic.gdx.utils.Scaling;
-import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
+/**
+ * The MenuScreen class is responsible for displaying the main menu of the game.
+ * It extends the LibGDX Screen class and sets up the UI components for the menu.
+ */
 public class MenuScreen implements Screen {
 
     private final Stage stage;
-    private Texture backgroundTexturemen;
-    private Image background;
 
+    /**
+     * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
+     *
+     * @param game The main game class, used to access global resources and methods.
+     */
     public MenuScreen(MazeRunnerGame game) {
-        this.backgroundTexturemen = new Texture(Gdx.files.internal("back.png"));
-        this.background = new Image(backgroundTexturemen);
+        var camera = new OrthographicCamera();
+        camera.zoom = 1.5f; // Set camera zoom for a closer view
 
-        float virtualWidth = 1920;
-        float virtualHeight = 1080;
+        Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
+        stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
 
-        stage = new Stage(new StretchViewport(virtualWidth, virtualHeight), game.getSpriteBatch());
+        Table table = new Table(); // Create a table for layout
+        table.setFillParent(true); // Make the table fill the stage
+        stage.addActor(table); // Add the table to the stage
 
-        background.setSize(virtualWidth, virtualHeight);
-        background.setScaling(Scaling.stretch);
-        stage.addActor(background);
+        // Add a label as a title
+        table.add(new Label("Hello World from the Menu!", game.getSkin(), "title")).padBottom(80).row();
 
-        Table table = new Table();
-        table.setFillParent(true);
-        stage.addActor(table);
-
-        table.add(new Label("Welcome to Infinity Hunt!", game.getSkin(), "title")).padBottom(80).row();
-
-        Skin skin = game.getSkin();
-        for(ObjectMap.Entry<String, BitmapFont> entry : skin.getAll(BitmapFont.class)){
-            entry.value.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        }
-
-        String intro = "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
-                + "The path is dangerous. The stakes are absolute.\n\n" +
-                "DO NOT FORGET FOR EVERY ENEMY YOU LOSE TO YOU LOSE 20% HEALTH AND FOR EVERY HEALTH YOU PICK UP YOU GAIN 20%";
-
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = new BitmapFont();
-        labelStyle.fontColor = Color.WHITE;
-        skin.add("white", labelStyle);
-
-        Label label = new Label(intro, game.getSkin(),"white");
-        label.setFontScale(2);
-        label.setAlignment(1,3);
-        label.setWrap(true);
-
-        Table box = new Table(skin);
-        box.pad(20);
-        box.add(label).width(1400);
-        table.add(box).padBottom(40).row();
-
-        TextButton goToGameButton = new TextButton("Begin the Hunt", game.getSkin());
-        table.add(goToGameButton).width(300).height(60).row();
+        // Create and add a button to go to the game screen
+        TextButton goToGameButton = new TextButton("Go To Game", game.getSkin());
+        table.add(goToGameButton).width(300).row();
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToLobby();
+                game.goToGame(); // Change to the game screen when button is pressed
             }
         });
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        stage.act(delta);
-        stage.draw();
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
+        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f)); // Update the stage
+        stage.draw(); // Draw the stage
     }
 
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        stage.getViewport().update(width, height, true); // Update the stage viewport on resize
+    }
+
+    @Override
+    public void dispose() {
+        // Dispose of the stage when screen is disposed
+        stage.dispose();
     }
 
     @Override
     public void show() {
+        // Set the input processor so the stage can receive input events
         Gdx.input.setInputProcessor(stage);
     }
 
-
+    // The following methods are part of the Screen interface but are not used in this screen.
     @Override
-    public void dispose() {
-        stage.dispose();
-        backgroundTexturemen.dispose();
+    public void pause() {
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
 }

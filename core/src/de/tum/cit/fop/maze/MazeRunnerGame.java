@@ -20,8 +20,6 @@ public class MazeRunnerGame extends Game {
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
-    private Lobby lobby;
-    public Music backgroundMusic;
 
     // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
@@ -53,9 +51,9 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
+        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
         backgroundMusic.setLooping(true);
-        backgroundMusic.play();
+        //backgroundMusic.play();
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -68,10 +66,6 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose(); // Dispose the game screen if it exists
             gameScreen = null;
         }
-        if (lobby != null) {
-            lobby.dispose();
-            lobby = null;
-        }
     }
 
     /**
@@ -82,31 +76,8 @@ public class MazeRunnerGame extends Game {
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
-        }
-        if (gameScreen != null) {
-            gameScreen.dispose();
-            gameScreen = null;
-        }
-    }
 
-    public void goToLobby(){
-        this.setScreen(new Lobby(this));
-        if (menuScreen != null) {
-            menuScreen.dispose();
-            menuScreen = null;
         }
-    }
-
-    public void goToSettings(){
-        this.setScreen(new SettingsScreen(this));
-        if(lobby != null){
-            lobby.dispose();
-            lobby = null;
-        }
-    }
-
-    public void resume(){
-
     }
 
     /**
@@ -139,7 +110,6 @@ public class MazeRunnerGame extends Game {
         getScreen().dispose(); // Dispose the current screen
         spriteBatch.dispose(); // Dispose the spriteBatch
         skin.dispose(); // Dispose the skin
-        backgroundMusic.dispose();
     }
 
     // Getter methods

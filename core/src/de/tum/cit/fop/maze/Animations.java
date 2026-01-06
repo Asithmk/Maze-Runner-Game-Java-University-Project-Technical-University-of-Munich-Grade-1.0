@@ -12,70 +12,47 @@ public abstract class Animations {
 
     public static final float CHARACTER_WALK_FRAME_DURATION = 0.1f;
 
-
-    private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
-    private static Animation<TextureRegion>[] enemyAnimations;
-
-    private static boolean loaded = false;
+    private static final HashMap<Direction,Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
 
     public static void loadAnimations() {
-        if (loaded) return;
-        loaded = true;
-
-        loadCharacterWalkAnimation(Direction.DOWN, 0);
-        loadCharacterWalkAnimation(Direction.RIGHT, 2);
-        loadCharacterWalkAnimation(Direction.UP, 3);
-        loadCharacterWalkAnimation(Direction.LEFT, 1);
-
-        loadEnemyAnimations();
+        loadCharacterWalkAnimation(Direction.DOWN,0);
+        loadCharacterWalkAnimation(Direction.RIGHT,1);
+        loadCharacterWalkAnimation(Direction.UP,2);
+        loadCharacterWalkAnimation(Direction.LEFT,3);
     }
 
-    private static void loadCharacterWalkAnimation(Direction dir, int row) {
-        Texture sheet = new Texture(Gdx.files.internal("character1.png"));
 
-        int frameW = 48;
-        int frameH = 48;
-        int frames = 3;
-        int colOffset = 3;
 
-        Array<TextureRegion> regions = new Array<>(TextureRegion.class);
-        for (int i = 0; i < frames; i++) {
-            regions.add(new TextureRegion(
-                    sheet,
-                    (i + colOffset) * frameW,
-                    row * frameH,
-                    frameW,
-                    frameH
-            ));
+    /**
+     * Loads the character animation from the character.png file.
+     */
+    private static void loadCharacterWalkAnimation(Direction key,int line) {
+        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
+
+        int frameWidth = 16;
+        int frameHeight = 32;
+        int animationFrames = 4;
+
+        // libGDX internal Array instead of ArrayList because of performance
+        Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
+        // Add all frames to the animation
+        for (int col = 0; col < animationFrames; col++) {
+            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, line*frameHeight, frameWidth, frameHeight));
         }
+        characterMoveAnimations.put(key,new Animation<>(CHARACTER_WALK_FRAME_DURATION, walkFrames));
 
-        characterMoveAnimations.put(dir,
-                new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP));
+
     }
 
-    private static void loadEnemyAnimations() {
-        Texture sheet = new Texture(Gdx.files.internal("ene.png"));
-        TextureRegion[][] split = TextureRegion.split(sheet, 48, 48);
 
-        enemyAnimations = new Animation[8];
-
-        for (int row = 0; row < 8; row++) {
-            Array<TextureRegion> frames = new Array<>(TextureRegion.class);
-            for (int col = 0; col < 12; col++) {
-                frames.add(split[row][col]);
-            }
-            enemyAnimations[row] =
-                    new Animation<>(0.1f, frames, Animation.PlayMode.LOOP);
-        }
-    }
-
+    /**
+     * Returns the correct animation for the player considering the concrete status
+     * @param facing The direction the player faces
+     * @return A preloaded animation fitting the description given in the parameters
+     */
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
     }
 
-    public static Animation<TextureRegion> getEnemyAnimation(int characterRow) {
-        if (characterRow < 0 || characterRow >= enemyAnimations.length)
-            characterRow = 0;
-        return enemyAnimations[characterRow];
-    }
+
 }
