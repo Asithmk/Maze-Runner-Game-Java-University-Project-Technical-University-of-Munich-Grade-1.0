@@ -45,7 +45,7 @@ public class MenuScreen implements Screen {
         }
 
         String intro = "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
-                + "The path is dangerous. The stakes are absolute.";
+                + "The path is dangerous. The stakes are absolute.\n\n KEEP IN MIND EVERY ENEMY/OBSTACLE YOU HIT YOU LOSE 20% HEALTH AND GAIN 20% FOR EVERY HEALTHPOWERUP";
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = new BitmapFont();
