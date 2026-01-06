@@ -13,6 +13,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
 
 
+
     private Player player;
     private boolean dead = false;
     private final int maxHealth = 20;
