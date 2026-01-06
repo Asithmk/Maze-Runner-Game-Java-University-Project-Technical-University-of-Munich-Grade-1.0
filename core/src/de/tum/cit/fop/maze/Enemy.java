@@ -1,197 +1,259 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
 import java.util.*;
 
-/**
- * Enemy class represents dynamic obstacles in the maze.
- * They can patrol, chase the player, evade, and deal damage on contact.
- */
 public class Enemy extends DynamicGameObject implements Sufferable {
 
     public enum State {
-        PATROL, ATTACK, EVADE, RETREAT
+        PATROL, CHASE, MELEE, RANGED, EVADE, RETREAT
     }
 
-    private State currentState = State.PATROL;
-    private List<GridPos> patrolPath = new ArrayList<>();
+    private State state = State.PATROL;
+    private Player player;
+    private boolean dead = false;
+
+    /* ================= HEALTH ================= */
+    private final int maxHealth = 20;
+    private int health = maxHealth;
+
+    /* ================= MOVEMENT ================= */
+    private final float moveInterval = 0.3f;
+    private float moveTimer = 0f;
+    private final List<GridPos> patrol = new ArrayList<>();
     private int patrolIndex = 0;
 
-    private float moveTimer = 0f;
-    private final float moveInterval = 0.5f; // seconds per move
+    /* ================= ATTACK ================= */
+    private float meleeCooldown = 1.0f;
+    private float meleeTimer = 0f;
 
-    private Player targetPlayer = null;
+    private float rangedCooldown = 2.5f;
+    private float rangedTimer = 0f;
 
-    private boolean isRed = false;   // for VFX when damaged
-    private float redTimer = 0f;
+    /* ================= RANGE ================= */
+    private final int visionRange = 6;
+    private final int rangedRange = 4;
 
-    public Enemy(GameScreen gameScreen, int startX, int startY) {
-        super(gameScreen, 4, true, startX, startY);
-        //this.targetPlayer = player;
+    /* ================= HEALTH BAR ================= */
+    private final Texture pixel;
 
-        // Example: simple square patrol
-        patrolPath.add(getGridPos());
-        patrolPath.add(new GridPos(getIntX() + 1, getIntY()));
-        patrolPath.add(new GridPos(getIntX() + 1, getIntY() + 1));
-        patrolPath.add(new GridPos(getIntX(), getIntY() + 1));
+    public Enemy(GameScreen gameScreen, int x, int y) {
+        super(gameScreen, 4, true, x, y);
+
+        // Simple square patrol
+        patrol.add(new GridPos(x, y));
+        patrol.add(new GridPos(x + 1, y));
+        patrol.add(new GridPos(x + 1, y + 1));
+        patrol.add(new GridPos(x, y + 1));
+
+        // Create 1x1 white pixel dynamically (for health bar)
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(1f, 1f, 1f, 1f); // white
+        pixmap.fill();
+        pixel = new Texture(pixmap);
+        pixmap.dispose();
     }
 
-    public void initializePlayer(Player player) {
-        this.targetPlayer = player;
-    }
-
-    @Override
-    public TextureRegion getTexture(long millis) {
-        TextureRegion tex = Animations.getEnemyAnimation(currentState).getKeyFrame(millis / 1000f);
-        if (isRed) {
-            // could return a red-tinted version
-        }
-        return tex;
+    public void initializePlayer(Player p) {
+        this.player = p;
     }
 
     @Override
     public void tick(float delta) {
-        // Handle red flash timer
-        if (isRed) {
-            redTimer -= delta;
-            if (redTimer <= 0f) isRed = false;
-        }
+        if (dead) return;
 
         moveTimer += delta;
-        if (moveTimer < moveInterval) return;
-        moveTimer = 0f;
+        meleeTimer += delta;
+        rangedTimer += delta;
 
-        switch (currentState) {
+        if (moveTimer >= moveInterval) {
+            moveTimer = 0f;
+            decideState();
+            act();
+        }
+    }
+
+    /* ================= AI ================= */
+    private void decideState() {
+        if (player == null) {
+            state = State.PATROL;
+            return;
+        }
+
+        int dist = distance(player.getGridPos());
+
+        if (health <= 4) state = State.RETREAT;
+        else if (health <= 8) state = State.EVADE;
+        else if (dist == 0) state = State.MELEE;
+        else if (dist <= rangedRange) state = State.RANGED;
+        else if (dist <= visionRange) state = State.CHASE;
+        else state = State.PATROL;
+    }
+
+    private void act() {
+        switch (state) {
             case PATROL -> patrolMove();
-            case ATTACK -> attackMove();
-            case EVADE -> evadeMove();
-            case RETREAT -> retreatMove();
+            case CHASE -> chase();
+            case MELEE -> meleeAttack();
+            case RANGED -> rangedAttack();
+            case EVADE, RETREAT -> moveAway();
         }
-
-        // Check collision with player
-        if (getGridPos().equals(targetPlayer.getGridPos())) {
-            targetPlayer.takeDamage(1);
-            isRed = true;
-            redTimer = 0.5f;
-        }
-
-        // Update state based on distance to player
-        updateState();
     }
 
-    private void updateState() {
-        int distX = Math.abs(getIntX() - targetPlayer.getIntX());
-        int distY = Math.abs(getIntY() - targetPlayer.getIntY());
-        int dist = distX + distY;
-
-        if (dist <= 3) {
-            currentState = State.ATTACK;
-        } else if (dist >= 6) {
-            currentState = State.PATROL;
-        }
-        // Example: could add EVADE / RETREAT logic based on health or environment
-    }
-
+    /* ================= MOVEMENT ================= */
     private void patrolMove() {
-        if (patrolPath.isEmpty()) return;
+        patrolIndex = (patrolIndex + 1) % patrol.size();
+        moveTo(patrol.get(patrolIndex));
+    }
 
-        patrolIndex = (patrolIndex + 1) % patrolPath.size();
-        GridPos nextPos = patrolPath.get(patrolIndex);
+    private void chase() {
+        if (player == null) return;
 
-        if (gameScreen.isPosEmpty(nextPos)) {
-            setIntX(nextPos.x());
-            setIntY(nextPos.y());
+        int dist = distance(player.getGridPos());
+        if (dist == 1) {
+            moveTo(player.getGridPos());
+            return;
+        }
+
+        GridPos next = nextStep(player.getGridPos());
+        if (next != null) moveTo(next);
+    }
+
+    private void moveAway() {
+        List<GridPos> opts = neighbors(getGridPos(), null);
+        opts.sort((a, b) -> distance(b) - distance(a));
+        if (!opts.isEmpty()) moveTo(opts.get(0));
+    }
+
+    private void moveTo(GridPos p) {
+        if (gameScreen.isPosEmpty(p) || (player != null && p.equals(player.getGridPos()))) {
+            setIntX(p.x());
+            setIntY(p.y());
         }
     }
 
-    private void attackMove() {
-        GridPos playerPos = targetPlayer.getGridPos();
-        GridPos nextStep = getNextStepTowards(playerPos);
-        if (nextStep != null && gameScreen.isPosEmpty(nextStep)) {
-            setIntX(nextStep.x());
-            setIntY(nextStep.y());
+    /* ================= ATTACK ================= */
+    private void meleeAttack() {
+        if (player != null && meleeTimer >= meleeCooldown) {
+            player.takeDamage(1);
+            meleeTimer = 0f;
         }
     }
 
-    private void evadeMove() {
-        // simple random step away from player
-        List<GridPos> options = getFreeAdjacentPositions();
-        if (!options.isEmpty()) {
-            options.sort((a, b) -> distanceToPlayer(b) - distanceToPlayer(a)); // maximize distance
-            GridPos moveTo = options.get(0);
-            setIntX(moveTo.x());
-            setIntY(moveTo.y());
+    private void rangedAttack() {
+        if (player != null && rangedTimer >= rangedCooldown) {
+            player.takeDamage(1);
+            rangedTimer = 0f;
         }
     }
 
-    private void retreatMove() {
-        // can be similar to evade, or move to a "safe zone"
-        evadeMove();
+    /* ================= DAMAGE ================= */
+    @Override
+    public void takeDamage(int amount) {
+        if (dead) return;
+        health -= amount;
+        if (health <= 0) die();
     }
 
-    private int distanceToPlayer(GridPos pos) {
-        return Math.abs(pos.x() - targetPlayer.getIntX()) + Math.abs(pos.y() - targetPlayer.getIntY());
+    private void die() {
+        dead = true;
+        setIntX(-1000);
+        setIntY(-1000);
     }
 
-    private GridPos getNextStepTowards(GridPos target) {
-        // Simple BFS for shortest path (could optimize with A*)
-        Queue<GridPos> queue = new LinkedList<>();
+    /* ================= DRAW ================= */
+    @Override
+    public void draw(SpriteBatch batch) {
+        if (dead) return;
+
+        float x = getIntX() * Constants.CELL_SIZE;
+        float y = getIntY() * Constants.CELL_SIZE;
+
+        // Draw the enemy's actual sprite/animation
+        TextureRegion tex = getTexture(0);
+        batch.draw(tex, x, y, Constants.CELL_SIZE, Constants.CELL_SIZE);
+
+        // Draw health bar on top
+        drawHealthBar(batch);
+    }
+
+    private void drawHealthBar(SpriteBatch batch) {
+        float w = Constants.CELL_SIZE;
+        float h = 4;
+        float x = getIntX() * Constants.CELL_SIZE;
+        float y = getIntY() * Constants.CELL_SIZE + Constants.CELL_SIZE + 2;
+
+        float ratio = Math.max(0f, (float) health / maxHealth);
+
+        // Background dark red
+        batch.setColor(0.3f, 0f, 0f, 1f);
+        batch.draw(pixel, x, y, w, h);
+
+        // Foreground bright green
+        batch.setColor(0f, 1f, 0f, 1f);
+        batch.draw(pixel, x, y, w * ratio, h);
+
+        batch.setColor(1f, 1f, 1f, 1f); // reset color
+    }
+
+
+    @Override
+    public TextureRegion getTexture(long millis) {
+        return Animations.getEnemyAnimation(state).getKeyFrame(millis / 1000f);
+    }
+
+    /* ================= PATHFINDING ================= */
+    private GridPos nextStep(GridPos target) {
+        Queue<GridPos> q = new LinkedList<>();
         Map<GridPos, GridPos> parent = new HashMap<>();
-        queue.add(getGridPos());
-        parent.put(getGridPos(), null);
 
-        while (!queue.isEmpty()) {
-            GridPos current = queue.poll();
-            if (current.equals(target)) break;
+        GridPos start = getGridPos();
+        q.add(start);
+        parent.put(start, null);
 
-            for (GridPos neighbor : getFreeAdjacentPositions(current)) {
-                if (!parent.containsKey(neighbor)) {
-                    queue.add(neighbor);
-                    parent.put(neighbor, current);
+        while (!q.isEmpty()) {
+            GridPos cur = q.poll();
+            if (cur.equals(target)) break;
+
+            for (GridPos n : neighbors(cur, target)) {
+                if (!parent.containsKey(n)) {
+                    parent.put(n, cur);
+                    q.add(n);
                 }
             }
         }
 
-        // reconstruct path
-        if (!parent.containsKey(target)) return null; // no path
+        if (!parent.containsKey(target)) return null;
+
         GridPos step = target;
-        GridPos prev = parent.get(step);
-        while (prev != null && !prev.equals(getGridPos())) {
-            step = prev;
-            prev = parent.get(step);
-        }
+        while (parent.get(step) != null && !parent.get(step).equals(start))
+            step = parent.get(step);
+
         return step;
     }
 
-    private List<GridPos> getFreeAdjacentPositions() {
-        return getFreeAdjacentPositions(getGridPos());
-    }
-
-    private List<GridPos> getFreeAdjacentPositions(GridPos pos) {
-        List<GridPos> neighbors = new ArrayList<>();
-        int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
-        for (int[] d : dirs) {
-            GridPos next = new GridPos(pos.x() + d[0], pos.y() + d[1]);
-            if (gameScreen.isPosEmpty(next)) neighbors.add(next);
+    private List<GridPos> neighbors(GridPos p, GridPos target) {
+        List<GridPos> list = new ArrayList<>();
+        int[][] d = {{1,0},{-1,0},{0,1},{0,-1}};
+        for (int[] i : d) {
+            GridPos n = new GridPos(p.x() + i[0], p.y() + i[1]);
+            if (gameScreen.isPosEmpty(n) || n.equals(target))
+                list.add(n);
         }
-        return neighbors;
+        return list;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
-        batch.draw(getTexture(0),
-                getIntX() * Constants.CELL_SIZE,
-                getIntY() * Constants.CELL_SIZE,
-                32f, 32f
-        );
+    private int distance(GridPos p) {
+        return Math.abs(p.x() - getIntX()) + Math.abs(p.y() - getIntY());
     }
 
-    @Override
-    public void takeDamage(int amount) {
-        // Enemy can also take damage, maybe change state or die
-        isRed = true;
-        redTimer = 0.5f;
-        // TODO: Implement health if needed
+    /** Dispose pixel texture to avoid memory leaks */
+    public void dispose() {
+        if (pixel != null) pixel.dispose();
     }
 }

@@ -23,7 +23,8 @@ public abstract class Animations {
         loadCharacterWalkAnimation(Direction.LEFT,1);
 
         loadEnemyAnimation(Enemy.State.PATROL, 0);
-        loadEnemyAnimation(Enemy.State.ATTACK, 1);
+        loadEnemyAnimation(Enemy.State.MELEE, 1);
+
         loadEnemyAnimation(Enemy.State.EVADE, 2);
         loadEnemyAnimation(Enemy.State.RETREAT, 3);
     }
