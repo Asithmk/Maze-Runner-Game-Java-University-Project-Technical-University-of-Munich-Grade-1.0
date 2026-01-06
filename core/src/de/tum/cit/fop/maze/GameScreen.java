@@ -127,38 +127,49 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
         game.getSpriteBatch().begin();
 
+        // Draw background
         game.getSpriteBatch().draw(backgroundTexture, 0, 0, (maxX + 1) * 32f, (maxY + 1) * 32f);
 
+        // Draw static objects
         for (StaticGameObject obj : grid.values()) {
             game.getSpriteBatch().draw(
                     obj.getTexture(0),
-                    (float) obj.getIntX() * 32,
-                    (float) obj.getIntY() * 32,
-                    32.0f,
-                    32.0f
+                    obj.getIntX() * 32f,
+                    obj.getIntY() * 32f,
+                    32f,
+                    32f
             );
         }
 
+        // Draw player
         player.draw(game.getSpriteBatch());
 
+        // Draw dynamic objects (enemies + others)
         for (DynamicGameObject dynObj : dynamicObjects) {
-            game.getSpriteBatch().draw(
-                    game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                    dynObj.getIntX() * 32,
-                    dynObj.getIntY() * 32,
-                    32.0f,
-                    36.0f
-            );
+            if (dynObj instanceof Enemy) {
+                ((Enemy) dynObj).draw(game.getSpriteBatch()); // draws texture + health bar
+            } else {
+                // fallback for other dynamic objects
+                game.getSpriteBatch().draw(
+                        game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
+                        dynObj.getIntX() * 32f,
+                        dynObj.getIntY() * 32f,
+                        32f,
+                        36f
+                );
+            }
         }
 
         game.getSpriteBatch().end();
 
+        // Draw HUD
         if (hud != null) {
             hud.updateKeys(0, 1);
             hud.updateExitDirection(90f);
             hud.render(delta, player.getHealth());
         }
     }
+
 
     @Override
     public void resize(int width, int height) {
