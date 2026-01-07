@@ -24,6 +24,7 @@ import java.util.HashMap;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private ExitPoint exitPoint;
     private final Texture backgroundTexture;
     private final OrthographicCamera camera;
     private final BitmapFont font;
@@ -85,6 +86,8 @@ public class GameScreen implements Screen {
                 gameScreen.grid.put(gPos, (StaticGameObject) obj);
                 if (obj instanceof EntryPoint && gameScreen.player == null) {
                     gameScreen.player = new Player(gameScreen, gPos.x(), gPos.y());
+                }if(obj instanceof ExitPoint){
+                    gameScreen.exitPoint = (ExitPoint) obj;
                 }
             } else if (obj instanceof DynamicGameObject) {
                 gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
@@ -186,9 +189,17 @@ public class GameScreen implements Screen {
         batch.end();
 
         // Draw HUD
+        if(hud!=null&&exitPoint!=null&&player!=null){
+            float dx=(exitPoint.getIntX()-player.getIntX())*Constants.CELL_SIZE;
+            float dy=(exitPoint.getIntY()-player.getIntY())*Constants.CELL_SIZE;
+            float angle=(float) Math.toDegrees(Math.atan2(dy, dx));
+            hud.updateExitDirection(angle);
+
+        }
         if (hud != null) {
+
             hud.updateKeys(0, 1);
-            hud.updateExitDirection(90f);
+
             hud.render(delta, player != null ? player.getHealth() : 0);
         }
     }
