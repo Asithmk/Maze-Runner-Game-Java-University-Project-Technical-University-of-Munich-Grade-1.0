@@ -12,8 +12,11 @@ public abstract class Animations {
 
     public static final float CHARACTER_WALK_FRAME_DURATION = 0.1f;
 
-    private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
-    private static Animation<TextureRegion>[] enemyAnimations;
+    // ===== PLAYER =====
+    private static final HashMap<Direction, Animation<TextureRegion>> playerAnimations = new HashMap<>();
+
+    // ===== ENEMY =====
+    private static Animation<TextureRegion>[][] enemyAnimations;
 
     private static boolean loaded = false;
 
@@ -21,23 +24,28 @@ public abstract class Animations {
         if (loaded) return;
         loaded = true;
 
-        loadCharacterWalkAnimation(Direction.DOWN, 0);
-        loadCharacterWalkAnimation(Direction.RIGHT, 2);
-        loadCharacterWalkAnimation(Direction.UP, 3);
-        loadCharacterWalkAnimation(Direction.LEFT, 1);
-
+        loadPlayerAnimations();
         loadEnemyAnimations();
     }
 
-    private static void loadCharacterWalkAnimation(Direction dir, int row) {
+    // ===================== PLAYER =====================
+
+    private static void loadPlayerAnimations() {
         Texture sheet = new Texture(Gdx.files.internal("character1.png"));
 
+        loadPlayerRow(sheet, Direction.DOWN, 0);
+        loadPlayerRow(sheet, Direction.LEFT, 1);
+        loadPlayerRow(sheet, Direction.RIGHT, 2);
+        loadPlayerRow(sheet, Direction.UP, 3);
+    }
+
+    private static void loadPlayerRow(Texture sheet, Direction dir, int row) {
         int frameW = 48;
         int frameH = 48;
         int frames = 3;
         int colOffset = 3;
 
-        Array<TextureRegion> regions = new Array<>(TextureRegion.class);
+        Array<TextureRegion> regions = new Array<>();
         for (int i = 0; i < frames; i++) {
             regions.add(new TextureRegion(
                     sheet,
@@ -48,56 +56,61 @@ public abstract class Animations {
             ));
         }
 
-        characterMoveAnimations.put(dir,
+        playerAnimations.put(dir,
                 new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP));
     }
+
+    public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
+        return playerAnimations.get(facing);
+    }
+
+    // ===================== ENEMY =====================
 
     private static void loadEnemyAnimations() {
         Texture sheet = new Texture(Gdx.files.internal("ene.png"));
         TextureRegion[][] split = TextureRegion.split(sheet, 48, 48);
 
-        enemyAnimations = new Animation[8];
+        enemyAnimations = new Animation[EnemyState.values().length][Direction.values().length];
 
-        for (int row = 0; row < 8; row++) {
-            Array<TextureRegion> frames = new Array<>(TextureRegion.class);
-            for (int col = 0; col < 12; col++) {
-                frames.add(split[row][col]);
-            }
-            enemyAnimations[row] =
-                    new Animation<>(0.1f, frames, Animation.PlayMode.LOOP);
+        for (Direction dir : Direction.values()) {
+            if (dir == Direction.NOWHERE) continue;
+
+            enemyAnimations[EnemyState.WALK.ordinal()][dir.ordinal()] =
+                    createEnemyAnim(split[getWalkRow(dir)], 0.1f);
+
+            enemyAnimations[EnemyState.ATTACK.ordinal()][dir.ordinal()] =
+                    createEnemyAnim(split[getAttackRow(dir)], 0.08f);
         }
     }
 
-    public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
-        return characterMoveAnimations.get(facing);
+    private static Animation<TextureRegion> createEnemyAnim(TextureRegion[] row, float speed) {
+        Array<TextureRegion> frames = new Array<>();
+        for (int i = 0; i < 12; i++) frames.add(row[i]);
+        return new Animation<>(speed, frames, Animation.PlayMode.LOOP);
     }
 
-    public static Animation<TextureRegion> getEnemyAnimation(Direction facing) {
-        int animRow;
-        switch (facing) {
-            case UP:
-                animRow = 3;
-                break;
-            case DOWN:
-                animRow = 0;
-                break;
-            case LEFT:
-                animRow = 1;
-                break;
-            case RIGHT:
-                animRow = 2;
-                break;
-            default:
-                animRow = 0;
-                break;
-        }
-        if (animRow < 0 || animRow >= enemyAnimations.length) animRow = 0;
-        return enemyAnimations[animRow];
+    private static int getWalkRow(Direction d) {
+        return switch (d) {
+            case DOWN -> 0;
+            case LEFT -> 1;
+            case RIGHT -> 2;
+            case UP -> 3;
+            default -> 0;
+        };
     }
 
-    public static Animation<TextureRegion> getEnemyAnimation(int characterRow) {
-        if (characterRow < 0 || characterRow >= enemyAnimations.length)
-            characterRow = 0;
-        return enemyAnimations[characterRow];
+    private static int getAttackRow(Direction d) {
+        return switch (d) {
+            case DOWN -> 4;
+            case LEFT -> 5;
+            case RIGHT -> 6;
+            case UP -> 7;
+            default -> 4;
+        };
+    }
+
+    public static Animation<TextureRegion> getEnemyAnimation(
+            EnemyState state, Direction dir) {
+        return enemyAnimations[state.ordinal()][dir.ordinal()];
     }
 }
