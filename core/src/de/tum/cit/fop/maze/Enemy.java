@@ -11,9 +11,6 @@ import java.util.*;
 
 public class Enemy extends DynamicGameObject implements Sufferable {
 
-
-
-
     private Player player;
     private boolean dead = false;
     private final int maxHealth = 20;
@@ -21,13 +18,11 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private final float moveInterval = 1.25f;    //speed
     private float moveTimer = 0f;
     private final Texture pixel;
-    private final int characterRow;
     private float animTime = 0f;
 
-
-
-
-
+    private Direction facing = Direction.DOWN;  // Added facing direction
+    private boolean playerInRange = false;
+    private final int detectionRadius = 5;  // Detection radius
 
     public Enemy(GameScreen gameScreen, int x, int y) {
         super(gameScreen, 4, true, x, y);
@@ -36,7 +31,6 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         pixmap.fill();
         pixel = new Texture(pixmap);
         pixmap.dispose();
-        characterRow = MathUtils.random(0, 7);
     }
 
     public void initializePlayer(Player p) {
@@ -48,18 +42,39 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         if (dead) return;
         animTime += delta;
         moveTimer += delta;
+
+        if (player == null) return;
+
+        // Check if player is in detection radius
+        int distX = Math.abs(player.getIntX() - getIntX());
+        int distY = Math.abs(player.getIntY() - getIntY());
+        playerInRange = (distX <= detectionRadius && distY <= detectionRadius);
+
+        if (!playerInRange) {
+            // Idle behavior if you want, else do nothing
+            return;
+        }
+
         if (moveTimer >= moveInterval) {
             moveTimer = 0f;
-            if (player != null) {
-                int dist = Math.abs(player.getIntX() - getIntX()) + Math.abs(player.getIntY() - getIntY());
-                if (dist == 1) {
-                    player.takeDamage(10);
-                } else {
-                    GridPos next = nextStep(player.getGridPos());
-                    if (next != null && gameScreen.isPosEmpty(next)) {
-                        setIntX(next.x());
-                        setIntY(next.y());
-                    }
+
+            int dist = distX + distY;
+            if (dist == 1) {
+                player.takeDamage(10);
+            } else {
+                GridPos next = nextStep(player.getGridPos());
+                if (next != null && gameScreen.isPosEmpty(next)) {
+                    // Determine facing direction based on next step
+                    int dx = next.x() - getIntX();
+                    int dy = next.y() - getIntY();
+
+                    if (dx == 1) facing = Direction.RIGHT;
+                    else if (dx == -1) facing = Direction.LEFT;
+                    else if (dy == 1) facing = Direction.UP;
+                    else if (dy == -1) facing = Direction.DOWN;
+
+                    setIntX(next.x());
+                    setIntY(next.y());
                 }
             }
         }
@@ -87,7 +102,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
     @Override
     public TextureRegion getTexture(long millis) {
-        Animation<TextureRegion> anim = Animations.getEnemyAnimation(characterRow);
+        Animation<TextureRegion> anim = Animations.getEnemyAnimation(facing.ordinal());
         return anim.getKeyFrame(animTime, true);
     }
 

@@ -12,7 +12,6 @@ public abstract class Animations {
 
     public static final float CHARACTER_WALK_FRAME_DURATION = 0.1f;
 
-
     private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
     private static Animation<TextureRegion>[] enemyAnimations;
 
@@ -71,6 +70,29 @@ public abstract class Animations {
 
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
+    }
+
+    public static Animation<TextureRegion> getEnemyAnimation(Direction facing) {
+        int animRow;
+        switch (facing) {
+            case UP:
+                animRow = 3;
+                break;
+            case DOWN:
+                animRow = 0;
+                break;
+            case LEFT:
+                animRow = 1;
+                break;
+            case RIGHT:
+                animRow = 2;
+                break;
+            default:
+                animRow = 0;
+                break;
+        }
+        if (animRow < 0 || animRow >= enemyAnimations.length) animRow = 0;
+        return enemyAnimations[animRow];
     }
 
     public static Animation<TextureRegion> getEnemyAnimation(int characterRow) {
