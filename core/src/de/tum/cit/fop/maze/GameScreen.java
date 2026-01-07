@@ -25,7 +25,6 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private ExitPoint exitPoint;
     private final Texture backgroundTexture;
-    private final MazeRunnerGame game;
     private final OrthographicCamera camera;
     private final BitmapFont font;
     private HUD hud;
@@ -176,12 +175,6 @@ public class GameScreen implements Screen {
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
-            } else {
-                batch.draw(game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                        dynObj.getIntX() * Constants.CELL_SIZE,
-                        dynObj.getIntY() * Constants.CELL_SIZE,
-                        Constants.CELL_SIZE,
-                        Constants.CELL_SIZE);
             }
         }
 
@@ -281,10 +274,6 @@ public class GameScreen implements Screen {
         player.pickupKey();
     }
 
-    // Additional methods and logic can be added as needed for the game screen
-
-}
-
     public void onPlayerWin(){
         gameActive = false;
         long survivalTime = (long) gameTime;
@@ -292,4 +281,24 @@ public class GameScreen implements Screen {
         score += 100;
         leaderboard.addScore("Player", survivalTime, score);
     }
+
+    /**
+     * Check whether given position is an ExitPoint
+     * @param gp: Position to check
+     * @return Is there an exit at gp?
+     */
+    public boolean isExit(GridPos gp) {
+        return (grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint);
+    }
+
+    /**
+     * Called when exiting the maze i.e. after collecting the key and walking to the exit
+     */
+    public void exitMaze() {
+
+    }
+
+
+    // Additional methods and logic can be added as needed for the game screen
+
 }
