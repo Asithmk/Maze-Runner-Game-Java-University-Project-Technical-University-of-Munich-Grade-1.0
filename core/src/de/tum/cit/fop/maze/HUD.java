@@ -16,7 +16,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class HUD implements Disposable {
     private Stage stage;
-    private Texture objectsTexture;
+    private Texture arrowTexture;
     private Texture whitePixel;
 
     private Label timeLabel;
@@ -30,11 +30,14 @@ public class HUD implements Disposable {
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
+    private static final float BAR_HEIGHT = 24f;
 
     public HUD() {
         stage = new Stage(new ScreenViewport());
-        objectsTexture = new Texture(Gdx.files.internal("objects.png"));
 
+        arrowTexture = new Texture(Gdx.files.internal("arow.png"));
+
+        // 1x1 white texture for health bar
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -61,21 +64,22 @@ public class HUD implements Disposable {
 
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
+        healthBarFront.setSize(BAR_MAX_WIDTH, BAR_HEIGHT);
 
         Table healthTable = new Table();
         healthTable.add(healthLabel).padRight(10);
-        healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(24);
+        healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
         table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
         table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
         table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(SCALE_FACTOR);
         table.add().expandX().row();
 
-        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(new com.badlogic.gdx.graphics.g2d.TextureRegion(objectsTexture, 64, 64, 16, 16));
-        arrowDrawable.setMinWidth(100f);
-        arrowDrawable.setMinHeight(100f);
+        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowTexture);
         exitArrow = new Image(arrowDrawable);
-        exitArrow.setOrigin(50f, 50f);
+        exitArrow.setOrigin(exitArrow.getWidth() / 2f, exitArrow.getHeight() / 2f);
+        exitArrow.setColor(Color.YELLOW);
+        exitArrow.setScale(0.5f); // smaller arrow
 
         table.add(exitArrow).colspan(2).center().padTop(SCALE_FACTOR);
 
@@ -96,9 +100,8 @@ public class HUD implements Disposable {
     }
 
     private void updateHealthBar(float health) {
-        healthLabel.setText((int)health + "%");
-        healthBarFront.setDrawable(new TextureRegionDrawable(whitePixel));
-        healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, 24);
+        healthLabel.setText((int) health + "%");
+        healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
 
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
@@ -116,7 +119,7 @@ public class HUD implements Disposable {
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("Gaunlet: %d / %d", keysCollected, totalKeys));
+        keysLabel.setText(String.format("Gauntlet: %d / %d", keysCollected, totalKeys));
     }
 
     public void updateExitDirection(float angleInDegrees) {
@@ -126,7 +129,7 @@ public class HUD implements Disposable {
     @Override
     public void dispose() {
         stage.dispose();
-        objectsTexture.dispose();
+        arrowTexture.dispose();
         whitePixel.dispose();
     }
 }
