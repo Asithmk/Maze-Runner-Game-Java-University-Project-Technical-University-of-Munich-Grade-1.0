@@ -72,7 +72,7 @@ public class Lobby implements Screen {
 
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
-        TextButton leaderboardButton = new TextButton("Leader Board", skin);
+        TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
@@ -96,6 +96,13 @@ public class Lobby implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.resume();
+            }
+        });
+
+        leaderboardButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.goToLeaderboard();
             }
         });
 

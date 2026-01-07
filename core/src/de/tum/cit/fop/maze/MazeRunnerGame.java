@@ -105,6 +105,14 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    public void goToLeaderboard(){
+        this.setScreen(new LeaderboardScreen(this));
+        if(lobby != null){
+            lobby.dispose();
+            lobby = null;
+        }
+    }
+
     public void resume(){
 
     }

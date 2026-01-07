@@ -39,25 +39,17 @@ public class MenuScreen implements Screen {
 
         table.add(new Label("Welcome to Infinity Hunt!", game.getSkin(), "title")).padBottom(80).row();
 
-        Skin skin = game.getSkin();
-        for(ObjectMap.Entry<String, BitmapFont> entry : skin.getAll(BitmapFont.class)){
-            entry.value.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        }
-
-        String intro = "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
+        BitmapFont introFont = new BitmapFont();
+        introFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        Label label = new Label("In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
                 + "The path is dangerous. The stakes are absolute.\n\n" +
-                "DO NOT FORGET FOR EVERY ENEMY YOU LOSE TO YOU LOSE 20% HEALTH AND FOR EVERY HEALTH YOU PICK UP YOU GAIN 20%";
+                "DO NOT FORGET FOR EVERY ENEMY YOU LOSE TO, YOU LOSE 20% HEALTH AND FOR EVERY HEALTH YOU PICK UP, YOU GAIN 20%", new Label.LabelStyle(introFont, Color.WHITE) );
 
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = new BitmapFont();
-        labelStyle.fontColor = Color.WHITE;
-        skin.add("white", labelStyle);
-
-        Label label = new Label(intro, game.getSkin(),"white");
         label.setFontScale(2);
         label.setAlignment(1,3);
         label.setWrap(true);
 
+        Skin skin = new Skin();
         Table box = new Table(skin);
         box.pad(20);
         box.add(label).width(1400);

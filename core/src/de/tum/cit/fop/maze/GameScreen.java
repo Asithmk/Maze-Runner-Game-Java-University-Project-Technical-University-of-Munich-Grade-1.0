@@ -20,6 +20,9 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final BitmapFont font;
     private HUD hud;
+    private float gameTime = 0;
+    private boolean gameActive = true;
+    private LeaderboardManager leaderboard;
 
     private float sinusInput = 0f;
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -168,6 +171,10 @@ public class GameScreen implements Screen {
             hud.updateExitDirection(90f);
             hud.render(delta, player.getHealth());
         }
+
+        if (gameActive){
+            gameTime += delta;
+        }
     }
 
 
@@ -183,7 +190,12 @@ public class GameScreen implements Screen {
         if (backgroundTexture != null) backgroundTexture.dispose();
     }
 
-    @Override public void show() {}
+    @Override public void show() {
+        leaderboard = new LeaderboardManager();
+        gameTime = 0;
+        gameActive = true;
+    }
+
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
@@ -206,5 +218,20 @@ public class GameScreen implements Screen {
         if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false;
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) return false;
         return (getObjAt(gp) == null);
+    }
+
+    public void onPlayerDeath(){
+        gameActive = false;
+        long survivalTime = (long) gameTime;
+        int score = (int) (survivalTime *10);
+        leaderboard.addScore("Player", survivalTime, score);
+    }
+
+    public void onPlayerWin(){
+        gameActive = false;
+        long survivalTime = (long) gameTime;
+        int score = (int) (survivalTime *10);
+        score += 100;
+        leaderboard.addScore("Player", survivalTime, score);
     }
 }
