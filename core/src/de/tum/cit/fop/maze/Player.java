@@ -181,6 +181,7 @@ public class Player extends DynamicGameObject implements Sufferable {
         shieldTimer = duration;
     }
 
+
     @Override
     public void takeDamage(int amount) {
         if (shieldTimer > 0) return;
