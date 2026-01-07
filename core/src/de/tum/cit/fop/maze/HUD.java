@@ -105,10 +105,11 @@ public class HUD implements Disposable {
         else healthBarFront.setColor(Color.RED);
     }
 
-    private void updateTimerLabel() {
+    public String updateTimerLabel() {
         int minutes = secondsElapsed / 60;
         int seconds = secondsElapsed % 60;
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
+        return String.format("%02d:%02d", minutes, seconds);
     }
 
     public void resize(int width, int height) {

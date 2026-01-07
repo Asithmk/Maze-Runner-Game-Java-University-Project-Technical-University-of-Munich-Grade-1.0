@@ -21,54 +21,27 @@ public class SettingsScreen implements Screen {
     private Stage stage;
     private Skin volumeskin;
     private Skin skin;
+    private Lobby lobby;
 
     public  SettingsScreen(MazeRunnerGame game) {
         this.game = game;
+        this.lobby = new Lobby(game);
     }
 
     @Override
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
+        skin = lobby.getSkin();
 
         Table table = new Table();
         table.setFillParent(true);
 
-
-        skin = new Skin();
-        Texture whiteTex = new Texture(1,1, Pixmap.Format.RGBA8888);
-        skin.add("white", whiteTex);
-        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        com.badlogic.gdx.graphics.Pixmap pixmap = new com.badlogic.gdx.graphics.Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fill();
-        whiteTex.draw(pixmap,0,0);
-        pixmap.dispose();
-
-        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
-        buttonStyle.font = new com.badlogic.gdx.graphics.g2d.BitmapFont();
-
-        buttonStyle.up = skin.newDrawable("white", Color.DARK_GRAY);
-        buttonStyle.down = skin.newDrawable("white", Color.GRAY);
-        buttonStyle.over = skin.newDrawable("white", Color.LIGHT_GRAY);
-        skin.add("default", buttonStyle);
-
-        Label.LabelStyle  labelStyle = new Label.LabelStyle();
-        labelStyle.font = new com.badlogic.gdx.graphics.g2d.BitmapFont();
-        labelStyle.fontColor = Color.WHITE;
-        skin.add("default", labelStyle);
+        Label settingsLabel = new Label("Settings", game.getSkin(), "title");
+        settingsLabel.setFontScale(0.6f);
 
 
-
-        Label settingsLabel = new Label("Settings", labelStyle);
-        settingsLabel.setFontScale(3f);
-
-        /*Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.fontColor = Color.WHITE;
-        Label settingsLabel = new Label("Settings", labelStyle);
-        settingsLabel.setFontScale(1.5f);*/
-
-        TextButton backButton = new TextButton("Back", buttonStyle);
+        TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y){
                 game.goToLobby();

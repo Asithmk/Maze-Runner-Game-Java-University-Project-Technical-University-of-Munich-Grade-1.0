@@ -4,14 +4,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -26,14 +25,15 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private ExitPoint exitPoint;
     private final Texture backgroundTexture;
+    private final MazeRunnerGame game;
     private final OrthographicCamera camera;
     private final BitmapFont font;
     private HUD hud;
+    private float gameTime = 0;
+    private boolean gameActive = true;
+    private LeaderboardManager leaderboard;
 
-    private float sinusInput = 0f;
-
-    private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid for StaticGameObjects
-
+    private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
     private Player player;
@@ -57,17 +57,16 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
-
-        // Get the font from the game's skin
         font = game.getSkin().getFont("font");
     }
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
-        GameScreen gameScreen = new GameScreen(game);
+        GameScreen screen = new GameScreen(game);
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
-        int maxX,maxY;
-        maxX = maxY = 0;
+        int maxX = 0;
+        int maxY = 0;
+
         for (String line : text.split("\n")) {
             if (line.isBlank()) continue;
             String[] splitLine = line.split("=");
@@ -81,32 +80,41 @@ public class GameScreen implements Screen {
 
             if (gPos.x() > maxX) maxX = gPos.x();
             if (gPos.y() > maxY) maxY = gPos.y();
-            GameObject obj = GameObject.fromId(gameScreen, id,gPos.x(),gPos.y());
+
+            GameObject obj = GameObject.fromId(screen, id, gPos.x(), gPos.y());
+            if (obj == null) continue;
+
             if (obj instanceof StaticGameObject) {
-                gameScreen.grid.put(gPos, (StaticGameObject) obj);
-                if (obj instanceof EntryPoint && gameScreen.player == null) {
-                    gameScreen.player = new Player(gameScreen, gPos.x(), gPos.y());
-                }if(obj instanceof ExitPoint){
-                    gameScreen.exitPoint = (ExitPoint) obj;
+                screen.grid.put(gPos, (StaticGameObject) obj);
+                if (obj instanceof EntryPoint && screen.player == null) {
+                    screen.player = new Player(screen, gPos.x(), gPos.y());
+                }
+                if(obj instanceof ExitPoint){
+                screen.exitPoint = (ExitPoint) obj;
                 }
             } else if (obj instanceof DynamicGameObject) {
-                gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
+                screen.dynamicObjects.add((DynamicGameObject) obj);
             }
         }
 
-        // Initialize enemies with player reference
-        for (DynamicGameObject dynObj : gameScreen.dynamicObjects) {
+        for (DynamicGameObject dynObj : screen.dynamicObjects) {
             if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).initializePlayer(gameScreen.player);
+                ((Enemy) dynObj).initializePlayer(screen.player);
             }
         }
 
-        gameScreen.maxX = maxX;
-        gameScreen.maxY = maxY;
-        return gameScreen;
+        screen.maxX = maxX;
+        screen.maxY = maxY;
+        return screen;
     }
 
-    private void updateCameraPos(float delta) {
+    public void removeStaticObjectFromGrid(StaticGameObject obj) {
+        if (obj != null && grid.containsKey(obj.getGridPos())) {
+            grid.remove(obj.getGridPos());
+        }
+    }
+
+    public void updateCameraPos(float delta) {
         camera.update();
         Vector3 playerPos = new Vector3(player.getIntX() * Constants.CELL_SIZE,
                 player.getIntY() * Constants.CELL_SIZE, 0);
@@ -124,26 +132,18 @@ public class GameScreen implements Screen {
         if (cameraTransition >= 1f) {
             camera.position.set(cameraDest);
         } else {
-            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, com.badlogic.gdx.math.Interpolation.fastSlow));
+            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, Interpolation.fastSlow));
         }
     }
 
-    public void removeStaticObjectFromGrid(StaticGameObject obj) {
-        if (grid.get(obj.getGridPos()) != null) {
-            grid.remove(obj.getGridPos());
-        }
-    }
+
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
-        // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToLobby();
         }
 
-        sinusInput += delta;
-
-        // Update player
         if (player != null) {
             player.handleInputs();
             player.tick(delta);
@@ -164,7 +164,6 @@ public class GameScreen implements Screen {
         // Draw background
         batch.draw(backgroundTexture, 0, 0, (maxX + 1) * Constants.CELL_SIZE, (maxY + 1) * Constants.CELL_SIZE);
 
-        // Draw static objects
         for (StaticGameObject obj : grid.values()) {
             batch.draw(obj.getTexture(0), obj.getIntX() * Constants.CELL_SIZE, obj.getIntY() * Constants.CELL_SIZE,
                     Constants.CELL_SIZE, Constants.CELL_SIZE);
@@ -197,18 +196,19 @@ public class GameScreen implements Screen {
 
         }
         if (hud != null) {
-
             hud.updateKeys(0, 1);
 
             hud.render(delta, player != null ? player.getHealth() : 0);
+        }
+
+        if (gameActive){
+            gameTime += delta;
         }
     }
 
     @Override
     public void resize(int width, int height) {
-        if(hud!=null){
-            hud.resize(width, height);
-        }
+        if (hud != null) hud.resize(width, height);
         camera.setToOrtho(false);
     }
 
@@ -220,10 +220,6 @@ public class GameScreen implements Screen {
     public void resume() {
     }
 
-    @Override
-    public void show() {
-
-    }
 
     @Override
     public void hide() {
@@ -235,6 +231,14 @@ public class GameScreen implements Screen {
         if (backgroundTexture != null) backgroundTexture.dispose();
     }
 
+    @Override public void show() {
+        leaderboard = new LeaderboardManager();
+        gameTime = 0;
+        gameActive = true;
+    }
+
+
+
     public DynamicGameObject getObjAt(GridPos gp) {
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj.getGridPos().equals(gp)) {
@@ -244,10 +248,10 @@ public class GameScreen implements Screen {
         return null;
     }
 
-    public void touchAt(GridPos gp,DynamicGameObject toucher) {
+    public void touchAt(GridPos gp, DynamicGameObject toucher) {
         StaticGameObject stObj = grid.get(gp);
         if (stObj instanceof Touchable) {
-            ((Touchable)stObj).touch(toucher);
+            ((Touchable) stObj).touch(toucher);
         }
     }
 
@@ -257,29 +261,18 @@ public class GameScreen implements Screen {
      * @return: Whether the gridPos is empty and can possibly be moved to. Returns false if off map
      */
     public boolean isPosEmpty(GridPos gp) {
-        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
-        if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
-            return false;
-        }
-
-        return (getObjAt(gp) == null);
+        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false;
+        if (grid.containsKey(gp) && grid.get(gp).hasCollision()) return false;
+        return getObjAt(gp) == null;
     }
 
-    /**
-     * Check whether given position is an ExitPoint
-     * @param gp: Position to check
-     * @return Is there an exit at gp?
-     */
-    public boolean isExit(GridPos gp) {
-        return (grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint);
+    public void onPlayerDeath(){
+        gameActive = false;
+        long survivalTime = (long) gameTime;
+        int score = (int) (survivalTime *10);
+        leaderboard.addScore("Player", survivalTime, score);
     }
 
-    /**
-     * Called when exiting the maze i.e. after collecting the key and walking to the exit
-     */
-    public void exitMaze() {
-
-    }
 
     /**
      * Called whenever the player picks up the key
@@ -290,4 +283,13 @@ public class GameScreen implements Screen {
 
     // Additional methods and logic can be added as needed for the game screen
 
+}
+
+    public void onPlayerWin(){
+        gameActive = false;
+        long survivalTime = (long) gameTime;
+        int score = (int) (survivalTime *10);
+        score += 100;
+        leaderboard.addScore("Player", survivalTime, score);
+    }
 }
