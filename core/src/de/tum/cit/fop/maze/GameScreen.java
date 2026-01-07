@@ -1,19 +1,18 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -24,15 +23,18 @@ import java.util.HashMap;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private Texture whitePixelTexture;
     private ExitPoint exitPoint;
     private final Texture backgroundTexture;
     private final OrthographicCamera camera;
     private final BitmapFont font;
     private HUD hud;
+    private int Keyscollected = 0;
+    private int totalkey = 1;
 
     private float sinusInput = 0f;
 
-    private final HashMap<GridPos,StaticGameObject> grid = new HashMap<>(); // The grid for StaticGameObjects
+    private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
 
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
@@ -44,7 +46,6 @@ public class GameScreen implements Screen {
     private Vector3 cameraOrigin;
     private Vector3 cameraDest;
 
-
     /**
      * Constructor for GameScreen. Sets up the camera and font.
      *
@@ -54,11 +55,17 @@ public class GameScreen implements Screen {
         this.game = game;
         this.hud = new HUD();
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
+
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
 
-        // Get the font from the game's skin
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixelTexture = new Texture(pixmap);
+        pixmap.dispose();
+
         font = game.getSkin().getFont("font");
     }
 
@@ -66,13 +73,15 @@ public class GameScreen implements Screen {
         GameScreen gameScreen = new GameScreen(game);
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
-        int maxX,maxY;
-        maxX = maxY = 0;
+        int maxX = 0;
+        int maxY = 0;
+
         for (String line : text.split("\n")) {
             if (line.isBlank()) continue;
             String[] splitLine = line.split("=");
             GridPos gPos = GridPos.fromString(splitLine[0]);
             int id;
+
             try {
                 id = Integer.parseInt(splitLine[1].strip());
             } catch (NumberFormatException e) {
@@ -81,20 +90,22 @@ public class GameScreen implements Screen {
 
             if (gPos.x() > maxX) maxX = gPos.x();
             if (gPos.y() > maxY) maxY = gPos.y();
-            GameObject obj = GameObject.fromId(gameScreen, id,gPos.x(),gPos.y());
+
+            GameObject obj = GameObject.fromId(gameScreen, id, gPos.x(), gPos.y());
+
             if (obj instanceof StaticGameObject) {
                 gameScreen.grid.put(gPos, (StaticGameObject) obj);
                 if (obj instanceof EntryPoint && gameScreen.player == null) {
                     gameScreen.player = new Player(gameScreen, gPos.x(), gPos.y());
-                }if(obj instanceof ExitPoint){
+                }
+                if (obj instanceof ExitPoint) {
                     gameScreen.exitPoint = (ExitPoint) obj;
                 }
             } else if (obj instanceof DynamicGameObject) {
-                gameScreen.dynamicObjects.add(((DynamicGameObject) obj));
+                gameScreen.dynamicObjects.add((DynamicGameObject) obj);
             }
         }
 
-        // Initialize enemies with player reference
         for (DynamicGameObject dynObj : gameScreen.dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).initializePlayer(gameScreen.player);
@@ -108,8 +119,14 @@ public class GameScreen implements Screen {
 
     private void updateCameraPos(float delta) {
         camera.update();
-        Vector3 playerPos = new Vector3(player.getIntX() * Constants.CELL_SIZE,
-                player.getIntY() * Constants.CELL_SIZE, 0);
+
+        if (player == null) return;
+
+        Vector3 playerPos = new Vector3(
+                player.getIntX() * Constants.CELL_SIZE,
+                player.getIntY() * Constants.CELL_SIZE,
+                0
+        );
 
         if (cameraDest == null || !playerPos.equals(cameraDest)) {
             cameraDest = playerPos;
@@ -124,130 +141,132 @@ public class GameScreen implements Screen {
         if (cameraTransition >= 1f) {
             camera.position.set(cameraDest);
         } else {
-            camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, com.badlogic.gdx.math.Interpolation.fastSlow));
+            camera.position.set(
+                    cameraOrigin.cpy().interpolate(
+                            cameraDest,
+                            cameraTransition,
+                            com.badlogic.gdx.math.Interpolation.fastSlow
+                    )
+            );
         }
     }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
-        if (grid.get(obj.getGridPos()) != null) {
-            grid.remove(obj.getGridPos());
-        }
+        grid.remove(obj.getGridPos());
     }
-    // Screen interface methods with necessary functionality
+
     @Override
     public void render(float delta) {
-        // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToLobby();
         }
 
         sinusInput += delta;
 
-        // Update player
         if (player != null) {
             player.handleInputs();
             player.tick(delta);
         }
 
-        // Update enemies / other dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             dynObj.tick(delta);
         }
 
-        ScreenUtils.clear(0, 0, 0, 1);
+        ScreenUtils.clear(0f, 0f, 0f, 1f);
+
         updateCameraPos(delta);
 
         SpriteBatch batch = game.getSpriteBatch();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-        // Draw background
-        batch.draw(backgroundTexture, 0, 0, (maxX + 1) * Constants.CELL_SIZE, (maxY + 1) * Constants.CELL_SIZE);
+        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
+        batch.draw(
+                whitePixelTexture,
+                0,
+                0,
+                (maxX + 1) * Constants.CELL_SIZE,
+                (maxY + 1) * Constants.CELL_SIZE
+        );
 
-        // Draw static objects
+        batch.setColor(1f, 1f, 1f, 0.5f);
+        batch.draw(
+                backgroundTexture,
+                0,
+                0,
+                (maxX + 1) * Constants.CELL_SIZE,
+                (maxY + 1) * Constants.CELL_SIZE
+        );
+
+        batch.setColor(1f, 1f, 1f, 1f);
+
         for (StaticGameObject obj : grid.values()) {
-            batch.draw(obj.getTexture(0), obj.getIntX() * Constants.CELL_SIZE, obj.getIntY() * Constants.CELL_SIZE,
-                    Constants.CELL_SIZE, Constants.CELL_SIZE);
+            batch.draw(
+                    obj.getTexture(0),
+                    obj.getIntX() * Constants.CELL_SIZE,
+                    obj.getIntY() * Constants.CELL_SIZE,
+                    Constants.CELL_SIZE,
+                    Constants.CELL_SIZE
+            );
         }
 
-        // Draw player
         if (player != null) player.draw(batch);
 
-        // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
-            } else {
-                batch.draw(game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                        dynObj.getIntX() * Constants.CELL_SIZE,
-                        dynObj.getIntY() * Constants.CELL_SIZE,
-                        Constants.CELL_SIZE,
-                        Constants.CELL_SIZE);
             }
         }
 
         batch.end();
 
-        // Draw HUD
-        if(hud!=null&&exitPoint!=null&&player!=null){
-            float dx=(exitPoint.getIntX()-player.getIntX())*Constants.CELL_SIZE;
-            float dy=(exitPoint.getIntY()-player.getIntY())*Constants.CELL_SIZE;
-            float angle=(float) Math.toDegrees(Math.atan2(dy, dx));
+        if (hud != null && exitPoint != null && player != null) {
+            float dx = (exitPoint.getIntX() - player.getIntX()) * Constants.CELL_SIZE;
+            float dy = (exitPoint.getIntY() - player.getIntY()) * Constants.CELL_SIZE;
+            float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
             hud.updateExitDirection(angle);
-
         }
+
         if (hud != null) {
-
-            hud.updateKeys(0, 1);
-
+            hud.updateKeys(Keyscollected, totalkey);
             hud.render(delta, player != null ? player.getHealth() : 0);
         }
     }
 
     @Override
     public void resize(int width, int height) {
-        if(hud!=null){
-            hud.resize(width, height);
-        }
+        if (hud != null) hud.resize(width, height);
         camera.setToOrtho(false);
     }
 
-    @Override
-    public void pause() {
+    public void onPlayerPickupKey() {
+        Keyscollected++;
+        if (hud != null) hud.updateKeys(Keyscollected, totalkey);
     }
 
-    @Override
-    public void resume() {
-    }
-
-    @Override
-    public void show() {
-
-    }
-
-    @Override
-    public void hide() {
-    }
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void show() {}
+    @Override public void hide() {}
 
     @Override
     public void dispose() {
         if (hud != null) hud.dispose();
-        if (backgroundTexture != null) backgroundTexture.dispose();
+        backgroundTexture.dispose();
+        whitePixelTexture.dispose();
     }
 
     public DynamicGameObject getObjAt(GridPos gp) {
         for (DynamicGameObject dynObj : dynamicObjects) {
-            if (dynObj.getGridPos().equals(gp)) {
-                return dynObj;
-            }
+            if (dynObj.getGridPos().equals(gp)) return dynObj;
         }
         return null;
     }
 
-    public void touchAt(GridPos gp,DynamicGameObject toucher) {
+    public void touchAt(GridPos gp, DynamicGameObject toucher) {
         StaticGameObject stObj = grid.get(gp);
         if (stObj instanceof Touchable) {
-            ((Touchable)stObj).touch(toucher);
+            ((Touchable) stObj).touch(toucher);
         }
     }
 
@@ -257,12 +276,9 @@ public class GameScreen implements Screen {
      * @return: Whether the gridPos is empty and can possibly be moved to. Returns false if off map
      */
     public boolean isPosEmpty(GridPos gp) {
-        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
-        if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
-            return false;
-        }
-
-        return (getObjAt(gp) == null);
+        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false;
+        if (grid.containsKey(gp) && grid.get(gp).hasCollision()) return false;
+        return getObjAt(gp) == null;
     }
 
     /**
@@ -271,23 +287,12 @@ public class GameScreen implements Screen {
      * @return Is there an exit at gp?
      */
     public boolean isExit(GridPos gp) {
-        return (grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint);
+        return grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint;
     }
 
     /**
      * Called when exiting the maze i.e. after collecting the key and walking to the exit
      */
     public void exitMaze() {
-
     }
-
-    /**
-     * Called whenever the player picks up the key
-     */
-    public void pickUpKey() {
-        player.pickupKey();
-    }
-
-    // Additional methods and logic can be added as needed for the game screen
-
 }

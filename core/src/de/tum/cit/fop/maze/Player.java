@@ -34,6 +34,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
+    private Sound keys;
 
 
     /**
@@ -46,6 +47,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         super(gameScreen, 6, true, startX, startY);
         hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
+        keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
     }
 
     /**
@@ -193,8 +195,15 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     public void pickupKey() {
-        hasKey = true;
+        if (keys != null) keys.play();
+        if (!hasKey) {
+            hasKey = true;
+            if (gameScreen != null) {
+                gameScreen.onPlayerPickupKey();
+            }
+        }
     }
+
     public boolean hasKey() {
         return hasKey;
     }

@@ -53,7 +53,7 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
+        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("newbackmus.mp3"));
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
         goToMenu(); // Navigate to the menu screen

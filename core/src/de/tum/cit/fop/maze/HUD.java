@@ -116,7 +116,7 @@ public class HUD implements Disposable {
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("Keys: %d / %d", keysCollected, totalKeys));
+        keysLabel.setText(String.format("Gaunlet: %d / %d", keysCollected, totalKeys));
     }
 
     public void updateExitDirection(float angleInDegrees) {
