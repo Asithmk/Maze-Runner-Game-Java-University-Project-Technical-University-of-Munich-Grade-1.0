@@ -83,19 +83,24 @@ public class LeaderboardScreen implements Screen {
 
 
         BitmapFont font = new BitmapFont();
-        font.getData().setScale(1.5f);
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        font.getData().setScale(2f);
         Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
 
         Table scoreTable = new Table();
-        scoreTable.add(new Label("Rank", style)).width(80);
-        scoreTable.add(new Label("Player", style)).width(150);
-        scoreTable.add(new Label("Time", style)).width(120);
-        scoreTable.add(new Label("Score", style)).width(120);
+        scoreTable.add(new Label("Rank", style)).width(100).padBottom(10);
+        scoreTable.add(new Label("Player", style)).width(150).padBottom(10);
+        scoreTable.add(new Label("Time", style)).width(120).padBottom(10);
+        scoreTable.add(new Label("Score", style)).width(120).padBottom(10);
         scoreTable.row();
+
+        BitmapFont rankingFont = new BitmapFont();
+        rankingFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        rankingFont.getData().setScale(1.5f);
 
         ArrayList<ScoreEntry> topScores = leaderboard.getTopScores(10);
         if(topScores.isEmpty()){
-            scoreTable.add(new Label("No Top Scores", new Label.LabelStyle(new BitmapFont(), Color.WHITE))).colspan(4).padTop(20);
+            scoreTable.add(new Label("No Top Scores", new Label.LabelStyle(rankingFont, Color.WHITE))).colspan(4).padTop(20);
             scoreTable.row();
         }
         else{
@@ -113,12 +118,12 @@ public class LeaderboardScreen implements Screen {
                     rowColor = Color.valueOf("CD7F32");
                 }
 
-                Label rankLabel = new Label("#" + (i + 1), new Label.LabelStyle(new BitmapFont(), rowColor));
-                Label nameLabel = new Label(entry.playerName,  new Label.LabelStyle(new BitmapFont(), rowColor));
-                Label timeLabel = new Label(entry.getFormattedTime(), new Label.LabelStyle(new BitmapFont(), rowColor));
-                Label scoreLabel = new Label(String.valueOf(entry.score),  new Label.LabelStyle(new BitmapFont(), rowColor));
+                Label rankLabel = new Label("#" + (i + 1), new Label.LabelStyle(rankingFont, rowColor));
+                Label nameLabel = new Label(entry.playerName,  new Label.LabelStyle(rankingFont, rowColor));
+                Label timeLabel = new Label(entry.getFormattedTime(), new Label.LabelStyle(rankingFont, rowColor));
+                Label scoreLabel = new Label(String.valueOf(entry.score),  new Label.LabelStyle(rankingFont, rowColor));
 
-                scoreTable.add(rankLabel).width(80);
+                scoreTable.add(rankLabel).width(100);
                 scoreTable.add(nameLabel).width(150);
                 scoreTable.add(timeLabel).width(120);
                 scoreTable.add(scoreLabel).width(120);
