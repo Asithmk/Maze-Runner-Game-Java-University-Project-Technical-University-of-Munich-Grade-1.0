@@ -1,1 +1,16 @@
-[]
+[
+{
+	class: de.tum.cit.fop.maze.ScoreEntry
+	playerName: Player
+	survivalTime: 12
+	score: 220
+	date: 08/01/2026
+}
+{
+	class: de.tum.cit.fop.maze.ScoreEntry
+	playerName: Player
+	survivalTime: 10
+	score: 100
+	date: 08/01/2026
+}
+]

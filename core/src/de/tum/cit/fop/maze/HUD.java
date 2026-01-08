@@ -26,7 +26,7 @@ public class HUD implements Disposable {
     private Image exitArrow;
 
     private float timeCount = 0;
-    private int secondsElapsed = 0;
+    private long secondsElapsed = 0;
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
@@ -95,7 +95,7 @@ public class HUD implements Disposable {
         stage.draw();
     }
 
-    private void updateHealthBar(float health) {
+    public float updateHealthBar(float health) {
         healthLabel.setText((int)health + "%");
         healthBarFront.setDrawable(new TextureRegionDrawable(whitePixel));
         healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, 24);
@@ -103,13 +103,13 @@ public class HUD implements Disposable {
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);
+        return health;
     }
 
-    public String updateTimerLabel() {
-        int minutes = secondsElapsed / 60;
-        int seconds = secondsElapsed % 60;
+    public void updateTimerLabel() {
+        long minutes = secondsElapsed / 60;
+        long seconds = secondsElapsed % 60;
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
-        return String.format("%02d:%02d", minutes, seconds);
     }
 
     public void resize(int width, int height) {

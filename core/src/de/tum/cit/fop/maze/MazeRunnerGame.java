@@ -22,6 +22,7 @@ public class MazeRunnerGame extends Game {
     private GameScreen gameScreen;
     private Lobby lobby;
     public Music backgroundMusic;
+    private LeaderboardManager leaderboardManager;
 
     // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
@@ -50,6 +51,8 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
         Animations.loadAnimations();
+
+        leaderboardManager = new LeaderboardManager();
 
         // Play some background music
         // Background sound
@@ -162,5 +165,9 @@ public class MazeRunnerGame extends Game {
 
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;
+    }
+
+    public LeaderboardManager getLeaderboardManager() {
+        return leaderboardManager;
     }
 }

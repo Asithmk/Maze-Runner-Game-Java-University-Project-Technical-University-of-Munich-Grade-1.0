@@ -197,6 +197,18 @@ public class GameScreen implements Screen {
         if (gameActive){
             gameTime += delta;
         }
+
+        assert hud != null;
+        if (hud.updateHealthBar(player.getHealth()) <= 0){
+            gameActive = false;
+            onPlayerDeath();
+            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10)));
+        }
+        if (hud.updateHealthBar(player.getHealth()) > 0 && player.hasKey()){
+            gameActive = false;
+            onPlayerWin();
+            game.setScreen(new VictoryScreen(game, (long)gameTime, (int)(gameTime * 10) + 100));
+        }
     }
 
     @Override
@@ -225,7 +237,7 @@ public class GameScreen implements Screen {
     }
 
     @Override public void show() {
-        leaderboard = new LeaderboardManager();
+        leaderboard = game.getLeaderboardManager();
         gameTime = 0;
         gameActive = true;
     }

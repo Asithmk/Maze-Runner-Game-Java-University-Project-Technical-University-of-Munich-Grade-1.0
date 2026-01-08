@@ -8,7 +8,6 @@ public class ScoreEntry implements Comparable<ScoreEntry>{
     public long survivalTime;
     public int score;
     public String date;
-    public HUD hud;
 
     public ScoreEntry(){}
 
@@ -21,10 +20,13 @@ public class ScoreEntry implements Comparable<ScoreEntry>{
 
     @Override
     public int compareTo(ScoreEntry other) {
-        return Integer.compare(this.score, other.score);
+        return Integer.compare(other.score, this.score);
     }
 
     public String getFormattedTime(){
-        return hud.updateTimerLabel();
+        long seconds = survivalTime;
+        long minutes = seconds / 60;
+        long secs = seconds % 60;
+        return String.format("%02d:%02d", minutes, secs);
     }
 }

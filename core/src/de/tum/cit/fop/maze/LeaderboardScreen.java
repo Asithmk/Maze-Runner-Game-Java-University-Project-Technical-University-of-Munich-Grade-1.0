@@ -26,11 +26,12 @@ public class LeaderboardScreen implements Screen {
 
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
-        this.leaderboard = new LeaderboardManager();
+        this.leaderboard = game.getLeaderboardManager();
         this.lobby = new Lobby(game);
     }
 
     public void show(){
+        leaderboard = game.getLeaderboardManager();
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
         skin = lobby.getSkin();
@@ -133,19 +134,9 @@ public class LeaderboardScreen implements Screen {
             }
         });
 
-        TextButton clearButton = new TextButton("Clear", skin);
-        clearButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
-                leaderboard.clearScores();
-                game.setScreen(new LeaderboardScreen(game));
-            }
-        });
 
-        Table buttonTable = new Table();
-        buttonTable.add(backButton).width(50).height(25).padRight(20);
-        buttonTable.add(clearButton).width(50).height(25);
+        mainTable.add(backButton).width(50).height(25).padRight(20);
         mainTable.row();
-        mainTable.add(buttonTable);
         stage.addActor(mainTable);
     }
 

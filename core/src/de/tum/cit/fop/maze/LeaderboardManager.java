@@ -22,7 +22,7 @@ public class LeaderboardManager {
         FileHandle file = Gdx.files.local(SCORES_FILE);
         if (file.exists()) {
             try {
-                scores = json.fromJson(ArrayList.class, ScoreEntry.class, file);
+                scores = json.fromJson(ArrayList.class, ScoreEntry.class, file.readString());
                 Collections.sort(scores);
             }
             catch (Exception e) {
@@ -42,7 +42,7 @@ public class LeaderboardManager {
         scores.add(newEntry);
         Collections.sort(scores);
 
-        if (scores.size() >= 10) {
+        if (scores.size() > 10) {
             scores = new  ArrayList<>(scores.subList(0, 10));
         }
 
@@ -54,10 +54,5 @@ public class LeaderboardManager {
             return new ArrayList<>(scores);
         }
         return new ArrayList<>(scores.subList(0, count));
-    }
-
-    public void clearScores() {
-        scores.clear();
-        saveScores();
     }
 }
