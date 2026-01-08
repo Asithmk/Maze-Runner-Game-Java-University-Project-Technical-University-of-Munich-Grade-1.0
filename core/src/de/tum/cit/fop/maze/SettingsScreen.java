@@ -75,7 +75,7 @@ public class SettingsScreen implements Screen {
         });
 
         Slider soundSlider = new Slider(0.01f, 1.0f, 0.01f, false, volumeskin);
-        soundSlider.setValue(soundSlider.getMaxValue());
+        soundSlider.setValue(0.5f);
         soundSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent changeEvent, Actor actor) {
