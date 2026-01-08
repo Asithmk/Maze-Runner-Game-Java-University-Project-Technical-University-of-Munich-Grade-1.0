@@ -30,4 +30,8 @@ public record GridPos(
         return (x == gp.x && y == gp.y);
     }
 
+    public GridPos add(GridPos gp) {
+        return new GridPos(gp.x+x,gp.y+y);
+    }
+
 }

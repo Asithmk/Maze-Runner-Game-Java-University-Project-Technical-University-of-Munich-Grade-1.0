@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Vector3;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Random;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -43,6 +44,10 @@ public class GameScreen implements Screen {
     private Vector3 cameraOrigin;
     private Vector3 cameraDest;
 
+    private MazeGenerator generator;
+    private final float REVEAL_INTERVAL = 0.1f;
+    private float revealCountdown = REVEAL_INTERVAL;
+
 
     /**
      * Constructor for GameScreen. Sets up the camera and font.
@@ -56,7 +61,23 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
-        font = game.getSkin().getFont("font");
+        font = new BitmapFont();//game.getSkin().getFont("font");
+
+    }
+
+    public static GameScreen fromMazeGen(MazeRunnerGame game) {
+        GameScreen screen = new GameScreen(game);
+        screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen);
+        screen.maxX = screen.generator.maze_width;
+        screen.maxY = screen.generator.maze_height;
+        int initRevealCount = screen.generator.getBoringCount();
+        for (int i = 0; i<initRevealCount;i++) {
+            GameObject o = screen.generator.next();
+            if (o instanceof StaticGameObject) {
+                screen.grid.put(o.getGridPos(),(StaticGameObject) o);
+            }
+        }
+        return screen;
     }
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
@@ -69,7 +90,14 @@ public class GameScreen implements Screen {
         for (String line : text.split("\n")) {
             if (line.isBlank()) continue;
             String[] splitLine = line.split("=");
-            GridPos gPos = GridPos.fromString(splitLine[0]);
+            GridPos gPos;
+            try{
+                gPos = GridPos.fromString(splitLine[0]);
+            } catch(IllegalArgumentException e) {
+                e.printStackTrace();
+                continue;
+            }
+
             int id;
             try {
                 id = Integer.parseInt(splitLine[1].strip());
@@ -112,9 +140,13 @@ public class GameScreen implements Screen {
             grid.remove(obj.getGridPos());
         }
     }
+    public void removeStaticObjectFromGrid(GridPos gp) {
+        removeStaticObjectFromGrid(grid.get(gp));
+    }
 
     public void updateCameraPos(float delta) {
         camera.update();
+        if (player == null) return;
         Vector3 playerPos = new Vector3(player.getIntX() * Constants.CELL_SIZE,
                 player.getIntY() * Constants.CELL_SIZE, 0);
 
@@ -148,6 +180,26 @@ public class GameScreen implements Screen {
             player.tick(delta);
         }
 
+        if (generator != null && generator.hasNext()) {
+            revealCountdown -= delta;
+            if (revealCountdown <= 0) {
+                revealCountdown = REVEAL_INTERVAL;
+                int batchSize = generator.getBoringCount();
+                for (int i = 0; i<batchSize; i++) {
+                    GameObject newObj = generator.next();
+                    if (newObj instanceof StaticGameObject) {
+                        StaticGameObject staticObj = (StaticGameObject)newObj;
+                        grid.put(staticObj.getGridPos(),staticObj);
+                    } else if (newObj instanceof Player) {
+                        player = (Player) newObj;
+                    }
+                }
+
+            }
+        }
+
+
+
         // Update enemies / other dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             dynObj.tick(delta);
@@ -160,8 +212,25 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
+
+
+
         // Draw background
-        batch.draw(backgroundTexture, 0, 0, (maxX + 1) * Constants.CELL_SIZE, (maxY + 1) * Constants.CELL_SIZE);
+        batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
+        if (generator instanceof ShapePlaceMazeGenerator) {
+            ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap();
+            if (map != null) {
+                int dist = 0;
+                for (int i = 0; i<map.order().size(); i++) {
+                    GridPos gp = map.order().get(i);
+                    if (i >= map.table().get(dist + 1)) {
+                        dist++;
+                    }
+                    font.draw(batch, ""+dist,(gp.x() + 0.0f) * Constants.CELL_SIZE,(gp.y() + 0.5f) * Constants.CELL_SIZE);
+                }
+            }
+
+        }
 
         for (StaticGameObject obj : grid.values()) {
             batch.draw(obj.getTexture(0), obj.getIntX() * Constants.CELL_SIZE, obj.getIntY() * Constants.CELL_SIZE,
