@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -15,6 +16,8 @@ public class Player extends DynamicGameObject implements Sufferable {
      * The current direction the player is facing. If the player is walking, this is the direction they are walking towards
      */
     private Direction facing = Direction.DOWN;
+    private float damagetimer =0f;
+    private final float flashduration=0.2f;
     private Sound hurtSound;
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
@@ -67,6 +70,7 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void tick(float delta) {
+        if(damagetimer>0){damagetimer-=delta;}
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
@@ -97,6 +101,9 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void draw(SpriteBatch batch) {
+        if(damagetimer>0){
+            batch.setColor(Color.RED);
+        }
         GridPos newPos = getNewPos();
         float x = ((newPos.x()-getIntX())*partialDistanceWalked + getIntX());
         float y = ((newPos.y()-getIntY())*partialDistanceWalked + getIntY());
@@ -186,6 +193,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     @Override
     public void takeDamage(int amount) {
+        damagetimer=flashduration;
         if (shieldTimer > 0) return;
         health -= 20;
         if (health < 0) health = 0;
