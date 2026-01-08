@@ -18,13 +18,16 @@ public class HUD implements Disposable {
     private Stage stage;
     private Texture arrowTexture;
     private Texture whitePixel;
+    private Texture survivorMedalTexture;
 
     private Label timeLabel;
     private Label keysLabel;
     private Label healthLabel;
     private Image healthBarFront;
     private Image exitArrow;
+    private Image survivorMedalImage;
 
+    private boolean isSurvivorUnlocked = false;
     private float timeCount = 0;
     private int secondsElapsed = 0;
 
@@ -36,8 +39,8 @@ public class HUD implements Disposable {
         stage = new Stage(new ScreenViewport());
 
         arrowTexture = new Texture(Gdx.files.internal("arow.png"));
+        survivorMedalTexture = new Texture(Gdx.files.internal("survive.png"));
 
-        // 1x1 white texture for health bar
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -53,40 +56,53 @@ public class HUD implements Disposable {
         table.setFillParent(true);
         table.top();
 
+
         timeLabel = new Label("Time: 00:00", labelStyle);
         timeLabel.setFontScale(2f);
-
-        keysLabel = new Label("Keys: 0 / 5", labelStyle);
+        keysLabel = new Label("Gauntlet: 0 / 1", labelStyle);
         keysLabel.setFontScale(2f);
-
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
-
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
-        healthBarFront.setSize(BAR_MAX_WIDTH, BAR_HEIGHT);
+        survivorMedalImage = new Image(survivorMedalTexture);
+        survivorMedalImage.setVisible(false);
+
 
         Table healthTable = new Table();
         healthTable.add(healthLabel).padRight(10);
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
+
         table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
+        table.add().expandX();
         table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
-        table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(SCALE_FACTOR);
-        table.add().expandX().row();
+
+
+        table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
+
+        table.add(survivorMedalImage).left().padLeft(SCALE_FACTOR).padTop(10).size(128, 128).colspan(3).row();
+
 
         TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowTexture);
         exitArrow = new Image(arrowDrawable);
         exitArrow.setOrigin(exitArrow.getWidth() / 2f, exitArrow.getHeight() / 2f);
         exitArrow.setColor(Color.YELLOW);
-        exitArrow.setScale(0.5f); // smaller arrow
-
-        table.add(exitArrow).colspan(2).center().padTop(SCALE_FACTOR);
+        exitArrow.setScale(0.5f);
+        table.add(exitArrow).colspan(3).center().padTop(SCALE_FACTOR);
 
         stage.addActor(table);
     }
 
+    public void setunlocked(boolean unlocked) {
+        this.isSurvivorUnlocked = unlocked;
+    }
+
     public void render(float delta, float currentHealth) {
+
+        survivorMedalImage.setVisible(isSurvivorUnlocked);
+
+
         timeCount += delta;
         if (timeCount >= 1.0f) {
             secondsElapsed++;
@@ -101,7 +117,8 @@ public class HUD implements Disposable {
 
     private void updateHealthBar(float health) {
         healthLabel.setText((int) health + "%");
-        healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
+        // Maintain health bar logic
+        healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
 
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
@@ -114,10 +131,6 @@ public class HUD implements Disposable {
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
 
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
-    }
-
     public void updateKeys(int keysCollected, int totalKeys) {
         keysLabel.setText(String.format("Gauntlet: %d / %d", keysCollected, totalKeys));
     }
@@ -126,10 +139,15 @@ public class HUD implements Disposable {
         exitArrow.setRotation(angleInDegrees);
     }
 
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
     @Override
     public void dispose() {
         stage.dispose();
         arrowTexture.dispose();
         whitePixel.dispose();
+        survivorMedalTexture.dispose();
     }
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "SURVIVOR_1",
+    "name": "Hard to Kill",
+    "description": "Survive 2 minutes in the maze.",
+    "requirement": 12,
+    "type": "SURVIVOR"
+  },
+  {
+    "id": "HUNTER_1",
+    "name": "Avenger Initiative",
+    "description": "Defeat 10 enemies.",
+    "requirement": 10,
+    "type": "HUNTER"
+  },
+  {
+    "id": "COLLECTOR_1",
+    "name": "Hoarder",
+    "description": "Collect 5 keys across your runs.",
+    "requirement": 5,
+    "type": "COLLECTOR"
+  },
+  {
+    "id": "SPEEDRUNNER_1",
+    "name": "In a Hurry",
+    "description": "Complete a level in under 30 seconds.",
+    "requirement": 30,
+    "type": "SPEEDRUNNER"
+  }
+]

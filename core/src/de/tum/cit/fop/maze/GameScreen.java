@@ -23,6 +23,9 @@ import java.util.HashMap;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private AchievementManager  achievementManager;
+    private float survivalTimer=0f;
+
     private Texture whitePixelTexture;
     private ExitPoint exitPoint;
     private final Texture backgroundTexture;
@@ -55,6 +58,7 @@ public class GameScreen implements Screen {
         this.game = game;
         this.hud = new HUD();
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
+        this.achievementManager = new AchievementManager();
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -171,6 +175,10 @@ public class GameScreen implements Screen {
         if (player != null) {
             player.handleInputs();
             player.tick(delta);
+            survivalTimer+=delta;
+        }if(survivalTimer>=1.0f){
+            achievementManager.onEvent("SURVIVOR",1);
+            survivalTimer=0;
         }
 
         for (DynamicGameObject dynObj : dynamicObjects) {
@@ -236,7 +244,15 @@ public class GameScreen implements Screen {
             hud.updateKeys(Keyscollected, totalkey);
             hud.render(delta, player != null ? player.getHealth() : 0);
         }
+        boolean survivorDone=false;
+        for(Achievement ach:achievementManager.getAchievements()){
+            if(ach.id.equals("SURVIVOR_1")&&ach.unlocked){
+                survivorDone=true;
+                break;
+            }
+        }hud.setunlocked(survivorDone);
     }
+
 
     @Override
     public void resize(int width, int height) {
