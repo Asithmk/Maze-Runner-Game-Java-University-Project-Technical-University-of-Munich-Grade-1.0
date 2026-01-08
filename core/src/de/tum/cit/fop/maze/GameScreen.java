@@ -201,12 +201,10 @@ public class GameScreen implements Screen {
         assert hud != null;
         if (hud.updateHealthBar(player.getHealth()) <= 0){
             gameActive = false;
-            onPlayerDeath();
             game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10)));
         }
         if (hud.updateHealthBar(player.getHealth()) > 0 && player.hasKey()){
             gameActive = false;
-            onPlayerWin();
             game.setScreen(new VictoryScreen(game, (long)gameTime, (int)(gameTime * 10) + 100));
         }
     }
@@ -271,13 +269,6 @@ public class GameScreen implements Screen {
         return getObjAt(gp) == null;
     }
 
-    public void onPlayerDeath(){
-        gameActive = false;
-        long survivalTime = (long) gameTime;
-        int score = (int) (survivalTime *10);
-        leaderboard.addScore("Player", survivalTime, score);
-    }
-
 
     /**
      * Called whenever the player picks up the key
@@ -286,13 +277,6 @@ public class GameScreen implements Screen {
         player.pickupKey();
     }
 
-    public void onPlayerWin(){
-        gameActive = false;
-        long survivalTime = (long) gameTime;
-        int score = (int) (survivalTime *10);
-        score += 100;
-        leaderboard.addScore("Player", survivalTime, score);
-    }
 
     /**
      * Check whether given position is an ExitPoint

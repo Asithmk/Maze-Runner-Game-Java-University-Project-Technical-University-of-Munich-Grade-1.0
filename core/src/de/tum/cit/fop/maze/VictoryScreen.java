@@ -8,16 +8,13 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 public class VictoryScreen implements Screen {
-    private MazeRunnerGame game;
-    private long survivalTime;
-    private int score;
+    private final MazeRunnerGame game;
+    private final long survivalTime;
+    private final int score;
     private Lobby lobby;
     private Stage stage;
 
@@ -56,7 +53,29 @@ public class VictoryScreen implements Screen {
         String scoreString = "Score: " + score;
         Label scoreLabel = new Label(scoreString, new Label.LabelStyle(font, Color.WHITE));
         scoreLabel.setFontScale(1.5f);
-        mainTable.add(scoreLabel).padBottom(50).row();
+        mainTable.add(scoreLabel).padBottom(10).row();
+
+        TextField nameTextField = new TextField("", game.getSkin());
+        nameTextField.setMaxLength(10);
+        nameTextField.setMessageText("Enter name");
+        nameTextField.setSize(30, 10);
+
+        TextButton submitButton = new TextButton("Submit", skin);
+        submitButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (submitButton.isDisabled()){
+                    return;
+                }
+                String playerName = nameTextField.getText().trim();
+                if(playerName.isEmpty()){
+                    playerName = "Player";
+                }
+                game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                submitButton.setDisabled(true);
+                nameTextField.setDisabled(true);
+            }
+        });
 
         TextButton playAgainButton = new TextButton("Play Again", skin);
         playAgainButton.addListener(new ClickListener(){
@@ -82,6 +101,8 @@ public class VictoryScreen implements Screen {
         float buttonWidth = 150;
         float buttonHeight = 50;
 
+        mainTable.add(nameTextField).width(300).padBottom(10).row();
+        mainTable.add(submitButton).width(50).height(20).padBottom(50).row();
         mainTable.add(playAgainButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
