@@ -23,6 +23,9 @@ import java.util.HashMap;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private float heartSpawnTimer = 0f;
+    private final float HEART_SPAWN_INTERVAL = 1f; // New heart every 15s
+    private Heart activeHeart = null;
     private AchievementManager  achievementManager;
     private float survivalTimer=0f;
 
@@ -154,6 +157,30 @@ public class GameScreen implements Screen {
             );
         }
     }
+    public void removeActiveHeart(Heart heart) {
+        grid.remove(heart.getGridPos());
+        activeHeart = null; // Frees up the slot for a new spawn
+    }
+
+    private void spawnRandomHeart() {
+        if (activeHeart != null) return;
+
+        int attempts = 0;
+        while (attempts < 100) {
+            int rx = (int) (Math.random() * (maxX + 1));
+            int ry = (int) (Math.random() * (maxY + 1));
+            GridPos pos = new GridPos(rx, ry);
+
+
+            if (!grid.containsKey(pos) && isPosEmpty(pos)) {
+                activeHeart = new Heart(this, rx, ry);
+                grid.put(pos, activeHeart);
+                Gdx.app.log("SPAWNER", "Heart spawned safely at: " + rx + ", " + ry);
+                break;
+            }
+            attempts++;
+        }
+    }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
         grid.remove(obj.getGridPos());
@@ -161,9 +188,9 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        if(Gdx.input.isKeyPressed(Input.Keys.I)) {
+        if(Gdx.input.isKeyPressed(Input.Keys.O)) {
             camera.zoom+=.50f*delta;
-        }if(Gdx.input.isKeyPressed(Input.Keys.O)) {
+        }if(Gdx.input.isKeyPressed(Input.Keys.I)) {
             camera.zoom-=.50f*delta;
         }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -214,6 +241,9 @@ public class GameScreen implements Screen {
         batch.setColor(1f, 1f, 1f, 1f);
 
         for (StaticGameObject obj : grid.values()) {
+            if(obj instanceof Heart){
+                obj.draw(batch);
+            }else
             batch.draw(
                     obj.getTexture(0),
                     obj.getIntX() * Constants.CELL_SIZE,
@@ -238,6 +268,11 @@ public class GameScreen implements Screen {
             float dy = (exitPoint.getIntY() - player.getIntY()) * Constants.CELL_SIZE;
             float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
             hud.updateExitDirection(angle);
+        }
+        heartSpawnTimer += delta;
+        if (heartSpawnTimer >= HEART_SPAWN_INTERVAL) {
+            spawnRandomHeart();
+            heartSpawnTimer = 0;
         }
 
         if (hud != null) {

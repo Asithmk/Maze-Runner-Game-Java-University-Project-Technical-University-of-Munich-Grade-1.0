@@ -19,6 +19,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float damagetimer =0f;
     private final float flashduration=0.2f;
     private Sound hurtSound;
+    private Sound heartSound;
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
      */
@@ -51,6 +52,7 @@ public class Player extends DynamicGameObject implements Sufferable {
         super(gameScreen, 6, true, startX, startY);
         hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
         keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
+        heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
     }
 
     /**
@@ -214,5 +216,11 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     public boolean hasKey() {
         return hasKey;
+    }
+    public void setHealth(float health){
+        if(heartSound!=null){
+            heartSound.play();
+        }
+        this.health = health;
     }
 }

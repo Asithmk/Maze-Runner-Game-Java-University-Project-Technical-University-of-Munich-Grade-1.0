@@ -1,0 +1,81 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
+public class Heart extends StaticGameObject implements Touchable {
+    private final Animation<TextureRegion> heartAnimation;
+    private float stateTime = 0f;
+    private static final float HEAL_AMOUNT = 20f;
+
+    public Heart(GameScreen gameScreen, int x, int y) {
+        super(gameScreen, 9, false, x, y);
+
+        Texture sheet = new Texture(Gdx.files.internal("objects.png"));
+        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        int startY = 48;
+        int frameW = 11;
+        int frameH = 12;
+
+        TextureRegion[] frames = new TextureRegion[4];
+
+
+        frames[0] = new TextureRegion(sheet, 16, startY, frameW, frameH);
+        frames[1] = new TextureRegion(sheet, 32, startY, frameW, frameH);
+        frames[2] = new TextureRegion(sheet, 48, startY, frameW, frameH);
+
+       frames[3] = new TextureRegion(sheet, 48, startY, 11, frameH);
+
+
+        this.heartAnimation = new Animation<>(0.4f, frames);
+        this.heartAnimation.setPlayMode(Animation.PlayMode.LOOP);
+    }
+
+    @Override
+    public void draw(SpriteBatch batch) {
+        stateTime += Gdx.graphics.getDeltaTime();
+        TextureRegion currentFrame = heartAnimation.getKeyFrame(stateTime);
+
+        batch.setColor(Color.WHITE);
+
+        float scale = 3.0f;
+        float drawW = currentFrame.getRegionWidth() * scale;
+        float drawH = currentFrame.getRegionHeight() * scale;
+
+
+        float offX = (Constants.CELL_SIZE - drawW) / 2f;
+        float offY = (Constants.CELL_SIZE - drawH) / 2f;
+
+        batch.draw(
+                currentFrame,
+                getIntX() * Constants.CELL_SIZE + offX,
+                getIntY() * Constants.CELL_SIZE + offY,
+                drawW,
+                drawH
+        );
+    }
+
+    @Override
+    public TextureRegion getTexture(long millis) {
+        stateTime += Gdx.graphics.getDeltaTime();
+        return heartAnimation.getKeyFrame(stateTime);
+    }
+
+    @Override public boolean hasCollision() { return false; }
+
+    @Override
+    public void touch(DynamicGameObject toucher) {
+        if (toucher instanceof Player) {
+            Player p = (Player) toucher;
+            if (p.getHealth() < 100) {
+                p.setHealth(Math.min(100f, p.getHealth() + HEAL_AMOUNT));
+                gameScreen.removeActiveHeart(this);
+            }
+        }
+    }
+}

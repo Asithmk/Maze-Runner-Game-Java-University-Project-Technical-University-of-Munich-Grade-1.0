@@ -66,7 +66,8 @@ public abstract class GameObject {
                 return new SpeedPowerUp(gameScreen, initX, initY);
             case 8:
                 return new ShieldPowerUp(gameScreen, initX, initY);
-
+            case 9:
+                return new Heart(gameScreen,initX,initY);
             default:
                 System.err.println("Could not find an object for id: "+objId);
                 return null;
