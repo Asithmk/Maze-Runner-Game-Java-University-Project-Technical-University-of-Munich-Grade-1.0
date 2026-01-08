@@ -58,7 +58,7 @@ public class GameScreen implements Screen {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
-        camera.zoom = 0.75f;
+        camera.zoom = 0.5f;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -157,6 +157,11 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        if(Gdx.input.isKeyPressed(Input.Keys.I)) {
+            camera.zoom+=.50f*delta;
+        }if(Gdx.input.isKeyPressed(Input.Keys.O)) {
+            camera.zoom-=.50f*delta;
+        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToLobby();
         }
