@@ -30,6 +30,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private Direction nextFacing = Direction.DOWN;
 
     private boolean isSprinting = false;
+    private boolean hasShield=false;
 
     private float health = 100f;
     private final float maxHealth = 100f;
@@ -39,6 +40,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
     private Sound keys;
+    private Sound Shieldsound;
 
 
     /**
@@ -53,6 +55,8 @@ public class Player extends DynamicGameObject implements Sufferable {
         hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
         keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
         heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
+        Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
+
     }
 
     /**
@@ -72,6 +76,9 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void tick(float delta) {
+        if (shieldTimer > 0) {
+            shieldTimer -= delta;
+            hasShield = true;}else hasShield = false;
         if(damagetimer>0){damagetimer-=delta;}
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
@@ -189,7 +196,14 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     public void activateShield(float duration) {
-        shieldTimer = duration;
+                if (!this.hasShield) {
+            if (Shieldsound != null) {
+                Shieldsound.play(1.0f);
+                Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
+            }
+        }
+        this.shieldTimer = duration;
+        this.hasShield = true;
     }
 
 
@@ -223,4 +237,22 @@ public class Player extends DynamicGameObject implements Sufferable {
         }
         this.health = health;
     }
+    public boolean hasShield(){
+        return hasShield;
+    }
+    public void setShield(boolean active) {
+         if (active && !this.hasShield) {
+            if (Shieldsound != null) {
+                Shieldsound.play(1.0f);
+            }
+            this.shieldTimer = 10f;
+        }
+
+
+        this.hasShield = active;
+if (!active) {
+            this.shieldTimer = 0;
+        }
+    }
+
 }

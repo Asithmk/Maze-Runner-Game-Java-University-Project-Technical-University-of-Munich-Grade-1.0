@@ -30,16 +30,20 @@ public class HUD implements Disposable {
     private boolean isSurvivorUnlocked = false;
     private float timeCount = 0;
     private int secondsElapsed = 0;
+    private Image shield;
+    private Texture shieldTexture;
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
     private static final float BAR_HEIGHT = 24f;
+    private  boolean hasShield=false;
 
     public HUD() {
         stage = new Stage(new ScreenViewport());
 
         arrowTexture = new Texture(Gdx.files.internal("arow.png"));
         survivorMedalTexture = new Texture(Gdx.files.internal("survive.png"));
+        shieldTexture= new Texture(Gdx.files.internal("shield.png"));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -77,11 +81,15 @@ public class HUD implements Disposable {
         table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
         table.add().expandX();
         table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
+        // SHIELD: Use the shieldTexture directly
+        shield= new Image(shieldTexture);
+        shield.setVisible(false);
 
 
         table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
 
         table.add(survivorMedalImage).left().padLeft(SCALE_FACTOR).padTop(10).size(128, 128).colspan(3).row();
+        table.add(shield).left().padLeft(SCALE_FACTOR).padTop(10).size(64, 64).colspan(3).row();
 
 
         TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowTexture);
@@ -92,6 +100,9 @@ public class HUD implements Disposable {
         table.add(exitArrow).colspan(3).center().padTop(SCALE_FACTOR);
 
         stage.addActor(table);
+    }
+    public void setHasShield(boolean hasShield){
+        this.hasShield=hasShield;
     }
 
     public void setunlocked(boolean unlocked) {
@@ -113,11 +124,12 @@ public class HUD implements Disposable {
         updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
+        shield.setVisible(hasShield);
     }
 
     private void updateHealthBar(float health) {
         healthLabel.setText((int) health + "%");
-        // Maintain health bar logic
+
         healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
 
         if (health > 60) healthBarFront.setColor(Color.GREEN);
@@ -149,5 +161,6 @@ public class HUD implements Disposable {
         arrowTexture.dispose();
         whitePixel.dispose();
         survivorMedalTexture.dispose();
+        shieldTexture.dispose();
     }
 }

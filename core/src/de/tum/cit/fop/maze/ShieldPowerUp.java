@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 public class ShieldPowerUp extends PowerUp {
 
     private static final TextureRegion texture =
-            new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")), 128, 48, 16, 16);
+            new TextureRegion(new Texture(Gdx.files.internal("shield.png")));
 
     public ShieldPowerUp(GameScreen gameScreen, int x, int y) {
         super(gameScreen, 8, x, y);
@@ -20,8 +20,8 @@ public class ShieldPowerUp extends PowerUp {
     @Override
     protected void apply(Player player) {
         player.activateShield(5f);
+        gameScreen.removeStaticObjectFromGrid(this);
     }
-
     @Override
     public TextureRegion getTexture(long millis) {
         return texture;

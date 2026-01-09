@@ -276,6 +276,7 @@ public class GameScreen implements Screen {
         }
 
         if (hud != null) {
+            hud.setHasShield(player.hasShield());
             hud.updateKeys(Keyscollected, totalkey);
             hud.render(delta, player != null ? player.getHealth() : 0);
         }
@@ -286,6 +287,7 @@ public class GameScreen implements Screen {
                 break;
             }
         }hud.setunlocked(survivorDone);
+
     }
 
 
