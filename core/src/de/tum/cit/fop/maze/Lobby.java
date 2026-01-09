@@ -76,15 +76,6 @@ public class Lobby implements Screen {
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
-        float buttonWidth = 200;
-        float buttonHeight = 50;
-
-        table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -120,6 +111,14 @@ public class Lobby implements Screen {
             }
         });
 
+        float buttonWidth = 200;
+        float buttonHeight = 50;
+
+        table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         stage.addActor(table);
     }
 

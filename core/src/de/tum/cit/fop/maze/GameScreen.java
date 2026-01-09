@@ -142,7 +142,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.goToLobby();
+            game.setScreen(new GameMenu(game, this));
         }
 
         if (player != null) {

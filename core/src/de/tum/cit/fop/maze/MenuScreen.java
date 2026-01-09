@@ -42,8 +42,7 @@ public class MenuScreen implements Screen {
         BitmapFont introFont = new BitmapFont();
         introFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         Label label = new Label("In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
-                + "The path is dangerous. The stakes are absolute.\n\n" +
-                "DO NOT FORGET FOR EVERY ENEMY YOU LOSE TO, YOU LOSE 20% HEALTH AND FOR EVERY HEALTH YOU PICK UP, YOU GAIN 20%", new Label.LabelStyle(introFont, Color.WHITE) );
+                + "The path is dangerous. The stakes are absolute.", new Label.LabelStyle(introFont, Color.WHITE) );
 
         label.setFontScale(2);
         label.setAlignment(1,3);
