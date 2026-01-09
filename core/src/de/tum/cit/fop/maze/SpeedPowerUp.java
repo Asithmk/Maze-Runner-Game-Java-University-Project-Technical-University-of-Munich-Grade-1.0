@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 public class SpeedPowerUp extends PowerUp {
 
     private static final TextureRegion texture =
-            new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")), 96, 48, 16, 16);
+            new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")), 64, 48, 16, 16);
 
     public SpeedPowerUp(GameScreen gameScreen, int x, int y) {
         super(gameScreen, 7, x, y);
