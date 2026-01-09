@@ -139,9 +139,20 @@ public class LeaderboardScreen implements Screen {
             }
         });
 
+        TextButton clearButton = new TextButton("Clear", skin);
+        clearButton.addListener(new ClickListener(){
+            public void clicked(InputEvent event, float x, float y){
+               leaderboard.clearScores();
+               stage.clear();
+               createLeaderboard();
+            }
+        });
 
-        mainTable.add(backButton).width(50).height(25).padRight(20);
-        mainTable.row();
+        Table buttonTable = new Table();
+
+        buttonTable.add(backButton).width(50).height(25).padRight(20);
+        buttonTable.add(clearButton).width(50).height(25);
+        mainTable.add(buttonTable);
         stage.addActor(mainTable);
     }
 

@@ -31,6 +31,7 @@ public class GameScreen implements Screen {
     private float gameTime = 0;
     private boolean gameActive = true;
     private LeaderboardManager leaderboard;
+    private String mapPath;
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
@@ -61,6 +62,7 @@ public class GameScreen implements Screen {
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
         GameScreen screen = new GameScreen(game);
+        screen.mapPath = loadPath;
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
         int maxX = 0;
@@ -201,11 +203,11 @@ public class GameScreen implements Screen {
         assert hud != null;
         if (hud.updateHealthBar(player.getHealth()) <= 0){
             gameActive = false;
-            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10)));
+            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
         }
         if (hud.updateHealthBar(player.getHealth()) > 0 && player.hasKey()){
             gameActive = false;
-            game.setScreen(new VictoryScreen(game, (long)gameTime, (int)(gameTime * 10) + 100));
+            game.setScreen(new VictoryScreen(game, (long)gameTime, (int)((gameTime * 10) + 100), mapPath));
         }
     }
 
@@ -292,6 +294,10 @@ public class GameScreen implements Screen {
      */
     public void exitMaze() {
 
+    }
+
+    public String getMapPath(){
+        return mapPath;
     }
 
 

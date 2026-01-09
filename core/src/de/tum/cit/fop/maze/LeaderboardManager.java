@@ -55,4 +55,9 @@ public class LeaderboardManager {
         }
         return new ArrayList<>(scores.subList(0, count));
     }
+
+    public void clearScores() {
+        scores.clear();
+        saveScores();
+    }
 }

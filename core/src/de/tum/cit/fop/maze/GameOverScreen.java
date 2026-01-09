@@ -17,11 +17,13 @@ public class GameOverScreen implements Screen {
     private final int score;
     private Lobby lobby;
     private Stage stage;
+    private String mapPath;
 
-    public GameOverScreen(MazeRunnerGame game, long survivalTime, int score) {
+    public GameOverScreen(MazeRunnerGame game, long survivalTime, int score, String mapPath) {
         this.game = game;
         this.survivalTime = survivalTime;
         this.score = score;
+        this.mapPath = mapPath;
         this.lobby = new Lobby(game);
     }
 
@@ -80,14 +82,15 @@ public class GameOverScreen implements Screen {
         TextButton playAgainButton = new TextButton("Retry", skin);
         playAgainButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y){
-                game.goToGame();
+                GameScreen newGame = GameScreen.fromFilePath(game, mapPath);
+                game.setScreen(newGame);
             }
         });
 
         TextButton mapsButton = new TextButton("Maps", skin);
         mapsButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y){
-
+                game.setScreen(new MapSelection(game));
             }
         });
 

@@ -88,7 +88,7 @@ public class Lobby implements Screen {
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.goToGame();
+                game.setScreen(new MapSelection(game));
             }
         });
 
