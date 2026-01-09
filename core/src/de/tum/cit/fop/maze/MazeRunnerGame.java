@@ -23,6 +23,7 @@ public class MazeRunnerGame extends Game {
     private Lobby lobby;
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
+    private GameScreen pausedGameScreen;
 
     // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
@@ -106,8 +107,15 @@ public class MazeRunnerGame extends Game {
         }
     }
 
-    public void resume(){
+    public void setPausedGameScreen(GameScreen screen) {
+        this.pausedGameScreen = screen;
+    }
 
+    public void resumePausedGame(){
+        if(pausedGameScreen != null){
+            setScreen(pausedGameScreen);
+            pausedGameScreen = null;
+        }
     }
 
     /**
