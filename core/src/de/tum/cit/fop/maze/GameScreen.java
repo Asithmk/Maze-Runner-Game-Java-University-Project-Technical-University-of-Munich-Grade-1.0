@@ -69,70 +69,78 @@ public class GameScreen implements Screen {
 
     }
 
+    public void placeGeneratorBatch() {
+        int initRevealCount = generator.getBoringCount();
+        for (int i = 0; i<initRevealCount;i++) {
+            placeNewObject(generator.next());
+        }
+    }
+
     public static GameScreen fromMazeGen(MazeRunnerGame game) {
         GameScreen screen = new GameScreen(game);
         screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
-        int initRevealCount = screen.generator.getBoringCount();
-        for (int i = 0; i<initRevealCount;i++) {
-            screen.placeNewObject(screen.generator.next());
-        }
+        screen.placeGeneratorBatch();
         return screen;
     }
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
         GameScreen screen = new GameScreen(game);
-        FileHandle file = Gdx.files.absolute(loadPath);
-        String text = file.readString();
-        int maxX = 0;
-        int maxY = 0;
-
-        for (String line : text.split("\n")) {
-            if (line.isBlank()) continue;
-            String[] splitLine = line.split("=");
-            GridPos gPos;
-            try{
-                gPos = GridPos.fromString(splitLine[0]);
-            } catch(IllegalArgumentException e) {
-                e.printStackTrace();
-                continue;
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(splitLine[1].strip());
-            } catch (NumberFormatException e) {
-                continue;
-            }
-
-            if (gPos.x() > maxX) maxX = gPos.x();
-            if (gPos.y() > maxY) maxY = gPos.y();
-
-            GameObject obj = GameObject.fromId(screen, id, gPos.x(), gPos.y());
-            if (obj == null) continue;
-
-            if (obj instanceof StaticGameObject) {
-                screen.grid.put(gPos, (StaticGameObject) obj);
-                if (obj instanceof EntryPoint && screen.player == null) {
-                    screen.player = new Player(screen, gPos.x(), gPos.y());
-                }
-                if(obj instanceof ExitPoint){
-                screen.exitPoint = (ExitPoint) obj;
-                }
-            } else if (obj instanceof DynamicGameObject) {
-                screen.dynamicObjects.add((DynamicGameObject) obj);
-            }
-        }
-
-        for (DynamicGameObject dynObj : screen.dynamicObjects) {
-            if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).initializePlayer(screen.player);
-            }
-        }
-
-        screen.maxX = maxX;
-        screen.maxY = maxY;
+        screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen);
+        screen.maxX = screen.generator.maze_width;
+        screen.maxY = screen.generator.maze_height;
+        screen.placeGeneratorBatch();
+//        FileHandle file = Gdx.files.absolute(loadPath);
+//        String text = file.readString();
+//        int maxX = 0;
+//        int maxY = 0;
+//
+//        for (String line : text.split("\n")) {
+//            if (line.isBlank()) continue;
+//            String[] splitLine = line.split("=");
+//            GridPos gPos;
+//            try{
+//                gPos = GridPos.fromString(splitLine[0]);
+//            } catch(IllegalArgumentException e) {
+//                e.printStackTrace();
+//                continue;
+//            }
+//
+//            int id;
+//            try {
+//                id = Integer.parseInt(splitLine[1].strip());
+//            } catch (NumberFormatException e) {
+//                continue;
+//            }
+//
+//            if (gPos.x() > maxX) maxX = gPos.x();
+//            if (gPos.y() > maxY) maxY = gPos.y();
+//
+//            GameObject obj = GameObject.fromId(screen, id, gPos.x(), gPos.y());
+//            if (obj == null) continue;
+//
+//            if (obj instanceof StaticGameObject) {
+//                screen.grid.put(gPos, (StaticGameObject) obj);
+//                if (obj instanceof EntryPoint && screen.player == null) {
+//                    screen.player = new Player(screen, gPos.x(), gPos.y());
+//                }
+//                if(obj instanceof ExitPoint){
+//                screen.exitPoint = (ExitPoint) obj;
+//                }
+//            } else if (obj instanceof DynamicGameObject) {
+//                screen.dynamicObjects.add((DynamicGameObject) obj);
+//            }
+//        }
+//
+//        for (DynamicGameObject dynObj : screen.dynamicObjects) {
+//            if (dynObj instanceof Enemy) {
+//                ((Enemy) dynObj).initializePlayer(screen.player);
+//            }
+//        }
+//
+//        screen.maxX = maxX;
+//        screen.maxY = maxY;
         return screen;
     }
 
