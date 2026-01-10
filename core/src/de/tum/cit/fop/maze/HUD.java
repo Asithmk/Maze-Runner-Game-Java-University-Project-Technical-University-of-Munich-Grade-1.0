@@ -15,12 +15,12 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class HUD implements Disposable {
-    private Label shieldCountdownLabel;
-    private float shieldTimeRemaining = 0;
     private Stage stage;
     private Texture arrowTexture;
     private Texture whitePixel;
     private Texture survivorMedalTexture;
+    private Texture shieldTexture;
+    private Texture corvTexture;
 
     private Label timeLabel;
     private Label keysLabel;
@@ -28,24 +28,28 @@ public class HUD implements Disposable {
     private Image healthBarFront;
     private Image exitArrow;
     private Image survivorMedalImage;
+    private Image shield;
+    private Label shieldCountdownLabel;
+
+    private Table warningTable;
 
     private boolean isSurvivorUnlocked = false;
+    private boolean hasShield = false;
+    private float shieldTimeRemaining = 0;
     private float timeCount = 0;
     private int secondsElapsed = 0;
-    private Image shield;
-    private Texture shieldTexture;
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
     private static final float BAR_HEIGHT = 24f;
-    private  boolean hasShield=false;
 
     public HUD() {
         stage = new Stage(new ScreenViewport());
 
         arrowTexture = new Texture(Gdx.files.internal("arow.png"));
         survivorMedalTexture = new Texture(Gdx.files.internal("survive.png"));
-        shieldTexture= new Texture(Gdx.files.internal("shield.png"));
+        shieldTexture = new Texture(Gdx.files.internal("shield.png"));
+        corvTexture = new Texture(Gdx.files.internal("corv.png"));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -54,7 +58,9 @@ public class HUD implements Disposable {
         pixmap.dispose();
 
         LabelStyle labelStyle = new LabelStyle(new BitmapFont(), Color.WHITE);
+
         setupLayout(labelStyle);
+        setupWarningPopup(labelStyle);
     }
 
     private void setupLayout(LabelStyle labelStyle) {
@@ -62,47 +68,41 @@ public class HUD implements Disposable {
         table.setFillParent(true);
         table.top();
 
-
         timeLabel = new Label("Time: 00:00", labelStyle);
         timeLabel.setFontScale(2f);
-        keysLabel = new Label("Gauntlet: 0 / 1", labelStyle);
-        keysLabel.setFontScale(2f);
+
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
+
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
-        survivorMedalImage = new Image(survivorMedalTexture);
-        survivorMedalImage.setVisible(false);
-
 
         Table healthTable = new Table();
         healthTable.add(healthLabel).padRight(10);
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
-
         table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
         table.add().expandX();
         table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
 
-        shield= new Image(shieldTexture);
-        shield.setVisible(false);
-        shieldCountdownLabel = new Label("", labelStyle);
-        shieldCountdownLabel.setFontScale(1.5f);
-        shieldCountdownLabel.setVisible(false);
-
-
+        keysLabel = new Label("Gauntlet: 0 / 1", labelStyle);
+        keysLabel.setFontScale(2f);
         table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
 
+        survivorMedalImage = new Image(survivorMedalTexture);
+        survivorMedalImage.setVisible(false);
         table.add(survivorMedalImage).left().padLeft(SCALE_FACTOR).padTop(10).size(128, 128).colspan(3).row();
-        table.add(shield).left().padLeft(SCALE_FACTOR).padTop(10).size(64, 64).colspan(3).row();
+
+        shield = new Image(shieldTexture);
+        shieldCountdownLabel = new Label("", labelStyle);
+        shieldCountdownLabel.setFontScale(1.5f);
+
         Table shieldTable = new Table();
         shieldTable.add(shield).size(64, 64);
         shieldTable.add(shieldCountdownLabel).padLeft(10);
         table.add(shieldTable).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
 
-
-        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowTexture);
-        exitArrow = new Image(arrowDrawable);
+        exitArrow = new Image(new TextureRegionDrawable(arrowTexture));
         exitArrow.setOrigin(exitArrow.getWidth() / 2f, exitArrow.getHeight() / 2f);
         exitArrow.setColor(Color.YELLOW);
         exitArrow.setScale(0.5f);
@@ -110,29 +110,54 @@ public class HUD implements Disposable {
 
         stage.addActor(table);
     }
-    public void setHasShield(boolean hasShield,float timeRemaining)
-    {
-        this.hasShield=hasShield;
-        this.shieldTimeRemaining=timeRemaining;
-    }
 
-    public void setunlocked(boolean unlocked) {
-        this.isSurvivorUnlocked = unlocked;
+    private void setupWarningPopup(LabelStyle labelStyle) {
+        warningTable = new Table();
+        warningTable.setFillParent(true);
+        warningTable.bottom().right();
+        warningTable.setVisible(false);
+
+        Label.LabelStyle calloutStyle = new Label.LabelStyle(new BitmapFont(), Color.BLACK);
+        Label calloutLabel = new Label("We must not give up Master!", calloutStyle);
+        calloutLabel.setFontScale(1.8f);
+        calloutLabel.setWrap(true);
+        calloutLabel.setAlignment(com.badlogic.gdx.utils.Align.center);
+
+        Table bubble = new Table();
+        bubble.setBackground(new TextureRegionDrawable(whitePixel));
+        bubble.add(calloutLabel).width(350).pad(20);
+
+        Image tail = new Image(whitePixel);
+        tail.setColor(Color.WHITE);
+        tail.setSize(35, 35);
+        tail.setOrigin(17.5f, 17.5f);
+        tail.setRotation(45);
+
+        Table bubbleGroup = new Table();
+        bubbleGroup.add(bubble).row();
+        bubbleGroup.add(tail).size(35, 35).center().padTop(-15).padRight(60);
+
+        warningTable.add(bubbleGroup).right().padBottom(-30);
+        warningTable.row();
+
+        Image corvImage = new Image(corvTexture);
+        warningTable.add(corvImage).size(450, 450).right();
+
+        warningTable.padBottom(20).padRight(20);
+        stage.addActor(warningTable);
     }
 
     public void render(float delta, float currentHealth) {
-
         survivorMedalImage.setVisible(isSurvivorUnlocked);
-        if(hasShield&&shieldTimeRemaining>0.1f){
+
+        if (hasShield && shieldTimeRemaining > 0.1f) {
             shield.setVisible(true);
             shieldCountdownLabel.setVisible(true);
-            int displayTime = (int) Math.ceil(shieldTimeRemaining);
-            shieldCountdownLabel.setText(String.valueOf(displayTime));
-        }else {
+            shieldCountdownLabel.setText(String.valueOf((int) Math.ceil(shieldTimeRemaining)));
+        } else {
             shield.setVisible(false);
             shieldCountdownLabel.setVisible(false);
         }
-
 
         timeCount += delta;
         if (timeCount >= 1.0f) {
@@ -141,15 +166,19 @@ public class HUD implements Disposable {
             timeCount = 0;
         }
 
+        if (currentHealth <= 20 && currentHealth >=0) {
+            warningTable.setVisible(true);
+        } else {
+            warningTable.setVisible(false);
+        }
+
         updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
-
     }
 
     private void updateHealthBar(float health) {
-        healthLabel.setText((int) health + "%");
-
+        healthLabel.setText((int) Math.max(0, health) + "%");
         healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
 
         if (health > 60) healthBarFront.setColor(Color.GREEN);
@@ -161,6 +190,15 @@ public class HUD implements Disposable {
         int minutes = secondsElapsed / 60;
         int seconds = secondsElapsed % 60;
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
+    }
+
+    public void setHasShield(boolean hasShield, float timeRemaining) {
+        this.hasShield = hasShield;
+        this.shieldTimeRemaining = timeRemaining;
+    }
+
+    public void setunlocked(boolean unlocked) {
+        this.isSurvivorUnlocked = unlocked;
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
@@ -182,5 +220,6 @@ public class HUD implements Disposable {
         whitePixel.dispose();
         survivorMedalTexture.dispose();
         shieldTexture.dispose();
+        corvTexture.dispose();
     }
 }
