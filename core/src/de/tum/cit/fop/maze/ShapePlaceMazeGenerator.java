@@ -31,7 +31,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     /**
      * DIFFICULTY as general parameter for increasing hardness to complete the game. Should be between 0 and 1 usually, but can increase for even higher, extreme difficulties
      */
-    private final float DIFFICULTY = 0.99f;
+    private final float DIFFICULTY = 0.2f;
 
     /**
      * Wall building
@@ -58,6 +58,8 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private List<GridPos> exitPath;
 
     private final float ENEMIES_FACTOR = 1f/50f;
+    private final float POWERUPS_FACTOR = 1f/200f;
+    private final float TRAPS_FACTOR = 1f/10f;
 
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen) {
         super(30,30, seed, gameScreen);
@@ -301,30 +303,57 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
     }
 
-    private void placeEnemies() {
-        int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) /* rng.nextDouble(0.9f,1.1f)*/);
-        int num_pathguarders = (int)Math.ceil(0.8f * num_enemies);
-        int startIdx = optimalPathDistanceMap.table.get(3);
-        int endIdx = optimalPathDistanceMap.table.get(7);
-        if (endIdx-startIdx < num_pathguarders) {
-            int remaining = num_pathguarders - (endIdx - startIdx);
-            endIdx = Math.min(optimalPathDistanceMap.order.size(),endIdx+remaining);
-            remaining = num_pathguarders - (endIdx - startIdx);
+    private List<GridPos> getOptionsForDistanceMap(DistanceMap map, int minDist, int maxDist, int minAmount) {
+        minDist = Math.max(Math.min(map.table.size(), minDist), 0);
+        maxDist = Math.max(Math.min(map.table.size(), maxDist), 0);
+        int startIdx = map.table.get(minDist);
+        int endIdx = map.table.get(maxDist);
+        if (endIdx-startIdx < minAmount) {
+            int remaining = minAmount - (endIdx - startIdx);
+            endIdx = Math.min(map.order.size(),endIdx+remaining);
+            remaining = minAmount - (endIdx - startIdx);
             if (remaining > 0) {
-                startIdx = Math.max(optimalPathDistanceMap.table.get(2),startIdx-remaining);
-            }
-            remaining = num_pathguarders - (endIdx - startIdx);
-            if (remaining > 0) {
-                num_pathguarders = endIdx-startIdx;
+                startIdx = Math.max(map.table.get(1),startIdx-remaining);
             }
         }
         List<GridPos> options = new LinkedList<>();
         for (int i = startIdx; i<endIdx; i++) options.add(optimalPathDistanceMap.order.get(i));
-        for (int c = 0; c<num_pathguarders; c++) {
+        return options;
+    }
+
+    private void placeEnemies() {
+        int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) * rng.nextDouble(0.9f,1.1f*(1+DIFFICULTY/5f))) + 1;
+        int num_pathGuarders = (int)Math.ceil(0.8f * num_enemies);
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,3,7,num_pathGuarders);
+        for (int c = 0; c<num_pathGuarders && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
             queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y()));
         }
     }
+
+    private void placePowerUps() {
+        int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR) * rng.nextDouble(0.9f,1.1f) );
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,4,6,num_powerUps);
+        for (int c = 0; c<num_powerUps && !options.isEmpty(); c++) {
+            GridPos gp = options.remove(rng.nextInt(options.size()));
+            int r = rng.nextInt(2);
+            if (r < 1) {
+                queuedObjects.add(new ShieldPowerUp(gameScreen,gp.x(),gp.y()));
+            } else {
+                queuedObjects.add(new SpeedPowerUp(gameScreen,gp.x(),gp.y()));
+            }
+        }
+    }
+
+    private void placeTraps() {
+        int num_traps = (int) ((keyPath.size() + exitPath.size()) * TRAPS_FACTOR * (DIFFICULTY*0.9f + 0.1f) * rng.nextDouble(0.8f,1.3f)) + 1;
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,1,num_traps);
+        for (int c = 0; c<num_traps && !options.isEmpty(); c++) {
+            GridPos gp = options.remove(rng.nextInt(options.size()));
+            queuedObjects.add(new RatTrap(gameScreen,gp.x(),gp.y()));
+        }
+    }
+
 
     private DistanceMap getDistances(Queue<GridPos> front) {
         ArrayList<GridPos> order = new ArrayList<>();
@@ -428,8 +457,15 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
                 break;
             case PLACING_ENEMIES:
                 placeEnemies();
-                currentGenState=GenState.FINISHED;
+                currentGenState=GenState.PLACING_POWERUPS;
                 break;
+            case PLACING_POWERUPS:
+                placePowerUps();
+                currentGenState=GenState.PLACING_TRAPS;
+                break;
+            case PLACING_TRAPS:
+                placeTraps();
+                currentGenState=GenState.FINISHED;
             case FINISHED:
                 return false;
         }

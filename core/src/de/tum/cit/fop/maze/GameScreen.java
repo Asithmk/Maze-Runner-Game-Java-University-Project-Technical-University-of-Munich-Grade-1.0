@@ -76,10 +76,7 @@ public class GameScreen implements Screen {
         screen.maxY = screen.generator.maze_height;
         int initRevealCount = screen.generator.getBoringCount();
         for (int i = 0; i<initRevealCount;i++) {
-            GameObject o = screen.generator.next();
-            if (o instanceof StaticGameObject) {
-                screen.grid.put(o.getGridPos(),(StaticGameObject) o);
-            }
+            screen.placeNewObject(screen.generator.next());
         }
         return screen;
     }
@@ -171,6 +168,28 @@ public class GameScreen implements Screen {
         }
     }
 
+    public void placeNewObject(GameObject obj) {
+        if (obj instanceof StaticGameObject) {
+            StaticGameObject staticObj = (StaticGameObject)obj;
+            grid.putIfAbsent(staticObj.getGridPos(),staticObj);
+        } else if (obj instanceof Player) {
+            player = (Player) obj;
+            for (DynamicGameObject dynObj : dynamicObjects) {
+                if (dynObj instanceof Enemy) {
+                    ((Enemy) dynObj).initializePlayer(player);
+                }
+            }
+        } else if (obj instanceof DynamicGameObject) {
+            if (getObjAt(obj.getGridPos()) != null) {
+                return;
+            }
+            dynamicObjects.add(((DynamicGameObject)obj));
+            if (obj instanceof Enemy && player != null) {
+                ((Enemy) obj).initializePlayer(player);
+            }
+        }
+    }
+
 
     // Screen interface methods with necessary functionality
     @Override
@@ -190,20 +209,8 @@ public class GameScreen implements Screen {
                 revealCountdown = REVEAL_INTERVAL;
                 int batchSize = generator.getBoringCount();
                 for (int i = 0; i<batchSize; i++) {
-                    GameObject newObj = generator.next();
-                    if (newObj instanceof StaticGameObject) {
-                        StaticGameObject staticObj = (StaticGameObject)newObj;
-                        grid.put(staticObj.getGridPos(),staticObj);
-                    } else if (newObj instanceof Player) {
-                        player = (Player) newObj;
-                    } else if (newObj instanceof DynamicGameObject) {
-                        dynamicObjects.add(((DynamicGameObject)newObj));
-                        if (newObj instanceof Enemy) { // Todo: What if player is not in the maze yet?
-                            ((Enemy) newObj).initializePlayer(player);
-                        }
-                    }
+                    placeNewObject(generator.next());
                 }
-
             }
         }
 
