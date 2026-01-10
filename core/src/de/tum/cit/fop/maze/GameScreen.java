@@ -386,5 +386,6 @@ public class GameScreen implements Screen {
      * Called when exiting the maze i.e. after collecting the key and walking to the exit
      */
     public void exitMaze() {
+        achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
     }
 }

@@ -42,7 +42,15 @@ public class MenuScreen implements Screen {
         Skin skin = game.getSkin();
         for(ObjectMap.Entry<String, BitmapFont> entry : skin.getAll(BitmapFont.class)){
             entry.value.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        }
+        }TextButton achievementsButton = new TextButton("Hall of Fame", game.getSkin());
+        table.add(achievementsButton).width(400).height(60).row();
+        achievementsButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                 game.goToAchievements();
+            }
+        });
+
 
         String intro = "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
                 + "The path is dangerous. The stakes are absolute.\n\n" +

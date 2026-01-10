@@ -31,6 +31,7 @@ public class MazeRunnerGame extends Game {
 
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
+    private AchievementManager  achievementManager;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -46,6 +47,7 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
+        this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
@@ -153,5 +155,12 @@ public class MazeRunnerGame extends Game {
 
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;
+    }
+    public void goToAchievements(){
+        setScreen(new AchievementsScreen(this,achievementManager));
+    }
+
+    public AchievementManager getAchievementManager() {
+        return achievementManager;
     }
 }
