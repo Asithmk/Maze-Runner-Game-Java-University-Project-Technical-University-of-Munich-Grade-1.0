@@ -254,5 +254,19 @@ if (!active) {
             this.shieldTimer = 0;
         }
     }
+    public float getInterpolatedX() {
+        GridPos newPos = getNewPos();
+
+        return ((newPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+    }
+
+    public float getInterpolatedY() {
+        GridPos newPos = getNewPos();
+
+        return ((newPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+    }
+    public float getShieldTimer() {
+        return shieldTimer;
+    }
 
 }

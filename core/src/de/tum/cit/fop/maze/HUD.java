@@ -15,6 +15,8 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class HUD implements Disposable {
+    private Label shieldCountdownLabel;
+    private float shieldTimeRemaining = 0;
     private Stage stage;
     private Texture arrowTexture;
     private Texture whitePixel;
@@ -81,15 +83,22 @@ public class HUD implements Disposable {
         table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
         table.add().expandX();
         table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
-        // SHIELD: Use the shieldTexture directly
+
         shield= new Image(shieldTexture);
         shield.setVisible(false);
+        shieldCountdownLabel = new Label("", labelStyle);
+        shieldCountdownLabel.setFontScale(1.5f);
+        shieldCountdownLabel.setVisible(false);
 
 
         table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
 
         table.add(survivorMedalImage).left().padLeft(SCALE_FACTOR).padTop(10).size(128, 128).colspan(3).row();
         table.add(shield).left().padLeft(SCALE_FACTOR).padTop(10).size(64, 64).colspan(3).row();
+        Table shieldTable = new Table();
+        shieldTable.add(shield).size(64, 64);
+        shieldTable.add(shieldCountdownLabel).padLeft(10);
+        table.add(shieldTable).left().padLeft(SCALE_FACTOR).padTop(10).colspan(3).row();
 
 
         TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(arrowTexture);
@@ -101,8 +110,10 @@ public class HUD implements Disposable {
 
         stage.addActor(table);
     }
-    public void setHasShield(boolean hasShield){
+    public void setHasShield(boolean hasShield,float timeRemaining)
+    {
         this.hasShield=hasShield;
+        this.shieldTimeRemaining=timeRemaining;
     }
 
     public void setunlocked(boolean unlocked) {
@@ -112,6 +123,15 @@ public class HUD implements Disposable {
     public void render(float delta, float currentHealth) {
 
         survivorMedalImage.setVisible(isSurvivorUnlocked);
+        if(hasShield&&shieldTimeRemaining>0.1f){
+            shield.setVisible(true);
+            shieldCountdownLabel.setVisible(true);
+            int displayTime = (int) Math.ceil(shieldTimeRemaining);
+            shieldCountdownLabel.setText(String.valueOf(displayTime));
+        }else {
+            shield.setVisible(false);
+            shieldCountdownLabel.setVisible(false);
+        }
 
 
         timeCount += delta;
@@ -124,7 +144,7 @@ public class HUD implements Disposable {
         updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
-        shield.setVisible(hasShield);
+
     }
 
     private void updateHealthBar(float health) {

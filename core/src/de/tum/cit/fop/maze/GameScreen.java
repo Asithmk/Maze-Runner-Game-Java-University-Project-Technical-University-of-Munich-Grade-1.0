@@ -263,11 +263,45 @@ public class GameScreen implements Screen {
 
         batch.end();
 
-        if (hud != null && exitPoint != null && player != null) {
-            float dx = (exitPoint.getIntX() - player.getIntX()) * Constants.CELL_SIZE;
-            float dy = (exitPoint.getIntY() - player.getIntY()) * Constants.CELL_SIZE;
-            float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
-            hud.updateExitDirection(angle);
+        if (hud != null && player != null) {
+            GridPos targetPos = null;
+
+            if (!player.hasKey()) {
+
+                                for (StaticGameObject obj : grid.values()) {
+
+                    if (obj.getClass().getSimpleName().equals("Key") || obj instanceof Key) {
+                        targetPos = obj.getGridPos();
+                        break;
+                    }
+                }
+            } else {
+
+                float minDistanceSq = Float.MAX_VALUE;
+                for (StaticGameObject obj : grid.values()) {
+                    if (obj instanceof ExitPoint) {
+                        float dx = obj.getIntX() - player.getIntX();
+                        float dy = obj.getIntY() - player.getIntY();
+                        float distSq = dx * dx + dy * dy;
+
+                        if (distSq < minDistanceSq) {
+                            minDistanceSq = distSq;
+                            targetPos = obj.getGridPos();
+                        }
+                    }
+                }
+            }
+
+            if (targetPos != null) {
+                float targetCenterX = targetPos.x() * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+                float targetCenterY = targetPos.y() * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+
+                float dx = targetCenterX - player.getInterpolatedX();
+                float dy = targetCenterY - player.getInterpolatedY();
+
+                float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
+                hud.updateExitDirection(angle);
+            }
         }
         heartSpawnTimer += delta;
         if (heartSpawnTimer >= HEART_SPAWN_INTERVAL) {
@@ -276,7 +310,7 @@ public class GameScreen implements Screen {
         }
 
         if (hud != null) {
-            hud.setHasShield(player.hasShield());
+            hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.updateKeys(Keyscollected, totalkey);
             hud.render(delta, player != null ? player.getHealth() : 0);
         }

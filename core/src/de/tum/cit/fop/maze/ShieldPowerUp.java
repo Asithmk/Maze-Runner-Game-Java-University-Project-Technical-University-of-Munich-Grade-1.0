@@ -19,7 +19,7 @@ public class ShieldPowerUp extends PowerUp {
 
     @Override
     protected void apply(Player player) {
-        player.activateShield(5f);
+        player.activateShield(10f);
         gameScreen.removeStaticObjectFromGrid(this);
     }
     @Override
