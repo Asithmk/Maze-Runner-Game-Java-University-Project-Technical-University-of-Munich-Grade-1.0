@@ -19,7 +19,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         FINISHED
     }
 
-    public record DistanceMap(LinkedList<GridPos> order, ArrayList<Integer> table) {
+    public record DistanceMap(ArrayList<GridPos> order, ArrayList<Integer> table) {
 
     }
 
@@ -29,9 +29,14 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private GenState currentGenState = GenState.BUILDING_WALLS;
 
     /**
+     * DIFFICULTY as general parameter for increasing hardness to complete the game. Should be between 0 and 1 usually, but can increase for even higher, extreme difficulties
+     */
+    private final float DIFFICULTY = 0.99f;
+
+    /**
      * Wall building
      */
-    private final float DENSITY = 0.2f;
+    private final float DENSITY = 0.25f;
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
     private int MAX_SHAPES_TO_PLACE = 50;
     private final int MAX_TRIES = 10;
@@ -45,13 +50,18 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     private GridPos keyPos;
     private DistanceMap keyEntryDistanceMap;
+    private DistanceMap keyDistanceMap;
+    private List<GridPos> keyPath;
 
     private GridPos exitPos;
     private DistanceMap optimalPathDistanceMap;
+    private List<GridPos> exitPath;
+
+    private final float ENEMIES_FACTOR = 1f/50f;
 
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen) {
         super(30,30, seed, gameScreen);
-        MAX_SHAPES_TO_PLACE = (int)((maze_height*maze_width) * DENSITY / CELLS_PER_SHAPE_APPROX);
+        MAX_SHAPES_TO_PLACE = (int)(((maze_height-2)*(maze_width-2)) * DENSITY / CELLS_PER_SHAPE_APPROX);
         addShapes();
     }
 
@@ -238,35 +248,86 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         front.add(entryPos);
         front.add(keyPos);
         keyEntryDistanceMap = getDistances(front);
+
+        Queue<GridPos> front2 = new LinkedList<>();
+        front2.add(keyPos);
+        keyDistanceMap = getDistances(front2);
+
+        keyPath = getShortestPath(keyPos,entryDistanceMap);
+    }
+
+    private GridPos getOptimalExitPlacement() {
+        LinkedList<GridPos> border = new LinkedList<>();
+        this.getBorderCoords(border);
+        GridPos optimal = null;
+        int bestIndex = Integer.MAX_VALUE;
+
+        int diffIndex = (int)((DIFFICULTY / 2 + 0.5f) * keyEntryDistanceMap.table.size());
+        final int GOAL_INDEX = keyEntryDistanceMap.table.get(Math.min(diffIndex,keyEntryDistanceMap.table.size()-1));
+
+        for (GridPos bp : border) {
+            if (bp.equals(entryPos)) continue;
+            GridPos neighbor = getFirstAdjacentEmptySpace(bp);
+            if (neighbor == null) continue;
+            int idx = keyEntryDistanceMap.order.indexOf(neighbor);
+            if (Math.abs(GOAL_INDEX-idx) < Math.abs(GOAL_INDEX-bestIndex)) {
+                optimal = bp;
+                bestIndex = idx;
+            }
+        }
+        return optimal;
+    }
+    private GridPos getFirstAdjacentEmptySpace(GridPos gp) {
+        for (int i = 0; i<4; i++) {
+            GridPos neighbor = getAdjacent(gp,i);
+            if (isPosEmpty(neighbor)) return neighbor;
+        }
+        return null;
     }
 
     private void placeExit() {
-        LinkedList<GridPos> border = new LinkedList<>();
-        this.getBorderCoords(border);
-        GridPos farthestGridPos = null;
-        int farthestIdx = 0;
-        for (GridPos bp : border) {
-            for (int i = 0; i<4; i++) {
-                GridPos neighbor = getAdjacent(bp,i);
-                if (isPosEmpty(neighbor)) {
-                    int idx = keyEntryDistanceMap.order.indexOf(neighbor);
-                    if (idx > farthestIdx) {
-                        farthestGridPos = bp;
-                    }
-                }
-            }
-        }
-        if (farthestGridPos == null) {
+        exitPos = getOptimalExitPlacement();
+        if (exitPos == null) {
             System.err.println("Apparently there are no borders accessible");
         } else {
-            exitPos = farthestGridPos;
             queuedObjects.add(new ExitPoint(gameScreen,exitPos.x(),exitPos.y()));
             queuedObjects.add(new Player(gameScreen,entryPos.x(),entryPos.y()));
+
+            exitPath = getShortestPath(getFirstAdjacentEmptySpace(exitPos),keyDistanceMap);
+
+            Queue<GridPos> front = new LinkedList<>(exitPath);
+            front.addAll(keyPath);
+            optimalPathDistanceMap = getDistances(front);
+        }
+    }
+
+    private void placeEnemies() {
+        int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) /* rng.nextDouble(0.9f,1.1f)*/);
+        int num_pathguarders = (int)Math.ceil(0.8f * num_enemies);
+        int startIdx = optimalPathDistanceMap.table.get(3);
+        int endIdx = optimalPathDistanceMap.table.get(7);
+        if (endIdx-startIdx < num_pathguarders) {
+            int remaining = num_pathguarders - (endIdx - startIdx);
+            endIdx = Math.min(optimalPathDistanceMap.order.size(),endIdx+remaining);
+            remaining = num_pathguarders - (endIdx - startIdx);
+            if (remaining > 0) {
+                startIdx = Math.max(optimalPathDistanceMap.table.get(2),startIdx-remaining);
+            }
+            remaining = num_pathguarders - (endIdx - startIdx);
+            if (remaining > 0) {
+                num_pathguarders = endIdx-startIdx;
+            }
+        }
+        List<GridPos> options = new LinkedList<>();
+        for (int i = startIdx; i<endIdx; i++) options.add(optimalPathDistanceMap.order.get(i));
+        for (int c = 0; c<num_pathguarders; c++) {
+            GridPos gp = options.remove(rng.nextInt(options.size()));
+            queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y()));
         }
     }
 
     private DistanceMap getDistances(Queue<GridPos> front) {
-        LinkedList<GridPos> order = new LinkedList<>();
+        ArrayList<GridPos> order = new ArrayList<>();
 
         // Stores startIdx of the distances e.g. all positions with distances of 5 will start at orderIdx=table.get(5)
         ArrayList<Integer> table = new ArrayList<>();
@@ -290,8 +351,58 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return new DistanceMap(order,table);
     }
 
+    private int getDistance(GridPos pos, DistanceMap map) {
+        int a = 0;
+        int b = map.table.size();
+        int index = map.order().indexOf(pos);
+        while (b-a > 1) {
+            int mid = (a+b)/2;
+            if (map.table.get(mid) > index) {
+                b = mid;
+            } else if (map.table.get(mid) < index) {
+                a = mid;
+            } else {
+                return mid;
+            }
+        }
+        return a;
+    }
+
+    /**
+     * Calculates the shortest path by using info from the map
+     * @param pos: Destination
+     * @param map: DistanceMap, originating at pos1 and including pos
+     * @return Path from dist-0 on map to pos
+     */
+    private List<GridPos> getShortestPath(GridPos pos, DistanceMap map) {
+        GridPos currPos = pos;
+        int currDist = getDistance(pos,map);
+        ArrayList<GridPos> path = new ArrayList<>();
+        path.add(pos);
+        while (currDist > 0) {
+            for (int i = 0; i<4; i++) {
+                GridPos neighbor = getAdjacent(currPos,(i+currDist)%4); // Add currDist to give it a bit of "randomness"
+                boolean isCloser = false;
+                for (int idx = map.table.get(currDist-1); idx<map.table.get(currDist); idx++) {
+                    if (neighbor.equals(map.order.get(idx))) {
+                        currPos = neighbor;
+                        currDist --;
+                        path.add(neighbor);
+                        isCloser = true;
+                        break;
+                    }
+                }
+                if (isCloser) break;
+            }
+        }
+        return path;
+    }
+
     public DistanceMap getDistanceMap() {
-        return keyEntryDistanceMap;
+        return optimalPathDistanceMap;
+    }
+    public List<GridPos> getKeyPath() {
+        return exitPath;
     }
 
 
@@ -313,6 +424,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
                 break;
             case PLACING_EXIT:
                 placeExit();
+                currentGenState=GenState.PLACING_ENEMIES;
+                break;
+            case PLACING_ENEMIES:
+                placeEnemies();
                 currentGenState=GenState.FINISHED;
                 break;
             case FINISHED:

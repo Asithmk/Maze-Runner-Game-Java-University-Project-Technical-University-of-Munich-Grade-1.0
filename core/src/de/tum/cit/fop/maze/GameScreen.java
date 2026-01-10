@@ -12,9 +12,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -27,7 +27,8 @@ public class GameScreen implements Screen {
     private ExitPoint exitPoint;
     private final Texture backgroundTexture;
     private final OrthographicCamera camera;
-    private final BitmapFont font;
+    private final BitmapFont distanceFont;
+    private final BitmapFont pathFont;
     private HUD hud;
     private float gameTime = 0;
     private boolean gameActive = true;
@@ -61,7 +62,10 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
-        font = new BitmapFont();//game.getSkin().getFont("font");
+        distanceFont = new BitmapFont();//game.getSkin().getFont("font");
+        distanceFont.setColor(0.1f,0.1f,0.9f,0.8f);
+        pathFont = new BitmapFont();
+        pathFont.setColor(0.9f,0.1f,0.1f,0.9f);
 
     }
 
@@ -192,6 +196,11 @@ public class GameScreen implements Screen {
                         grid.put(staticObj.getGridPos(),staticObj);
                     } else if (newObj instanceof Player) {
                         player = (Player) newObj;
+                    } else if (newObj instanceof DynamicGameObject) {
+                        dynamicObjects.add(((DynamicGameObject)newObj));
+                        if (newObj instanceof Enemy) { // Todo: What if player is not in the maze yet?
+                            ((Enemy) newObj).initializePlayer(player);
+                        }
                     }
                 }
 
@@ -226,10 +235,17 @@ public class GameScreen implements Screen {
                     if (i >= map.table().get(dist + 1)) {
                         dist++;
                     }
-                    font.draw(batch, ""+dist,(gp.x() + 0.0f) * Constants.CELL_SIZE,(gp.y() + 0.5f) * Constants.CELL_SIZE);
+                    distanceFont.draw(batch, ""+dist,(gp.x() + 0.0f) * Constants.CELL_SIZE,(gp.y() + 0.5f) * Constants.CELL_SIZE);
                 }
             }
-
+            List<GridPos> path = ((ShapePlaceMazeGenerator)generator).getKeyPath();
+            if (path != null) {
+                int c = 0;
+                for (GridPos gp : path) {
+                    pathFont.draw(batch, ""+c,(gp.x() + 0.5f) * Constants.CELL_SIZE,(gp.y() + 1f) * Constants.CELL_SIZE);
+                    c++;
+                }
+            }
         }
 
         for (StaticGameObject obj : grid.values()) {
