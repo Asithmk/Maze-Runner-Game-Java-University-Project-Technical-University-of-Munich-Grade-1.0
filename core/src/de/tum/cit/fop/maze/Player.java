@@ -216,6 +216,9 @@ public class Player extends DynamicGameObject implements Sufferable {
         if(hurtSound!=null){
             hurtSound.play();
         }// ToDo: End game
+        if(gameScreen.getHUD()!=null){
+            gameScreen.getHUD().triggerDamageWarning();
+        }
     }
 
     public void pickupKey() {
