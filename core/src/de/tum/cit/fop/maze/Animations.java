@@ -14,7 +14,7 @@ public abstract class Animations {
 
 
     private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
-    private static Animation<TextureRegion>[] enemyAnimations;
+    private static Animation<TextureRegion>[][] enemyAnimations;
 
     private static boolean loaded = false;
 
@@ -57,15 +57,22 @@ public abstract class Animations {
         Texture sheet = new Texture(Gdx.files.internal("ene.png"));
         TextureRegion[][] split = TextureRegion.split(sheet, 48, 48);
 
-        enemyAnimations = new Animation[8];
 
-        for (int row = 0; row < 8; row++) {
-            Array<TextureRegion> frames = new Array<>(TextureRegion.class);
-            for (int col = 0; col < 12; col++) {
-                frames.add(split[row][col]);
+        enemyAnimations = new Animation[3][4];
+
+        for (int i = 0; i < 3; i++) {
+
+            int baseCol = i * 3;
+
+            int baseRow = 0;
+
+            for (int dir = 0; dir < 4; dir++) {
+                Array<TextureRegion> frames = new Array<>(TextureRegion.class);
+                for (int col = 0; col < 3; col++) {
+                    frames.add(split[baseRow + dir][baseCol + col]);
+                }
+                enemyAnimations[i][dir] = new Animation<>(0.15f, frames, Animation.PlayMode.LOOP);
             }
-            enemyAnimations[row] =
-                    new Animation<>(0.1f, frames, Animation.PlayMode.LOOP);
         }
     }
 
@@ -73,9 +80,17 @@ public abstract class Animations {
         return characterMoveAnimations.get(facing);
     }
 
-    public static Animation<TextureRegion> getEnemyAnimation(int characterRow) {
-        if (characterRow < 0 || characterRow >= enemyAnimations.length)
-            characterRow = 0;
-        return enemyAnimations[characterRow];
+    public static Animation<TextureRegion> getEnemyAnimation(int enemyID, Direction facing) {
+        if (enemyID < 0 || enemyID >= 6) enemyID = 0;
+
+        int dirIndex = switch (facing) {
+            case DOWN -> 0;
+            case LEFT -> 1;
+            case RIGHT -> 2;
+            case UP -> 3;
+            default -> 0;
+        };
+
+        return enemyAnimations[enemyID][dirIndex];
     }
 }

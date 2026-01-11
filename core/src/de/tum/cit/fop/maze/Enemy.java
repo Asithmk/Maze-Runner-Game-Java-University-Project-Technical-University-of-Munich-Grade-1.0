@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.*;
 
@@ -21,8 +22,13 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private final float moveInterval = 1.25f;    //speed
     private float moveTimer = 0f;
     private final Texture pixel;
+    private Vector2 visualPos = new Vector2();
+    private Vector2 oldPos = new Vector2();
     private final int characterRow;
     private float animTime = 0f;
+    private final int enemyID;
+    private Direction currentDirection = Direction.DOWN;
+
 
 
 
@@ -30,17 +36,33 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
 
     public Enemy(GameScreen gameScreen, int x, int y) {
+
         super(gameScreen, 4, true, x, y);
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(1f, 1f, 1f, 1f);
         pixmap.fill();
         pixel = new Texture(pixmap);
         pixmap.dispose();
-        characterRow = MathUtils.random(0, 7);
+         this.enemyID=gameScreen.getEnemyCount()%3;
+         this.visualPos=new Vector2(x, y);
+         this.oldPos=new Vector2(x,y);
+
+        this.characterRow=0;
     }
 
     public void initializePlayer(Player p) {
         this.player = p;
+    }
+    private void updateDirection(GridPos next) {
+        if (next.x() > getIntX()) {
+            currentDirection = Direction.RIGHT;
+        } else if (next.x() < getIntX()) {
+            currentDirection = Direction.LEFT;
+        } else if (next.y() > getIntY()) {
+            currentDirection = Direction.UP;
+        } else if (next.y() < getIntY()) {
+            currentDirection = Direction.DOWN;
+        }
     }
 
     @Override
@@ -48,15 +70,21 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         if (dead) return;
         animTime += delta;
         moveTimer += delta;
+        float alpha = Math.min(1.0f, moveTimer / (moveInterval ));
+        visualPos.x = MathUtils.lerp(oldPos.x, getIntX(), alpha);
+        visualPos.y = MathUtils.lerp(oldPos.y, getIntY(), alpha);
         if (moveTimer >= moveInterval) {
             moveTimer = 0f;
+            oldPos.set(getIntX(), getIntY());
             if (player != null) {
                 int dist = Math.abs(player.getIntX() - getIntX()) + Math.abs(player.getIntY() - getIntY());
                 if (dist == 1) {
+                    updateDirection(player.getGridPos());
                     player.takeDamage(10);
                 } else {
                     GridPos next = nextStep(player.getGridPos());
                     if (next != null && gameScreen.isPosEmpty(next)) {
+                        updateDirection(next);
                         setIntX(next.x());
                         setIntY(next.y());
                     }
@@ -66,17 +94,22 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     }
 
     public void draw(SpriteBatch batch) {
-        float x = getIntX();
-        float y = getIntY();
-        batch.draw(getTexture(0), x * Constants.CELL_SIZE, y * Constants.CELL_SIZE, 36f, 32f);
-        drawHealthBar(batch);
+        if(dead) return;
+        float x = visualPos.x * Constants.CELL_SIZE;
+        float y = visualPos.y * Constants.CELL_SIZE;
+        TextureRegion frame=getTexture(0);
+        if(frame!=null) {
+            batch.setColor(1,1,1,1);
+
+        batch.draw(frame,x,y,Constants.CELL_SIZE,Constants.CELL_SIZE);}
+       drawHealthBar(batch);
     }
 
     private void drawHealthBar(SpriteBatch batch) {
         float w = 24;
         float h = 2;
-        float x = getIntX() * Constants.CELL_SIZE + 4;
-        float y = getIntY() * Constants.CELL_SIZE + 46;
+        float x = visualPos.x * Constants.CELL_SIZE + (Constants.CELL_SIZE - w) / 2f;
+        float y = visualPos.y * Constants.CELL_SIZE + Constants.CELL_SIZE + 2;
         float ratio = Math.max(0f, (float) health / maxHealth);
         batch.setColor(0.3f, 0f, 0f, 1f);
         batch.draw(pixel, x, y, w, h);
@@ -87,8 +120,8 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
     @Override
     public TextureRegion getTexture(long millis) {
-        Animation<TextureRegion> anim = Animations.getEnemyAnimation(characterRow);
-        return anim.getKeyFrame(animTime, true);
+        Animation<TextureRegion> anim = Animations.getEnemyAnimation(enemyID,currentDirection);
+        return (anim != null) ? anim.getKeyFrame(animTime, true) : null;
     }
 
     private GridPos nextStep(GridPos target) {
@@ -140,5 +173,12 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
     public void dispose() {
         pixel.dispose();
+    }
+    public Vector2 getVisualPos() {
+        return visualPos;
+    }
+
+    public Vector2 getOldPos() {
+        return oldPos;
     }
 }

@@ -114,8 +114,10 @@ public class GameScreen implements Screen {
         }
 
         for (DynamicGameObject dynObj : gameScreen.dynamicObjects) {
-            if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).initializePlayer(gameScreen.player);
+            if (dynObj instanceof Enemy enemy) {
+                enemy.initializePlayer(gameScreen.player);
+                enemy.getVisualPos().set(enemy.getIntX(), enemy.getIntY());
+                enemy.getOldPos().set(enemy.getIntX(), enemy.getIntY());
             }
         }
 
@@ -159,7 +161,7 @@ public class GameScreen implements Screen {
     }
     public void removeActiveHeart(Heart heart) {
         grid.remove(heart.getGridPos());
-        activeHeart = null; // Frees up the slot for a new spawn
+        activeHeart = null;
     }
 
     private void spawnRandomHeart() {
@@ -394,6 +396,13 @@ public class GameScreen implements Screen {
     }
     public HUD getHUD() {
         return hud;
+    }
+    public int getEnemyCount() {
+        int count = 0;
+        for (DynamicGameObject obj : dynamicObjects) {
+            if (obj instanceof Enemy) count++;
+        }
+        return count;
     }
 
 }
