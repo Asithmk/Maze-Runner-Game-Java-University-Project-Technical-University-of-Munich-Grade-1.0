@@ -1,7 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -48,6 +47,7 @@ public class GameScreen implements Screen {
     private MazeGenerator generator;
     private final float REVEAL_INTERVAL = 0.1f;
     private float revealCountdown = REVEAL_INTERVAL;
+    private final boolean ANIMATE_GENERATION = false;
 
 
     /**
@@ -91,56 +91,6 @@ public class GameScreen implements Screen {
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
         screen.placeGeneratorBatch();
-//        FileHandle file = Gdx.files.absolute(loadPath);
-//        String text = file.readString();
-//        int maxX = 0;
-//        int maxY = 0;
-//
-//        for (String line : text.split("\n")) {
-//            if (line.isBlank()) continue;
-//            String[] splitLine = line.split("=");
-//            GridPos gPos;
-//            try{
-//                gPos = GridPos.fromString(splitLine[0]);
-//            } catch(IllegalArgumentException e) {
-//                e.printStackTrace();
-//                continue;
-//            }
-//
-//            int id;
-//            try {
-//                id = Integer.parseInt(splitLine[1].strip());
-//            } catch (NumberFormatException e) {
-//                continue;
-//            }
-//
-//            if (gPos.x() > maxX) maxX = gPos.x();
-//            if (gPos.y() > maxY) maxY = gPos.y();
-//
-//            GameObject obj = GameObject.fromId(screen, id, gPos.x(), gPos.y());
-//            if (obj == null) continue;
-//
-//            if (obj instanceof StaticGameObject) {
-//                screen.grid.put(gPos, (StaticGameObject) obj);
-//                if (obj instanceof EntryPoint && screen.player == null) {
-//                    screen.player = new Player(screen, gPos.x(), gPos.y());
-//                }
-//                if(obj instanceof ExitPoint){
-//                screen.exitPoint = (ExitPoint) obj;
-//                }
-//            } else if (obj instanceof DynamicGameObject) {
-//                screen.dynamicObjects.add((DynamicGameObject) obj);
-//            }
-//        }
-//
-//        for (DynamicGameObject dynObj : screen.dynamicObjects) {
-//            if (dynObj instanceof Enemy) {
-//                ((Enemy) dynObj).initializePlayer(screen.player);
-//            }
-//        }
-//
-//        screen.maxX = maxX;
-//        screen.maxY = maxY;
         return screen;
     }
 
@@ -213,12 +163,9 @@ public class GameScreen implements Screen {
 
         if (generator != null && generator.hasNext()) {
             revealCountdown -= delta;
-            if (revealCountdown <= 0) {
+            while (revealCountdown <= 0 || (!ANIMATE_GENERATION && generator.hasNext())) {
                 revealCountdown = REVEAL_INTERVAL;
-                int batchSize = generator.getBoringCount();
-                for (int i = 0; i<batchSize; i++) {
-                    placeNewObject(generator.next());
-                }
+                placeGeneratorBatch();
             }
         }
 
@@ -242,7 +189,7 @@ public class GameScreen implements Screen {
         // Draw background
         batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
         if (generator instanceof ShapePlaceMazeGenerator) {
-            ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap();
+            ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap(0);
             if (map != null) {
                 int dist = 0;
                 for (int i = 0; i<map.order().size(); i++) {
@@ -253,7 +200,7 @@ public class GameScreen implements Screen {
                     distanceFont.draw(batch, ""+dist,(gp.x() + 0.0f) * Constants.CELL_SIZE,(gp.y() + 0.5f) * Constants.CELL_SIZE);
                 }
             }
-            List<GridPos> path = ((ShapePlaceMazeGenerator)generator).getKeyPath();
+            List<GridPos> path = ((ShapePlaceMazeGenerator)generator).getKeyPath(2);
             if (path != null) {
                 int c = 0;
                 for (GridPos gp : path) {

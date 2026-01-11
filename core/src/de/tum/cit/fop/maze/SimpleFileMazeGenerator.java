@@ -13,6 +13,9 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
         readFromFile();
     }
 
+    /**
+     * Reads given file and adds all objects to the loading queue
+     */
     public void readFromFile() {
         FileHandle file = Gdx.files.absolute(loadPath);
         String text = file.readString();
@@ -49,7 +52,7 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
 
     @Override
     public boolean generateNext() {
-        return true;
+        return false;
     }
 
 

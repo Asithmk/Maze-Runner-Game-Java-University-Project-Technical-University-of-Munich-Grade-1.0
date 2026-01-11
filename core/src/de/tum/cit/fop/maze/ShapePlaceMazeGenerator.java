@@ -8,6 +8,9 @@ import java.util.*;
  */
 public class ShapePlaceMazeGenerator extends MazeGenerator {
 
+    /**
+     * Generation State
+     */
     private enum GenState {
         BUILDING_WALLS,
         PLACING_ENTRY,
@@ -19,9 +22,12 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         FINISHED
     }
 
-    public record DistanceMap(ArrayList<GridPos> order, ArrayList<Integer> table) {
-
-    }
+    /**
+     * DistanceMap to store distances to a specific position (or even multiple)
+     * @param order: Ordered List of positions in order of appearance in the generation algorithm (see {@link #getDistances(Queue) getDistance})
+     * @param table: Indexes for {@code order}, indicating the start of each next distance step (e.g. all positions with distance=2 will start at index {@code table.get(2)})
+     */
+    public record DistanceMap(ArrayList<GridPos> order, ArrayList<Integer> table) {}
 
     List<Set<GridPos>> shapes = new ArrayList<>();
     Set<GridPos> placedObjects = new HashSet<>();
@@ -61,10 +67,16 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private final float POWERUPS_FACTOR = 1f/200f;
     private final float TRAPS_FACTOR = 1f/10f;
 
+    /**
+     * Default constructor, initializing shapes and setting maze size
+     * @param seed: Used to initialize RandomNumberGenerator in superclass
+     * @param gameScreen: Passed on to super
+     */
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen) {
         super(25,25, seed, gameScreen);
         MAX_SHAPES_TO_PLACE = (int)(((maze_height-2)*(maze_width-2)) * DENSITY / CELLS_PER_SHAPE_APPROX);
         addShapes();
+        generateBorder();
     }
 
     /**
@@ -110,6 +122,9 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         };
     }
 
+    /**
+     * Add arbitrary simple shapes which can be randomly placed later
+     */
     public void addShapes() {
         HashSet<GridPos> shape1 = new HashSet<>();
         shape1.add(new GridPos(0,0));
@@ -146,6 +161,11 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         shapes.add(shape4);
     }
 
+    /**
+     * Checks if given position is empty and inside maze bounds
+     * @param gp: The position to check
+     * @return true if empty, false if not
+     */
     public boolean isPosEmpty(GridPos gp) {
         if (gp.x() < 1 || gp.x() >= maze_width-1 || gp.y() < 1 || gp.y() >= maze_height-1) { // Account for the maze wall, which is one block in from the actual edge
             return false;
@@ -186,6 +206,12 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return (!emptyCells.isEmpty());
     }
 
+    /**
+     * Places a shape randomly, while checking that it won't block any paths.
+     * Keeps track of total placed shapes and the count of interruptions, when a shape blocked a path
+     * Terminates the shape generation if one of these counts reaches given constants
+     * @return Whether the placement of walls should continue
+     */
     public boolean placeShape() {
         if (shapesPlaced < MAX_SHAPES_TO_PLACE && interruptions < MAX_INTERRUPTIONS) {
             int c = 0;
@@ -221,6 +247,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return false;
     }
 
+    /**
+     * Searches a suitable (i.e. reachable) position along the maze border to place the entry point
+     * Prepares the DistanceMap with distances to the new entryPos
+     */
     private void placeEntry() {
         LinkedList<GridPos> border = new LinkedList<>();
         getBorderCoords(border);
@@ -239,9 +269,14 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         entryDistanceMap = getDistances(front);
     }
 
+    /**
+     * Uses the {@link #entryDistanceMap entryDistanceMap} to find a suitable position for the key.
+     * After placing the key, generates distanceMaps for both only the Key and (Entry & Key)
+     */
     private void placeKey() {
+        final float distance_factor = 0.8f;
         // Select a position approx 80% of max way from Entry
-        int distance = (int)(entryDistanceMap.table.size()*0.8f);
+        int distance = (int)(entryDistanceMap.table.size()*distance_factor);
         int index = rng.nextInt(entryDistanceMap.table.get(distance),entryDistanceMap.table.get(distance+1)); // Pick a random gridPos with this distance
         keyPos = entryDistanceMap.order.get(index);
         queuedObjects.add(new Key(gameScreen,keyPos.x(),keyPos.y()));
@@ -258,6 +293,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         keyPath = getShortestPath(keyPos,entryDistanceMap);
     }
 
+    /**
+     * Helper method for {@link #placeExit() placeExit()}, searching along the border to find an exitPosition with a distance to both Key and Entry according to {@link #DIFFICULTY Difficulty} and the size of the maze
+     * @return The calculated position
+     */
     private GridPos getOptimalExitPlacement() {
         LinkedList<GridPos> border = new LinkedList<>();
         this.getBorderCoords(border);
@@ -279,6 +318,12 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
         return optimal;
     }
+
+    /**
+     * Goes through neighboring cells checking if those are empty
+     * @param gp: Origin position
+     * @return The first empty neighbor encountered or null if there is none
+     */
     private GridPos getFirstAdjacentEmptySpace(GridPos gp) {
         for (int i = 0; i<4; i++) {
             GridPos neighbor = getAdjacent(gp,i);
@@ -287,6 +332,9 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return null;
     }
 
+    /**
+     * Gets exitPosition with help of {@link #getOptimalExitPlacement() getOptimalExitPlacement}. Determines the {@link #optimalPathDistanceMap optimalPathDistanceMap} (i.e. the distance from the optimal path from start to finish) for later.
+     */
     private void placeExit() {
         exitPos = getOptimalExitPlacement();
         if (exitPos == null) {
@@ -304,6 +352,14 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
     }
 
+    /**
+     * Searches in given {@code map} for possible positions which have a distance between {@code minDist} and {@code maxDist}. If these are too few options: try to extend the bounds.
+     * @param map: A DistanceMap on which searched distances are defined and searched
+     * @param minDist: minimal distance to look for
+     * @param maxDist: maximal distance to look for
+     * @param minAmount: the amount of options needed
+     * @return All the calculated options with in given bounds
+     */
     private List<GridPos> getOptionsForDistanceMap(DistanceMap map, int minDist, int maxDist, int minAmount) {
         minDist = Math.max(Math.min(map.table.size()-1, minDist), 0);
         maxDist = Math.max(Math.min(map.table.size()-1, maxDist), 0);
@@ -322,6 +378,11 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return options;
     }
 
+    /**
+     * Places enemies.
+     * 1. Close to the optimal path (80%)
+     * 2. Random, further away from the optimal path (20%)
+     */
     private void placeEnemies() {
         int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) * rng.nextDouble(0.9f,1.1f*(1+DIFFICULTY/5f))) + 1;
         int num_pathGuarders = (int)Math.ceil(0.8f * num_enemies);
@@ -340,9 +401,12 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     }
 
+    /**
+     * Places some power-ups along the optimal path
+     */
     private void placePowerUps() {
         int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR) * rng.nextDouble(0.9f,1.1f) );
-        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,4,6,num_powerUps);
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,4,12,num_powerUps);
         for (int c = 0; c<num_powerUps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
             int r = rng.nextInt(2);
@@ -354,6 +418,9 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
     }
 
+    /**
+     * Places traps very close to the optimal path (can be even on top of it)
+     */
     private void placeTraps() {
         int num_traps = (int) ((keyPath.size() + exitPath.size()) * TRAPS_FACTOR * (DIFFICULTY*0.9f + 0.1f) * rng.nextDouble(0.8f,1.3f)) + 1;
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,1,num_traps);
@@ -363,7 +430,11 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
     }
 
-
+    /**
+     * Calculates the distances to each accessible position when starting at the closest position in {@code front}
+     * @param front: The starting positions
+     * @return The calculates DistanceMap
+     */
     private DistanceMap getDistances(Queue<GridPos> front) {
         ArrayList<GridPos> order = new ArrayList<>();
 
@@ -389,6 +460,12 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return new DistanceMap(order,table);
     }
 
+    /**
+     * Uses a distance map to determine the distance from given {@code pos} to the map origin
+     * @param pos: Position which distance needs to be determined
+     * @param map: The distance Map used (defining the origin therefor)
+     * @return The distance w.r.t. the distance map
+     */
     private int getDistance(GridPos pos, DistanceMap map) {
         int a = 0;
         int b = map.table.size();
@@ -436,14 +513,45 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         return path;
     }
 
-    public DistanceMap getDistanceMap() {
-        return optimalPathDistanceMap;
+    /**
+     * Used for debugging info
+     * @param type: Value to switch through the different maps
+     * @return a prestored distance map
+     */
+    public DistanceMap getDistanceMap(int type) {
+        return switch(type) {
+            case 0->entryDistanceMap;
+            case 1->keyDistanceMap;
+            case 2->keyEntryDistanceMap;
+            case 3->optimalPathDistanceMap;
+            default -> null;
+        };
     }
-    public List<GridPos> getKeyPath() {
-        return exitPath;
+
+    /**
+     * Used for debugging info
+     * @param type: Value to switch through paths
+     * @return prestored path selected by {@code type}
+     */
+    public List<GridPos> getKeyPath(int type) {
+        return switch(type) {
+            case 0->keyPath;
+            case 1->exitPath;
+            case 2->{
+                if (exitPath == null || keyPath == null) yield null;
+                List<GridPos> l = new ArrayList<>(exitPath);
+                l.addAll(keyPath);
+                yield l;
+            }
+            default->null;
+        };
     }
 
 
+    /**
+     * Progress with {@code GenState} and generate the maze step by step
+     * @return whether to continue generating
+     */
     @Override
     public boolean generateNext() {
         switch (currentGenState) {
