@@ -66,6 +66,10 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public TextureRegion getTexture(long _millis) {
+        float stateTime=partialDistanceWalked*Animations.CHARACTER_WALK_FRAME_DURATION*4;
+        if(hasShield()){
+            return Animations.getShieldedPlayerAnimation(facing).getKeyFrame(stateTime);
+        }
         return Animations.getPlayerAnimation(facing).getKeyFrame(partialDistanceWalked * Animations.CHARACTER_WALK_FRAME_DURATION*4);
     }
 

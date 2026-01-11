@@ -15,28 +15,32 @@ public abstract class Animations {
 
     private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
     private static Animation<TextureRegion>[][] enemyAnimations;
+    private static final HashMap<Direction, Animation<TextureRegion>> shieldedMoveAnimations = new HashMap<>();
 
     private static boolean loaded = false;
 
     public static void loadAnimations() {
         if (loaded) return;
         loaded = true;
-
-        loadCharacterWalkAnimation(Direction.DOWN, 0);
-        loadCharacterWalkAnimation(Direction.RIGHT, 2);
-        loadCharacterWalkAnimation(Direction.UP, 3);
-        loadCharacterWalkAnimation(Direction.LEFT, 1);
+        loadCharacterWalkAnimation(Direction.DOWN, 0,false);
+        loadCharacterWalkAnimation(Direction.RIGHT, 2,false);
+        loadCharacterWalkAnimation(Direction.UP, 3,false);
+        loadCharacterWalkAnimation(Direction.LEFT, 1,false);
+        loadCharacterWalkAnimation(Direction.DOWN, 4, true);
+        loadCharacterWalkAnimation(Direction.LEFT, 5, true);
+        loadCharacterWalkAnimation(Direction.RIGHT, 6, true);
+        loadCharacterWalkAnimation(Direction.UP, 7, true);
 
         loadEnemyAnimations();
     }
 
-    private static void loadCharacterWalkAnimation(Direction dir, int row) {
+    private static void loadCharacterWalkAnimation(Direction dir, int row,boolean hasShield) {
         Texture sheet = new Texture(Gdx.files.internal("character1.png"));
 
         int frameW = 48;
         int frameH = 48;
         int frames = 3;
-        int colOffset = 3;
+        int colOffset = hasShield? 0:3;
 
         Array<TextureRegion> regions = new Array<>(TextureRegion.class);
         for (int i = 0; i < frames; i++) {
@@ -49,8 +53,15 @@ public abstract class Animations {
             ));
         }
 
-        characterMoveAnimations.put(dir,
-                new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP));
+
+
+
+        Animation<TextureRegion> anim = new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP);
+        if(hasShield){
+            shieldedMoveAnimations.put(dir,anim);
+        }else {
+            characterMoveAnimations.put(dir,anim);
+        }
     }
 
     private static void loadEnemyAnimations() {
@@ -92,5 +103,7 @@ public abstract class Animations {
         };
 
         return enemyAnimations[enemyID][dirIndex];
+    }public static Animation<TextureRegion> getShieldedPlayerAnimation(Direction facing) {
+        return shieldedMoveAnimations.get(facing);
     }
 }
