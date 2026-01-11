@@ -52,6 +52,7 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
         Animations.loadAnimations();
+        KeyBindings.load();
 
         leaderboardManager = new LeaderboardManager();
 

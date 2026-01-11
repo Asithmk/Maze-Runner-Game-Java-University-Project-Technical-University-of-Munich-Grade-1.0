@@ -141,17 +141,17 @@ public class Player extends DynamicGameObject implements Sufferable {
      * Should be called once per frame, to update the movement direction and status.
      */
     public void handleInputs() {
-        isSprinting = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
+        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get("RUN"));
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
 
-        } else if (Gdx.input.isKeyPressed(Direction.UP.associatedKey)) { // not holding key anymore, but pressing UP
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get("UP"))) { // not holding key anymore, but pressing UP
             nextFacing = Direction.UP;
-        } else if (Gdx.input.isKeyPressed(Direction.DOWN.associatedKey)) { // ..., but pressing DOWN
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get("DOWN"))) { // ..., but pressing DOWN
             nextFacing = Direction.DOWN;
-        } else if (Gdx.input.isKeyPressed(Direction.LEFT.associatedKey)) { // ..., but pressing LEFT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get("LEFT"))) { // ..., but pressing LEFT
             nextFacing = Direction.LEFT;
-        } else if (Gdx.input.isKeyPressed(Direction.RIGHT.associatedKey)) { // ..., but pressing RIGHT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get("RIGHT"))) { // ..., but pressing RIGHT
             nextFacing = Direction.RIGHT;
         } else {
             nextFacing = Direction.NOWHERE;

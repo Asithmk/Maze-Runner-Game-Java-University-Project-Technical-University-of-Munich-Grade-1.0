@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -14,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.ObjectMap;
 
 public class SettingsScreen implements Screen {
     private MazeRunnerGame game;
@@ -22,6 +22,7 @@ public class SettingsScreen implements Screen {
     private Skin volumeskin;
     private Skin skin;
     private Lobby lobby;
+    private String waitingForKey = null;
 
     public  SettingsScreen(MazeRunnerGame game) {
         this.game = game;
@@ -40,6 +41,50 @@ public class SettingsScreen implements Screen {
         Label settingsLabel = new Label("Settings", game.getSkin(), "title");
         settingsLabel.setFontScale(0.6f);
 
+        BitmapFont font = new BitmapFont();
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        Label keyBindingLabel = new Label("Select new key bindings by clicking the button and then clicking your desired new key to bind", new Label.LabelStyle(font, Color.WHITE));
+        keyBindingLabel.setFontScale(1.5f);
+
+        TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get("UP")), skin);
+        upButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "UP";
+                upButton.setText("Press a key");
+            }
+        });
+
+        TextButton downButton = new TextButton("DOWN - " + Input.Keys.toString(KeyBindings.get("DOWN")), skin);
+        downButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "DOWN";
+                downButton.setText("Press a key");
+            }
+        });
+
+        TextButton leftButton = new TextButton("LEFT - " + Input.Keys.toString(KeyBindings.get("LEFT")), skin);
+        leftButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "LEFT";
+                leftButton.setText("Press a key");
+            }
+        });
+
+        TextButton rightButton = new TextButton("RIGHT - " + Input.Keys.toString(KeyBindings.get("RIGHT")), skin);
+        rightButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "RIGHT";
+                rightButton.setText("Press a key");
+            }
+        });
+
+        TextButton runButton = new TextButton("RUN - " + Input.Keys.toString(KeyBindings.get("RUN")), skin);
+        runButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "RUN";
+                runButton.setText("Press a key");
+            }
+        });
 
         TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener(){
@@ -83,28 +128,49 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        BitmapFont musicFont = new BitmapFont();
-        musicFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label musicLabel = new Label("Music: ", new Label.LabelStyle(musicFont, Color.WHITE));
+        Label musicLabel = new Label("Music: ", new Label.LabelStyle(font, Color.WHITE));
         musicLabel.setFontScale(1.5f);
 
-        BitmapFont soundFont = new BitmapFont();
-        soundFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label soundLabel = new Label("Sound: ", new Label.LabelStyle(soundFont, Color.WHITE));
+        Label soundLabel = new Label("Sound: ", new Label.LabelStyle(font, Color.WHITE));
         soundLabel.setFontScale(1.5f);
+
+        Table bindingsTable = new Table();
+        bindingsTable.add(upButton).width(150).height(75).padRight(20);
+        bindingsTable.add(leftButton).width(150).height(75).padRight(20);
+        bindingsTable.add(runButton).width(150).height(75).padRight(20);
+        bindingsTable.add(rightButton).width(150).height(75).padRight(20);
+        bindingsTable.add(downButton).width(150).height(75).row();
 
         table.add(settingsLabel).top().padBottom(50).row();
         table.add(musicLabel).padBottom(20).row();
         table.add(musicSlider).padBottom(50).row();
         table.add(soundLabel).padBottom(20).row();
-        table.add(soundSlider).padBottom(80).row();
+        table.add(soundSlider).padBottom(50).row();
+        table.add(keyBindingLabel).padBottom(30).row();
+        table.add(bindingsTable).padBottom(50).row();
         table.add(backButton).width(75).height(25);
 
         stage.addActor(table);
     }
 
+    private void rebuildSettings(){
+        stage.clear();
+        show();
+    }
+
     @Override
     public void render(float delta) {
+
+        if(waitingForKey != null){
+            for(int i =0; i < 256; i++){
+                if(Gdx.input.isKeyJustPressed(i)){
+                    KeyBindings.set(waitingForKey, i);
+                    waitingForKey = null;
+                    rebuildSettings();
+                    break;
+                }
+            }
+        }
         Gdx.gl.glClearColor(0.1f, 0.1f, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
