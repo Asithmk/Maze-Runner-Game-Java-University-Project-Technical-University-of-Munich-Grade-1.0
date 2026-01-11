@@ -268,5 +268,8 @@ if (!active) {
     public float getShieldTimer() {
         return shieldTimer;
     }
+    public float getSpeedBoostTimer() {
+        return Math.max(0, speedBoostTimer);
+    }
 
 }

@@ -264,6 +264,7 @@ public class GameScreen implements Screen {
         batch.end();
 
         if (hud != null && player != null) {
+
             GridPos targetPos = null;
 
             if (!player.hasKey()) {
@@ -310,7 +311,9 @@ public class GameScreen implements Screen {
         }
 
         if (hud != null) {
+
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
+            hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(Keyscollected, totalkey);
             hud.render(delta, player != null ? player.getHealth() : 0);
         }
@@ -388,4 +391,5 @@ public class GameScreen implements Screen {
     public void exitMaze() {
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
     }
+
 }
