@@ -237,7 +237,7 @@ public class GameScreen implements Screen {
         batch.setColor(1f, 1f, 1f, 1f);
 
         // Draw background
-        batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
+        //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
         if (generator instanceof ShapePlaceMazeGenerator) {
             ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap(0);
             if (map != null) {
@@ -265,11 +265,11 @@ public class GameScreen implements Screen {
                 obj.draw(batch);
             }else
                 batch.draw(
-                        obj.getTexture(0),
-                        obj.getIntX() * Constants.CELL_SIZE,
-                        obj.getIntY() * Constants.CELL_SIZE,
-                        Constants.CELL_SIZE,
-                        Constants.CELL_SIZE
+                    obj.getTexture(0),
+                    obj.getIntX() * Constants.CELL_SIZE,
+                    obj.getIntY() * Constants.CELL_SIZE,
+                    Constants.CELL_SIZE,
+                    Constants.CELL_SIZE
                 );
         }
 
@@ -348,6 +348,15 @@ public class GameScreen implements Screen {
             }
         }hud.setunlocked(survivorDone);
 
+        if (player.getHealth() <= 0){
+            gameActive = false;
+            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
+        }
+
+    }
+
+    public int getCurrentScore() {
+        return (int)gameTime * 10;
     }
 
     @Override

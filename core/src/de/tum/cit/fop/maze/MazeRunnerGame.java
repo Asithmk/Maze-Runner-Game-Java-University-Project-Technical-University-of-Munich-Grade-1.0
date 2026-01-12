@@ -17,6 +17,14 @@ import com.badlogic.gdx.math.Rectangle;
  * It manages the screens and global resources like SpriteBatch and Skin.
  */
 public class MazeRunnerGame extends Game {
+
+    private enum GameMode {
+        ENDLESS,
+        SINGLE_LEVEL,
+        NONE
+    }
+
+
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
@@ -25,6 +33,8 @@ public class MazeRunnerGame extends Game {
     private LeaderboardManager leaderboardManager;
     private GameScreen pausedGameScreen;
     private final PlayerProgression playerProgression = new PlayerProgression();
+
+    private GameMode currentGameMode = GameMode.NONE;
 
 
     // Sprite Batch for rendering
@@ -87,9 +97,25 @@ public class MazeRunnerGame extends Game {
     /**
      * Switches to the game screen.
      */
-    public void goToGame() {
-        this.setScreen(GameScreen.fromMazeGen(this));
-        //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
+
+    public void startLevelFromFile(String path) {
+        disposeAll();
+        gameScreen = GameScreen.fromFilePath(this,path);
+        currentGameMode = GameMode.SINGLE_LEVEL;
+        goToGame();
+    }
+    public void startEndlessMode() {
+        disposeAll();
+        gameScreen = GameScreen.fromMazeGen(this);
+        currentGameMode = GameMode.ENDLESS;
+        goToGame();
+    }
+
+    public void levelDone() {
+
+    }
+
+    public void disposeAll() {
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
@@ -98,6 +124,12 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose();
             gameScreen = null;
         }
+    }
+
+    public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
+        this.setScreen(gameScreen);
+        //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
+
     }
 
     public void goToLobby(){

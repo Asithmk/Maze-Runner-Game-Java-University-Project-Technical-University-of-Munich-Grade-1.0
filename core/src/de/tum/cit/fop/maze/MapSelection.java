@@ -59,31 +59,31 @@ public class MapSelection implements Screen {
 
         level1.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-1.properties"));
+                game.startLevelFromFile("maps/level-1.properties");
             }
         });
 
         level2.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-2.properties"));
+                game.startLevelFromFile("maps/level-2.properties");
             }
         });
 
         level3.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-3.properties"));
+                game.startLevelFromFile("maps/level-3.properties");
             }
         });
 
         level4.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-4.properties"));
+                game.startLevelFromFile("maps/level-4.properties");
             }
         });
 
         level5.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-5.properties"));
+                game.startLevelFromFile("maps/level-5.properties");
             }
         });
 
@@ -95,7 +95,7 @@ public class MapSelection implements Screen {
 
         survivalMode.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromMazeGen(game));
+                game.startEndlessMode();
             }
         });
 

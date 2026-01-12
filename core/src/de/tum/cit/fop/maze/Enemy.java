@@ -112,7 +112,6 @@ public class Enemy extends DynamicGameObject implements Sufferable {
                 }
 
             } else {
-                System.out.println("Idling");
                 state = EnemyState.IDLE;
             }
         }
