@@ -6,68 +6,166 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.*;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.ObjectMap;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 
 public class MenuScreen implements Screen {
 
+    private final float NORMAL_TYPE_SPEED = 0.03f;
+    private final float SLOW_TYPE_SPEED = 0.17f;
+
+    private boolean slowFinalLine = false;
+
+    private final String FINAL_LINE =
+            "The path is dangerous. The stakes are absolute.";
+
+    private final MazeRunnerGame game;
     private final Stage stage;
-    private Texture backgroundTexturemen;
+
+    private Texture backgroundTexture;
     private Image background;
 
+    private Label titleLabel;
+    private Label storyLabel;
+    private TextButton startButton;
+
+    private final String storyText =
+            "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. " +
+                    "Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. " +
+                    "To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him.\n\n" +
+                    "The path is dangerous! The stakes are absolute!";
+
+    private int charIndex = 0;
+    private float typeTimer = 0f;
+    private boolean startTyping = false;
+
     public MenuScreen(MazeRunnerGame game) {
-        this.backgroundTexturemen = new Texture(Gdx.files.internal("back.png"));
-        this.background = new Image(backgroundTexturemen);
+        this.game = game;
 
         float virtualWidth = 1920;
         float virtualHeight = 1080;
 
         stage = new Stage(new StretchViewport(virtualWidth, virtualHeight), game.getSpriteBatch());
 
+        // ===== BACKGROUND =====
+        backgroundTexture = new Texture(Gdx.files.internal("back.png"));
+        background = new Image(backgroundTexture);
         background.setSize(virtualWidth, virtualHeight);
         background.setScaling(Scaling.stretch);
         stage.addActor(background);
 
-        Table table = new Table();
-        table.setFillParent(true);
-        stage.addActor(table);
+        // ===== TITLE =====
+        titleLabel = new Label("Welcome to Infinity Hunt!", game.getSkin(), "title");
+        titleLabel.setPosition(
+                virtualWidth / 2f - titleLabel.getPrefWidth() / 2f,
+                virtualHeight / 2f
+        );
+        titleLabel.getColor().a = 0f; // invisible initially
+        stage.addActor(titleLabel);
 
-        table.add(new Label("Welcome to Infinity Hunt!", game.getSkin(), "title")).padBottom(80).row();
+        // ===== STORY LABEL =====
+        BitmapFont font = new BitmapFont();
+        font.getData().markupEnabled = true; // enable markup on the font
+        font.getRegion().getTexture().setFilter(
+                Texture.TextureFilter.Linear,
+                Texture.TextureFilter.Linear
+        );
 
-        BitmapFont introFont = new BitmapFont();
-        introFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label label = new Label("In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him. \n\n"
-                + "The path is dangerous. The stakes are absolute.", new Label.LabelStyle(introFont, Color.WHITE) );
+        storyLabel = new Label("", new Label.LabelStyle(font, Color.WHITE));
+        storyLabel.setFontScale(2.5f);
+        storyLabel.setWrap(true);
+        storyLabel.setWidth(1400);
+        storyLabel.setAlignment(Align.center);
+        storyLabel.setPosition(
+                virtualWidth / 2f - 700,
+                virtualHeight / 2f - 50
+        );
+        storyLabel.getColor().a = 0f;
+        stage.addActor(storyLabel);
 
-        label.setFontScale(2);
-        label.setAlignment(1,3);
-        label.setWrap(true);
 
-        Skin skin = new Skin();
-        Table box = new Table(skin);
-        box.pad(20);
-        box.add(label).width(1400);
-        table.add(box).padBottom(40).row();
+        // ===== BUTTON =====
+        startButton = new TextButton("Begin the Hunt", game.getSkin());
+        startButton.setSize(320, 70);
+        startButton.setPosition(
+                virtualWidth / 2f - 160,
+                140
+        );
+        startButton.getColor().a = 0f;
+        stage.addActor(startButton);
 
-        TextButton goToGameButton = new TextButton("Begin the Hunt", game.getSkin());
-        table.add(goToGameButton).width(300).height(60).row();
-        goToGameButton.addListener(new ChangeListener() {
+        startButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToLobby();
             }
         });
+
+        // start intro
+        startIntroAnimation();
+    }
+
+    private void startIntroAnimation() {
+        titleLabel.addAction(Actions.sequence(
+                Actions.fadeIn(2.5f),          // slow fade
+                Actions.delay(0.8f),
+                Actions.moveBy(0, 250, 2.5f),   // slow move up
+                Actions.run(() -> {
+                    storyLabel.getColor().a = 1f;
+                    startTyping = true;
+                })
+        ));
+    }
+
+    private void updateTypewriter(float delta) {
+        if (!startTyping) return;
+
+        // detect start of final line
+        if (!slowFinalLine && charIndex < storyText.length()) {
+            String current = storyText.substring(0, charIndex);
+            if (current.endsWith(FINAL_LINE.substring(0, 10))) {
+                slowFinalLine = true;
+            }
+        }
+
+        float currentSpeed = slowFinalLine ? SLOW_TYPE_SPEED : NORMAL_TYPE_SPEED;
+
+        typeTimer += delta;
+        if (typeTimer >= currentSpeed && charIndex < storyText.length()) {
+            typeTimer = 0f;
+            charIndex++;
+            storyLabel.setText(storyText.substring(0, charIndex));
+        }
+
+        // When typing finishes → show button slowly & pulse final line
+        if (charIndex == storyText.length()) {
+            startTyping = false;
+
+            // pulse effect for final line
+            storyLabel.addAction(Actions.sequence(
+                    Actions.scaleTo(1.1f, 1.1f, 0f),
+                    Actions.scaleTo(1f, 1f, 0f)
+            ));
+
+            // slow fade-in button
+            startButton.addAction(Actions.sequence(
+                    Actions.delay(1.2f),
+                    Actions.fadeIn(2.5f)
+            ));
+        }
     }
 
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        updateTypewriter(delta);
         stage.act(delta);
         stage.draw();
     }
@@ -82,11 +180,10 @@ public class MenuScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
     }
 
-
     @Override
     public void dispose() {
         stage.dispose();
-        backgroundTexturemen.dispose();
+        backgroundTexture.dispose();
     }
 
     @Override public void pause() {}
