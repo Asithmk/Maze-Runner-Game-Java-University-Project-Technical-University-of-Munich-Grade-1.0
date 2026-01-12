@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Key extends StaticGameObject implements Touchable {
-    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")),96,64,16,16);
+    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("gaunle.png")));
 
     /**
      * Default constructor for Key (objID 5)
@@ -31,7 +31,10 @@ public class Key extends StaticGameObject implements Touchable {
 
     @Override
     public void touch(DynamicGameObject obj) {
-        gameScreen.pickUpKey();
-        gameScreen.removeStaticObjectFromGrid(this);
+        if(obj instanceof Player player){
+            player.pickupKey();
+            gameScreen.removeStaticObjectFromGrid(this);
+        }
+
     }
 }

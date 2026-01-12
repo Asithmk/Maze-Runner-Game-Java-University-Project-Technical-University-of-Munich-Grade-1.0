@@ -17,11 +17,9 @@ public abstract class Animations {
     private static Animation<TextureRegion> redZoneAnimation;
 
 
-    // ===== PLAYER =====
-    private static final HashMap<Direction, Animation<TextureRegion>> playerAnimations = new HashMap<>();
-
-    // ===== ENEMY =====
+    private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
     private static Animation<TextureRegion>[][] enemyAnimations;
+    private static final HashMap<Direction, Animation<TextureRegion>> shieldedMoveAnimations = new HashMap<>();
 
     private static boolean loaded = false;
 
@@ -38,17 +36,21 @@ public abstract class Animations {
     private static void loadPlayerAnimations() {
         Texture sheet = new Texture(Gdx.files.internal("character1.png"));
 
-        loadPlayerRow(sheet, Direction.DOWN, 0);
-        loadPlayerRow(sheet, Direction.LEFT, 1);
-        loadPlayerRow(sheet, Direction.RIGHT, 2);
-        loadPlayerRow(sheet, Direction.UP, 3);
+        loadPlayerRow(sheet, Direction.DOWN, 0, false);
+        loadPlayerRow(sheet, Direction.LEFT, 1, false);
+        loadPlayerRow(sheet, Direction.RIGHT, 2, false);
+        loadPlayerRow(sheet, Direction.UP, 3, false);
+        loadPlayerRow(sheet, Direction.DOWN, 4, true);
+        loadPlayerRow(sheet, Direction.LEFT, 5, true);
+        loadPlayerRow(sheet, Direction.RIGHT,6, true);
+        loadPlayerRow(sheet, Direction.UP, 7, true);
     }
 
-    private static void loadPlayerRow(Texture sheet, Direction dir, int row) {
+    private static void loadPlayerRow(Texture sheet, Direction dir, int row,boolean hasShield) {
         int frameW = 48;
         int frameH = 48;
         int frames = 3;
-        int colOffset = 3;
+        int colOffset = hasShield? 0:3;
 
         Array<TextureRegion> regions = new Array<>();
         for (int i = 0; i < frames; i++) {
@@ -61,82 +63,67 @@ public abstract class Animations {
             ));
         }
 
-        playerAnimations.put(dir,
-                new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP));
-    }
 
-    public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
-        return playerAnimations.get(facing);
-    }
 
-    // ===================== ENEMY =====================
+
+        Animation<TextureRegion> anim = new Animation<>(CHARACTER_WALK_FRAME_DURATION, regions, Animation.PlayMode.LOOP);
+        if(hasShield){
+            shieldedMoveAnimations.put(dir,anim);
+        }else {
+            characterMoveAnimations.put(dir,anim);
+        }
+    }
 
     private static void loadEnemyAnimations() {
         Texture sheet = new Texture(Gdx.files.internal("ene.png"));
         TextureRegion[][] split = TextureRegion.split(sheet, 48, 48);
 
-        enemyAnimations = new Animation[EnemyState.values().length][Direction.values().length];
 
-        for (Direction dir : Direction.values()) {
-            if (dir == Direction.NOWHERE) continue;
+        enemyAnimations = new Animation[3][4];
 
-            enemyAnimations[EnemyState.WALK.ordinal()][dir.ordinal()] =
-                    createEnemyAnim(split[getWalkRow(dir)], 0.1f);
+        for (int i = 0; i < 3; i++) {
 
-            enemyAnimations[EnemyState.ATTACK.ordinal()][dir.ordinal()] =
-                    createEnemyAnim(split[getAttackRow(dir)], 0.08f);
+            int baseCol = i * 3;
+
+            int baseRow = 0;
+
+            for (int dir = 0; dir < 4; dir++) {
+                Array<TextureRegion> frames = new Array<>(TextureRegion.class);
+                for (int col = 0; col < 3; col++) {
+                    frames.add(split[baseRow + dir][baseCol + col]);
+                }
+                enemyAnimations[i][dir] = new Animation<>(0.15f, frames, Animation.PlayMode.LOOP);
+            }
         }
     }
 
-    private static Animation<TextureRegion> createEnemyAnim(TextureRegion[] row, float speed) {
-        Array<TextureRegion> frames = new Array<>();
-        for (int i = 0; i < 12; i++) frames.add(row[i]);
-        return new Animation<>(speed, frames, Animation.PlayMode.LOOP);
+    public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
+        return characterMoveAnimations.get(facing);
     }
-
-    static {
-        Texture redZoneTexture = new Texture(Gdx.files.internal("redzone.png"));
-
-        TextureRegion[][] split =
-                TextureRegion.split(redZoneTexture, 16, 16);
-
-        redZoneAnimation = new Animation<>(
-                0.5f,        // frame duration
-                split[0]     // first row frames
-        );
-
-
-        redZoneAnimation.setPlayMode(Animation.PlayMode.LOOP);
-    }
-
-
-    private static int getWalkRow(Direction d) {
-        return switch (d) {
-            case DOWN -> 0;
-            case LEFT -> 1;
-            case RIGHT -> 2;
-            case UP -> 3;
-            default -> 0;
-        };
-    }
-
-
-    private static int getAttackRow(Direction d) {
-        return switch (d) {
-            case DOWN -> 4;
-            case LEFT -> 5;
-            case RIGHT -> 6;
-            case UP -> 7;
-            default -> 4;
-        };
-    }
-
     public static Animation<TextureRegion> getEnemyAnimation(
             EnemyState state, Direction dir) {
         return enemyAnimations[state.ordinal()][dir.ordinal()];
     }
     public static Animation<TextureRegion> getRedZoneAnimation() {
         return redZoneAnimation;
+    }
+
+    public static Animation<TextureRegion> getEnemyAnimation(int enemyID, Direction facing) {
+        if (enemyID < 0 || enemyID >= 6) enemyID = 0;
+
+        int dirIndex = switch (facing) {
+            case DOWN -> 0;
+            case LEFT -> 1;
+            case RIGHT -> 2;
+            case UP -> 3;
+            default -> 0;
+        };
+
+        return enemyAnimations[enemyID][dirIndex];
+    }
+
+    public static Animation<TextureRegion> getShieldedPlayerAnimation(Direction facing) {
+        return shieldedMoveAnimations.get(facing);
     }
 
     public static TextureRegion getFallbackRedTexture() {

@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -15,7 +16,10 @@ public class Player extends DynamicGameObject implements Sufferable {
      * The current direction the player is facing. If the player is walking, this is the direction they are walking towards
      */
     private Direction facing = Direction.DOWN;
+    private float damagetimer =0f;
+    private final float flashduration=0.2f;
     private Sound hurtSound;
+    private Sound heartSound;
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
      */
@@ -26,6 +30,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private Direction nextFacing = Direction.DOWN;
 
     private boolean isSprinting = false;
+    private boolean hasShield=false;
 
     private float health = 100f;
     private final float maxHealth = 100f;
@@ -34,6 +39,8 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
+    private Sound keys;
+    private Sound Shieldsound;
     private final PlayerProgression progression = new PlayerProgression();
 
 
@@ -48,6 +55,10 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         super(gameScreen, 6, true, startX, startY);
         hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
+        keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
+        heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
+        Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
+
     }
 
     /**
@@ -57,6 +68,10 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public TextureRegion getTexture(long _millis) {
+        float stateTime=partialDistanceWalked*Animations.CHARACTER_WALK_FRAME_DURATION*4;
+        if(hasShield()){
+            return Animations.getShieldedPlayerAnimation(facing).getKeyFrame(stateTime);
+        }
         return Animations.getPlayerAnimation(facing).getKeyFrame(partialDistanceWalked * Animations.CHARACTER_WALK_FRAME_DURATION*4);
     }
     public PlayerProgression getProgression() {
@@ -71,6 +86,10 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void tick(float delta) {
+        if (shieldTimer > 0) {
+            shieldTimer -= delta;
+            hasShield = true;}else hasShield = false;
+        if(damagetimer>0){damagetimer-=delta;}
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
@@ -104,6 +123,9 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void draw(SpriteBatch batch) {
+        if(damagetimer>0){
+            batch.setColor(Color.RED);
+        }
         GridPos newPos = getNewPos();
         float x = ((newPos.x()-getIntX())*partialDistanceWalked + getIntX());
         float y = ((newPos.y()-getIntY())*partialDistanceWalked + getIntY());
@@ -187,12 +209,20 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     public void activateShield(float duration) {
-        shieldTimer = duration;
+                if (!this.hasShield) {
+            if (Shieldsound != null) {
+                Shieldsound.play(1.0f);
+                Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
+            }
+        }
+        this.shieldTimer = duration;
+        this.hasShield = true;
     }
 
 
     @Override
     public void takeDamage(int amount) {
+        damagetimer=flashduration;
         if (shieldTimer > 0) return;
 
         int reduction = progression.getSkillTree()
@@ -202,7 +232,12 @@ public class Player extends DynamicGameObject implements Sufferable {
         health -= finalDamage;
 
         if (health < 0) health = 0;
-        if (hurtSound != null) hurtSound.play();
+        if(hurtSound!=null){
+            hurtSound.play();
+        }
+        if(gameScreen.getHUD()!=null){
+            gameScreen.getHUD().triggerDamageWarning();
+        }
     }
 
 
@@ -212,4 +247,45 @@ public class Player extends DynamicGameObject implements Sufferable {
     public boolean hasKey() {
         return hasKey;
     }
+    public void setHealth(float health){
+        if(heartSound!=null){
+            heartSound.play();
+        }
+        this.health = health;
+    }
+    public boolean hasShield(){
+        return hasShield;
+    }
+    public void setShield(boolean active) {
+         if (active && !this.hasShield) {
+            if (Shieldsound != null) {
+                Shieldsound.play(1.0f);
+            }
+            this.shieldTimer = 10f;
+        }
+
+
+        this.hasShield = active;
+if (!active) {
+            this.shieldTimer = 0;
+        }
+    }
+    public float getInterpolatedX() {
+        GridPos newPos = getNewPos();
+
+        return ((newPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+    }
+
+    public float getInterpolatedY() {
+        GridPos newPos = getNewPos();
+
+        return ((newPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+    }
+    public float getShieldTimer() {
+        return shieldTimer;
+    }
+    public float getSpeedBoostTimer() {
+        return Math.max(0, speedBoostTimer);
+    }
+
 }

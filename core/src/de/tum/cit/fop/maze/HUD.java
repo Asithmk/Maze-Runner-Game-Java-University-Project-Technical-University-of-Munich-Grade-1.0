@@ -11,25 +11,31 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class HUD implements Disposable {
     private Stage stage;
-    private Texture objectsTexture;
-    private Texture whitePixel;
+    private Texture arrowTexture, whitePixel, survivorMedalTexture, shieldTexture, corvTexture, speedTexture;
+    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel;
+    private Image healthBarFront, exitArrow, survivorMedalImage, shield, speed;
 
-    private Label timeLabel;
-    private Label keysLabel;
-    private Label healthLabel;
-    private Image healthBarFront;
-    private Image exitArrow;
+    private Table warningGroup;
 
+    private boolean isSurvivorUnlocked = false;
+    private boolean hasShield = false;
+    private float shieldTimeRemaining = 0;
+    private boolean hasSpeed = false;
+    private float speedTimeRemaining = 0;
+
+    private float corvTimer = 0;
     private float timeCount = 0;
-    private long secondsElapsed = 0;
+    private int secondsElapsed = 0;
 
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
+    private static final float BAR_HEIGHT = 24f;
 
     private Label xpLabel;
     private Label levelLabel;
@@ -37,7 +43,12 @@ public class HUD implements Disposable {
 
     public HUD() {
         stage = new Stage(new ScreenViewport());
-        objectsTexture = new Texture(Gdx.files.internal("objects.png"));
+
+        arrowTexture = new Texture(Gdx.files.internal("arow.png"));
+        survivorMedalTexture = new Texture(Gdx.files.internal("survive.png"));
+        shieldTexture = new Texture(Gdx.files.internal("shield.png"));
+        corvTexture = new Texture(Gdx.files.internal("corv.png"));
+        speedTexture = new Texture(Gdx.files.internal("speed.png"));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -47,55 +58,122 @@ public class HUD implements Disposable {
 
         LabelStyle labelStyle = new LabelStyle(new BitmapFont(), Color.WHITE);
         setupLayout(labelStyle);
+        setupWarningPopup(labelStyle);
     }
 
     private void setupLayout(LabelStyle labelStyle) {
-        Table table = new Table();
-        table.setFillParent(true);
-        table.top();
+        Table rootTable = new Table();
+        rootTable.setFillParent(true);
+        rootTable.top();
 
-        timeLabel = new Label("Time: 00:00", labelStyle);
+         timeLabel = new Label("Time: 00:00", labelStyle);
         timeLabel.setFontScale(2f);
-
-        keysLabel = new Label("Keys: 0 / 5", labelStyle);
-        keysLabel.setFontScale(2f);
-
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
-
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
 
         Table healthTable = new Table();
         healthTable.add(healthLabel).padRight(10);
-        healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(24);
+        healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
-        table.add(timeLabel).left().padTop(SCALE_FACTOR).padLeft(SCALE_FACTOR);
-        table.add(healthTable).right().padTop(SCALE_FACTOR).padRight(SCALE_FACTOR).row();
-        table.add(keysLabel).left().padLeft(SCALE_FACTOR).padTop(SCALE_FACTOR);
-        table.add().expandX().row();
+        rootTable.add(timeLabel).left().padTop(32).padLeft(32);
+        rootTable.add().expandX();
+        rootTable.add(healthTable).right().padTop(32).padRight(32).row();
 
-        TextureRegionDrawable arrowDrawable = new TextureRegionDrawable(new com.badlogic.gdx.graphics.g2d.TextureRegion(objectsTexture, 64, 64, 16, 16));
-        arrowDrawable.setMinWidth(100f);
-        arrowDrawable.setMinHeight(100f);
-        exitArrow = new Image(arrowDrawable);
-        exitArrow.setOrigin(50f, 50f);
+         Table leftColumn = new Table();
+        leftColumn.left().top();
 
-        table.add(exitArrow).colspan(2).center().padTop(SCALE_FACTOR);
+        keysLabel = new Label("Gauntlet: 0 / 1", labelStyle);
+        keysLabel.setFontScale(2f);
+        leftColumn.add(keysLabel).left().padTop(10).row();
 
-        stage.addActor(table);
+        exitArrow = new Image(new TextureRegionDrawable(arrowTexture));
+        exitArrow.setSize(64, 64);
+        exitArrow.setOrigin(Align.center);
+        exitArrow.setColor(Color.YELLOW);
+        leftColumn.add(exitArrow).size(64, 64).left().padTop(20).row();
+
+        survivorMedalImage = new Image(survivorMedalTexture);
+        survivorMedalImage.setVisible(false);
+        leftColumn.add(survivorMedalImage).size(64, 64).left().padTop(15).row();
+
+        speed = new Image(speedTexture);
+        speedCountdownLabel = new Label("", labelStyle);
+        speedCountdownLabel.setFontScale(1.5f);
+        Table speedRow = new Table();
+        speedRow.left().add(speed).size(64, 64);
+        speedRow.add(speedCountdownLabel).padLeft(10);
+        leftColumn.add(speedRow).left().padTop(15).row();
+
+        shield = new Image(shieldTexture);
+        shieldCountdownLabel = new Label("", labelStyle);
+        shieldCountdownLabel.setFontScale(1.5f);
+        Table shieldRow = new Table();
+        shieldRow.left().add(shield).size(64, 64);
+        shieldRow.add(shieldCountdownLabel).padLeft(10);
+        leftColumn.add(shieldRow).left().padTop(15).row();
+
+        rootTable.add(leftColumn).left().padLeft(32).expand().top();
 
         levelLabel = new Label("Level: 1", labelStyle);
         xpLabel = new Label("XP: 0", labelStyle);
         levelLabel.setFontScale(2f);
         xpLabel.setFontScale(2f);
 
-        table.add(levelLabel).left().padLeft(SCALE_FACTOR).row();
-        table.add(xpLabel).left().padLeft(SCALE_FACTOR).row();
+        rootTable.add(levelLabel).left().padLeft(SCALE_FACTOR).row();
+        rootTable.add(xpLabel).left().padLeft(SCALE_FACTOR).row();
+        stage.addActor(rootTable);
+    }
 
+    private void setupWarningPopup(LabelStyle labelStyle) {
+        warningGroup = new Table();
+        warningGroup.setFillParent(true);
+        warningGroup.bottom().right();
+        warningGroup.setVisible(false);
+
+         LabelStyle calloutStyle = new LabelStyle(new BitmapFont(), Color.BLACK);
+        Label calloutLabel = new Label("We must not give up Master!", calloutStyle);
+        calloutLabel.setFontScale(1.8f);
+        calloutLabel.setWrap(true);
+        calloutLabel.setAlignment(Align.center);
+
+        Table bubble = new Table();
+        bubble.setBackground(new TextureRegionDrawable(whitePixel));
+        bubble.add(calloutLabel).width(300).pad(20);
+
+        Image tail = new Image(whitePixel);
+        tail.setColor(Color.WHITE);
+        tail.setOrigin(Align.center);
+        tail.setRotation(45);
+
+        Image corvImage = new Image(corvTexture);
+
+
+
+
+         warningGroup.add(bubble).right().padRight(10).row();
+        warningGroup.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
+        warningGroup.add(corvImage).size(300, 300).right().padRight(5).padBottom(5);
+
+        stage.addActor(warningGroup);
+    }
+
+    public void triggerDamageWarning() {
+        this.corvTimer = 3.0f;
     }
 
     public void render(float delta, float currentHealth) {
+        survivorMedalImage.setVisible(isSurvivorUnlocked);
+
+        shield.setVisible(hasShield && shieldTimeRemaining > 0.1f);
+        shieldCountdownLabel.setVisible(shield.isVisible());
+        if (shield.isVisible()) shieldCountdownLabel.setText(String.valueOf((int) Math.ceil(shieldTimeRemaining)));
+
+        speed.setVisible(hasSpeed && speedTimeRemaining > 0.1f);
+        speedCountdownLabel.setVisible(speed.isVisible());
+        if (speed.isVisible()) speedCountdownLabel.setText(String.valueOf((int) Math.ceil(speedTimeRemaining)));
+
         timeCount += delta;
         if (timeCount >= 1.0f) {
             secondsElapsed++;
@@ -103,34 +181,51 @@ public class HUD implements Disposable {
             timeCount = 0;
         }
 
+        if (corvTimer > 0) {
+            corvTimer -= delta;
+            warningGroup.setVisible(true);
+        } else {
+            warningGroup.setVisible(false);
+        }
+
         updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
     }
 
-    public float updateHealthBar(float health) {
-        healthLabel.setText((int)health + "%");
-        healthBarFront.setDrawable(new TextureRegionDrawable(whitePixel));
-        healthBarFront.setSize((health / 100f) * BAR_MAX_WIDTH, 24);
-
+    private void updateHealthBar(float health) {
+        healthLabel.setText((int) Math.max(0, health) + "%");
+        healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);
-        return health;
     }
 
-    public void updateTimerLabel() {
-        long minutes = secondsElapsed / 60;
-        long seconds = secondsElapsed % 60;
+    private void updateTimerLabel() {
+        int minutes = secondsElapsed / 60;
+        int seconds = secondsElapsed % 60;
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
 
+    public void setHasShield(boolean hasShield, float timeRemaining) {
+        this.hasShield = hasShield;
+        this.shieldTimeRemaining = timeRemaining;
+    }
+
+    public void setHasSpeed(boolean hasSpeed, float timeRemaining) {
+        this.hasSpeed = hasSpeed;
+        this.speedTimeRemaining = timeRemaining;
+    }
+
+    public void setunlocked(boolean unlocked) {
+        this.isSurvivorUnlocked = unlocked;
+    }
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("Keys: %d / %d", keysCollected, totalKeys));
+        keysLabel.setText(String.format("Gauntlet: %d / %d", keysCollected, totalKeys));
     }
 
     public void updateExitDirection(float angleInDegrees) {
@@ -146,8 +241,11 @@ public class HUD implements Disposable {
     @Override
     public void dispose() {
         stage.dispose();
-        objectsTexture.dispose();
+        arrowTexture.dispose();
         whitePixel.dispose();
+        survivorMedalTexture.dispose();
+        shieldTexture.dispose();
+        corvTexture.dispose();
+        speedTexture.dispose();
     }
-
 }

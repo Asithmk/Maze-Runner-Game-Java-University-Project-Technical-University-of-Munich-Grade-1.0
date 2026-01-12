@@ -35,6 +35,7 @@ public class MazeRunnerGame extends Game {
 
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
+    private AchievementManager  achievementManager;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -50,6 +51,7 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
+        this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
@@ -60,8 +62,7 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
-        backgroundMusic.setVolume(0.5f);
+        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("newbackmus.mp3"));
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
         goToMenu(); // Navigate to the menu screen
@@ -85,6 +86,17 @@ public class MazeRunnerGame extends Game {
     /**
      * Switches to the game screen.
      */
+    public void goToGame() {
+        this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
+        if (menuScreen != null) {
+            menuScreen.dispose(); // Dispose the menu screen if it exists
+            menuScreen = null;
+        }
+        if (gameScreen != null) {
+            gameScreen.dispose();
+            gameScreen = null;
+        }
+    }
 
     public void goToLobby(){
         this.setScreen(new Lobby(this));
@@ -165,6 +177,13 @@ public class MazeRunnerGame extends Game {
 
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;
+    }
+    public void goToAchievements(){
+        setScreen(new AchievementsScreen(this,achievementManager));
+    }
+
+    public AchievementManager getAchievementManager() {
+        return achievementManager;
     }
 
     public LeaderboardManager getLeaderboardManager() {

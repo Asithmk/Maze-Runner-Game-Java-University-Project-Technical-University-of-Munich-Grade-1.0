@@ -15,9 +15,7 @@ public abstract class GameObject {
     }
 
     private final int objectId;
-    /*
-    Consider changing hasCollision to an Interface -> Collidable
-     */
+
     private final boolean hasCollision;
 
     protected final GameScreen gameScreen;
@@ -29,9 +27,6 @@ public abstract class GameObject {
     public boolean hasCollision() {
         return hasCollision;
     }
-
-
-
 
     public abstract int getIntX();
     public abstract int getIntY();
@@ -67,6 +62,8 @@ public abstract class GameObject {
             case 8:
                 return new ShieldPowerUp(gameScreen, initX, initY);
             case 9:
+                return new Heart(gameScreen,initX,initY);
+            case 10:
                 return new RedZone(gameScreen, initX, initY);
 
 
@@ -74,13 +71,9 @@ public abstract class GameObject {
                 System.err.println("Could not find an object for id: "+objId);
                 return null;
         }
-
     }
 
     public abstract TextureRegion getTexture(long millis);
     public void tick(float delta) {};
     public abstract void draw(SpriteBatch batch);
-
-
-
 }
