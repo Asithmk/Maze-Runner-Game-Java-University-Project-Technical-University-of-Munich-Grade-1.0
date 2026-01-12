@@ -136,6 +136,10 @@ public class GameScreen implements Screen {
             camera.position.set(cameraOrigin.cpy().interpolate(cameraDest, cameraTransition, Interpolation.fastSlow));
         }
     }
+    public void enemyKilled() {
+        player.getProgression().addXP(25);
+    }
+
 
 
     // Screen interface methods with necessary functionality
@@ -190,11 +194,16 @@ public class GameScreen implements Screen {
             hud.updateExitDirection(angle);
 
         }
-        if (hud != null) {
+
+        if (hud != null && player != null) {
             hud.updateKeys(0, 1);
 
-            hud.render(delta, player != null ? player.getHealth() : 0);
+
+            hud.updateProgress(player.getProgression());
+
+            hud.render(delta, player.getHealth());
         }
+
 
         if (gameActive){
             gameTime += delta;

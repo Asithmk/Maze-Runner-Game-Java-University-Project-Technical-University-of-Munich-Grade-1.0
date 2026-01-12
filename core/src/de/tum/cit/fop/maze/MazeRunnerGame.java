@@ -24,6 +24,8 @@ public class MazeRunnerGame extends Game {
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
     private GameScreen pausedGameScreen;
+    private final PlayerProgression playerProgression = new PlayerProgression();
+
 
     // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
@@ -168,4 +170,9 @@ public class MazeRunnerGame extends Game {
     public LeaderboardManager getLeaderboardManager() {
         return leaderboardManager;
     }
+
+    public PlayerProgression getPlayerProgression() {
+        return playerProgression;
+    }
+
 }

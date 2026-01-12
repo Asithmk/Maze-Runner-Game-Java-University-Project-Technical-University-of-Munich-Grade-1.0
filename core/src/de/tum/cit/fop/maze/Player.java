@@ -34,6 +34,8 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
+    private final PlayerProgression progression = new PlayerProgression();
+
 
 
     /**
@@ -57,6 +59,10 @@ public class Player extends DynamicGameObject implements Sufferable {
     public TextureRegion getTexture(long _millis) {
         return Animations.getPlayerAnimation(facing).getKeyFrame(partialDistanceWalked * Animations.CHARACTER_WALK_FRAME_DURATION*4);
     }
+    public PlayerProgression getProgression() {
+        return progression;
+    }
+
 
 
     /**
@@ -87,6 +93,9 @@ public class Player extends DynamicGameObject implements Sufferable {
                 gameScreen.touchAt(newPos, this);
             }
         }
+        float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED_BOOST) * 0.1f;
+        speedMultiplier *= speedBonus;
+
     }
 
     /**
@@ -185,12 +194,17 @@ public class Player extends DynamicGameObject implements Sufferable {
     @Override
     public void takeDamage(int amount) {
         if (shieldTimer > 0) return;
-        health -= 20;
+
+        int reduction = progression.getSkillTree()
+                .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
+
+        int finalDamage = Math.max(1, amount - reduction);
+        health -= finalDamage;
+
         if (health < 0) health = 0;
-        if(hurtSound!=null){
-            hurtSound.play();
-        }// ToDo: End game
+        if (hurtSound != null) hurtSound.play();
     }
+
 
     public void pickupKey() {
         hasKey = true;

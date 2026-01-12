@@ -31,6 +31,10 @@ public class HUD implements Disposable {
     private static final float SCALE_FACTOR = 32.0f;
     private static final float BAR_MAX_WIDTH = 200f;
 
+    private Label xpLabel;
+    private Label levelLabel;
+
+
     public HUD() {
         stage = new Stage(new ScreenViewport());
         objectsTexture = new Texture(Gdx.files.internal("objects.png"));
@@ -80,6 +84,15 @@ public class HUD implements Disposable {
         table.add(exitArrow).colspan(2).center().padTop(SCALE_FACTOR);
 
         stage.addActor(table);
+
+        levelLabel = new Label("Level: 1", labelStyle);
+        xpLabel = new Label("XP: 0", labelStyle);
+        levelLabel.setFontScale(2f);
+        xpLabel.setFontScale(2f);
+
+        table.add(levelLabel).left().padLeft(SCALE_FACTOR).row();
+        table.add(xpLabel).left().padLeft(SCALE_FACTOR).row();
+
     }
 
     public void render(float delta, float currentHealth) {
@@ -124,10 +137,17 @@ public class HUD implements Disposable {
         exitArrow.setRotation(angleInDegrees);
     }
 
+    public void updateProgress(PlayerProgression prog) {
+        levelLabel.setText("Level: " + prog.getLevel());
+        xpLabel.setText("XP: " + prog.getXP());
+    }
+
+
     @Override
     public void dispose() {
         stage.dispose();
         objectsTexture.dispose();
         whitePixel.dispose();
     }
+
 }

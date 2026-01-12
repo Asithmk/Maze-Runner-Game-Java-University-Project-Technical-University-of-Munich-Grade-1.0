@@ -65,6 +65,20 @@ public class Lobby implements Screen {
 
     private void createMenu() {
         Table table = new Table();
+
+        PlayerProgression progression = game.getPlayerProgression();
+
+        Label progressionLabel = new Label(
+                "Level: " + progression.getLevel()
+                        + "   XP: " + progression.getXP()
+                        + "   Skill Points: " + progression.getSkillPoints(),
+                skin
+        );
+
+        progressionLabel.setFontScale(1.5f);
+        table.add(progressionLabel).padBottom(30).row();
+
+
         table.setFillParent(true);
 
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
@@ -120,6 +134,8 @@ public class Lobby implements Screen {
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         stage.addActor(table);
+
+
     }
 
     @Override
