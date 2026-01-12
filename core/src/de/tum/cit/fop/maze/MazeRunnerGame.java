@@ -63,6 +63,7 @@ public class MazeRunnerGame extends Game {
         // Play some background music
         // Background sound
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("newbackmus.mp3"));
+        backgroundMusic.setVolume(0.5f);
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
         goToMenu(); // Navigate to the menu screen
@@ -87,7 +88,8 @@ public class MazeRunnerGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
-        this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
+        this.setScreen(GameScreen.fromMazeGen(this));
+        //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
@@ -127,7 +129,7 @@ public class MazeRunnerGame extends Game {
     }
 
     public void resumePausedGame(){
-        if(pausedGameScreen != null){
+        if (pausedGameScreen != null) {
             setScreen(pausedGameScreen);
             pausedGameScreen = null;
         }

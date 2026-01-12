@@ -62,9 +62,9 @@ public abstract class GameObject {
             case 8:
                 return new ShieldPowerUp(gameScreen, initX, initY);
             case 9:
-                return new Heart(gameScreen,initX,initY);
-            case 10:
                 return new RedZone(gameScreen, initX, initY);
+            case 10:
+                return new Heart(gameScreen,initX,initY);
 
 
             default:

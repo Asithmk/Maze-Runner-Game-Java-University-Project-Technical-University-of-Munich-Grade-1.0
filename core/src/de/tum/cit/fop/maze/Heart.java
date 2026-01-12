@@ -78,4 +78,5 @@ public class Heart extends StaticGameObject implements Touchable {
             }
         }
     }
+
 }

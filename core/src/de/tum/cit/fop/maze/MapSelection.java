@@ -95,7 +95,7 @@ public class MapSelection implements Screen {
 
         survivalMode.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-
+                game.setScreen(GameScreen.fromMazeGen(game));
             }
         });
 
