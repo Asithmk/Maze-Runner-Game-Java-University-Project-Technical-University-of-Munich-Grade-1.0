@@ -229,7 +229,7 @@ public class Player extends DynamicGameObject implements Sufferable {
                 .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
 
         int finalDamage = Math.max(1, amount - reduction);
-        health -= 20; // ToDO: Change back to final damage
+        health -= finalDamage;
 
         if (health < 0) health = 0;
         if(hurtSound!=null){
@@ -243,6 +243,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     public void pickupKey() {
         hasKey = true;
+        keys.play();
     }
     public boolean hasKey() {
         return hasKey;
