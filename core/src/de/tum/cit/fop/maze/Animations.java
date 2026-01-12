@@ -1,6 +1,8 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -11,6 +13,9 @@ import java.util.HashMap;
 public abstract class Animations {
 
     public static final float CHARACTER_WALK_FRAME_DURATION = 0.1f;
+
+    private static Animation<TextureRegion> redZoneAnimation;
+
 
     // ===== PLAYER =====
     private static final HashMap<Direction, Animation<TextureRegion>> playerAnimations = new HashMap<>();
@@ -89,6 +94,22 @@ public abstract class Animations {
         return new Animation<>(speed, frames, Animation.PlayMode.LOOP);
     }
 
+    static {
+        Texture redZoneTexture = new Texture(Gdx.files.internal("redzone.png"));
+
+        TextureRegion[][] split =
+                TextureRegion.split(redZoneTexture, 16, 16);
+
+        redZoneAnimation = new Animation<>(
+                0.5f,        // frame duration
+                split[0]     // first row frames
+        );
+
+
+        redZoneAnimation.setPlayMode(Animation.PlayMode.LOOP);
+    }
+
+
     private static int getWalkRow(Direction d) {
         return switch (d) {
             case DOWN -> 0;
@@ -98,6 +119,7 @@ public abstract class Animations {
             default -> 0;
         };
     }
+
 
     private static int getAttackRow(Direction d) {
         return switch (d) {
@@ -113,4 +135,22 @@ public abstract class Animations {
             EnemyState state, Direction dir) {
         return enemyAnimations[state.ordinal()][dir.ordinal()];
     }
+    public static Animation<TextureRegion> getRedZoneAnimation() {
+        return redZoneAnimation;
+    }
+
+    public static TextureRegion getFallbackRedTexture() {
+        if (fallbackRed == null) {
+            Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
+            pixmap.setColor(Color.RED);
+            pixmap.fill();
+            fallbackRed = new TextureRegion(new Texture(pixmap));
+            pixmap.dispose();
+        }
+        return fallbackRed;
+    }
+
+    private static TextureRegion fallbackRed;
+
+
 }
