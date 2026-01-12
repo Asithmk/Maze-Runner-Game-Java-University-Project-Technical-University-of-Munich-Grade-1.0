@@ -35,6 +35,7 @@ public class MazeRunnerGame extends Game {
     private final PlayerProgression playerProgression = new PlayerProgression();
 
     private GameMode currentGameMode = GameMode.NONE;
+    private String currentLoadedPath;
 
 
     // Sprite Batch for rendering
@@ -100,6 +101,7 @@ public class MazeRunnerGame extends Game {
 
     public void startLevelFromFile(String path) {
         disposeAll();
+        currentLoadedPath = path;
         gameScreen = GameScreen.fromFilePath(this,path);
         currentGameMode = GameMode.SINGLE_LEVEL;
         goToGame();
@@ -112,7 +114,24 @@ public class MazeRunnerGame extends Game {
     }
 
     public void levelDone() {
+        if (gameScreen.hasWon()) {
+            if (currentGameMode == GameMode.ENDLESS) {
+                startEndlessMode();
+            } else {
+                setScreen(new VictoryScreen(this,gameScreen));
+            }
+        } else {
+            setScreen(new GameOverScreen(this, gameScreen));
+        }
 
+    }
+
+    public void replay() {
+        if (currentGameMode == GameMode.SINGLE_LEVEL) {
+            startLevelFromFile(currentLoadedPath);
+        } else if (currentGameMode == GameMode.ENDLESS) {
+            startEndlessMode();
+        }
     }
 
     public void disposeAll() {

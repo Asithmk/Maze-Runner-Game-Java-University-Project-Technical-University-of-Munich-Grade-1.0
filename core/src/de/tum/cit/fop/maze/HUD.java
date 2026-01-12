@@ -23,6 +23,8 @@ public class HUD implements Disposable {
 
     private Table warningGroup;
 
+    private GameScreen gameScreen;
+
     private boolean isSurvivorUnlocked = false;
     private boolean hasShield = false;
     private float shieldTimeRemaining = 0;
@@ -30,7 +32,7 @@ public class HUD implements Disposable {
     private float speedTimeRemaining = 0;
 
     private float corvTimer = 0;
-    private float timeCount = 0;
+    //private float timeCount = 0;
     private int secondsElapsed = 0;
 
     private static final float SCALE_FACTOR = 32.0f;
@@ -41,9 +43,9 @@ public class HUD implements Disposable {
     private Label levelLabel;
 
 
-    public HUD() {
+    public HUD(GameScreen gm) {
         stage = new Stage(new ScreenViewport());
-
+        this.gameScreen = gm;
         arrowTexture = new Texture(Gdx.files.internal("arow.png"));
         survivorMedalTexture = new Texture(Gdx.files.internal("survive.png"));
         shieldTexture = new Texture(Gdx.files.internal("shield.png"));
@@ -174,12 +176,8 @@ public class HUD implements Disposable {
         speedCountdownLabel.setVisible(speed.isVisible());
         if (speed.isVisible()) speedCountdownLabel.setText(String.valueOf((int) Math.ceil(speedTimeRemaining)));
 
-        timeCount += delta;
-        if (timeCount >= 1.0f) {
-            secondsElapsed++;
-            updateTimerLabel();
-            timeCount = 0;
-        }
+        secondsElapsed = (int)gameScreen.getCurrentTime();
+        updateTimerLabel();
 
         if (corvTimer > 0) {
             corvTimer -= delta;

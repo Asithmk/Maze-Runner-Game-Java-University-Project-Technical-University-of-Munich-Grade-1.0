@@ -41,7 +41,7 @@ public class GameScreen implements Screen {
     private float gameTime = 0;
     private boolean gameActive = true;
     private LeaderboardManager leaderboard;
-    private String mapPath;
+    private boolean won = false;
     private LightningZone lightningZone;
 
 
@@ -69,7 +69,7 @@ public class GameScreen implements Screen {
      */
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
-        this.hud = new HUD();
+        this.hud = new HUD(this);
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
         this.achievementManager = new AchievementManager();
 
@@ -184,8 +184,9 @@ public class GameScreen implements Screen {
             camera.zoom-=.50f*delta;
         }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new GameMenu(game, this));
+            game.goToLobby();
         }
+        gameTime+=delta;
 
         if (player != null) {
             player.handleInputs();
@@ -367,13 +368,16 @@ public class GameScreen implements Screen {
 
         if (player.getHealth() <= 0){
             gameActive = false;
-            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
+            game.levelDone();
         }
 
     }
 
     public int getCurrentScore() {
-        return (int)gameTime * 10;
+        return (int)(gameTime * 10);
+    }
+    public float getCurrentTime() {
+        return gameTime;
     }
 
     @Override
@@ -457,7 +461,8 @@ public class GameScreen implements Screen {
     public void exitMaze() {
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
         gameActive = false;
-        game.setScreen(new VictoryScreen(game, (long)gameTime, (int)((gameTime * 10) + 100), mapPath));
+        won = true;
+        game.levelDone();
     }
     public HUD getHUD() {
         return hud;
@@ -470,9 +475,6 @@ public class GameScreen implements Screen {
         return count;
     }
 
-    public String getMapPath(){
-        return mapPath;
-    }
 
     public void removeActiveHeart(Heart heart) {
         grid.remove(heart.getGridPos());
@@ -498,6 +500,8 @@ public class GameScreen implements Screen {
             attempts++;
         }
     }
+
+    public boolean hasWon() { return won;}
 
 
 

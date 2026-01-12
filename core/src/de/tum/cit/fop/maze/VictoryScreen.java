@@ -13,17 +13,15 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 public class VictoryScreen implements Screen {
     private final MazeRunnerGame game;
-    private final long survivalTime;
+    private final int survivalTime;
     private final int score;
     private Lobby lobby;
     private Stage stage;
-    private String mapPath;
 
-    public VictoryScreen(MazeRunnerGame game, long survivalTime, int score, String mapPath) {
+    public VictoryScreen(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
-        this.survivalTime = survivalTime;
-        this.score = score;
-        this.mapPath = mapPath;
+        this.survivalTime = (int)gameScreen.getCurrentTime();
+        this.score = gameScreen.getCurrentScore();
         this.lobby = new Lobby(game);
     }
 
@@ -82,8 +80,7 @@ public class VictoryScreen implements Screen {
         TextButton playAgainButton = new TextButton("Play Again", skin);
         playAgainButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y){
-                GameScreen newGame = GameScreen.fromFilePath(game, mapPath);
-                game.setScreen(newGame);
+                game.replay();
             }
         });
 

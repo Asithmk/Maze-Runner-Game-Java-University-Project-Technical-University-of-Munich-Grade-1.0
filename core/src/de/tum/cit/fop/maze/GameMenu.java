@@ -88,9 +88,7 @@ public class GameMenu implements Screen {
 
         restartButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                String mapPath = gameScreen.getMapPath();
-                GameScreen newGame = GameScreen.fromFilePath(game, mapPath);
-                game.setScreen(newGame);
+                game.replay();
             }
         });
 
