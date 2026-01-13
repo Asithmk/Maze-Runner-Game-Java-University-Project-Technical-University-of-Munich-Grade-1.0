@@ -26,7 +26,7 @@ public class Lobby implements Screen {
     public Lobby(MazeRunnerGame game) {
         this.game = game;
         initializeSkin();
-        this.backgroundTexturelob = new Texture(Gdx.files.internal("back.png"));
+        this.backgroundTexturelob = new Texture(Gdx.files.internal("alien-worlds.png"));
     }
 
     public void initializeSkin() {
