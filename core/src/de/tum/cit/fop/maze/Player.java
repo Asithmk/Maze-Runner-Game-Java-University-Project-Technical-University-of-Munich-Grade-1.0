@@ -242,6 +242,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
 
     public void pickupKey() {
+        gameScreen.getAchievementManager().onEvent("COLLECTOR", 1);
         hasKey = true;
         keys.play();
     }
