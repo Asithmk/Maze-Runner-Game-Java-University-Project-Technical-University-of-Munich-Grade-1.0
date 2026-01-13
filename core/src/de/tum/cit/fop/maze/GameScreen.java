@@ -31,6 +31,10 @@ public class GameScreen implements Screen {
     private Heart activeHeart = null;
     private AchievementManager  achievementManager;
     private float survivalTimer=0f;
+    private com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
+    private boolean deathEffectStarted = false;
+    private boolean playerHidden = false;
+    private float deathTimer = 3.0f; // 3 seconds delay
 
     private Texture whitePixelTexture;
     private ExitPoint exitPoint;
@@ -74,6 +78,9 @@ public class GameScreen implements Screen {
         this.hud = new HUD();
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
         this.achievementManager = new AchievementManager();
+
+        deathEffect = new com.badlogic.gdx.graphics.g2d.ParticleEffect();
+        deathEffect.load(Gdx.files.internal("death.p"), Gdx.files.internal(""));
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -188,8 +195,14 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToLobby();
         }
+        if(!deathEffectStarted){
+            if(player != null) {
+                player.handleInputs();
+                player.tick(delta);
+            }
+        }
 
-        if (player != null) {
+        if (player != null && !playerHidden) {
             player.handleInputs();
             player.tick(delta);
             survivalTimer+=delta;
@@ -220,6 +233,7 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
+
         batch.setColor(0.05f, 0.05f, 0.15f, 1f);
         batch.draw(
                 whitePixelTexture,
@@ -240,7 +254,6 @@ public class GameScreen implements Screen {
         batch.setColor(1f, 1f, 1f, 1f);
 
 
-        batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
         if (generator instanceof ShapePlaceMazeGenerator) {
             ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap(0);
             if (map != null) {
@@ -268,6 +281,7 @@ public class GameScreen implements Screen {
                 obj.draw(batch);
             }else
                 batch.draw(
+
                         obj.getTexture(0),
                         obj.getIntX() * Constants.CELL_SIZE,
                         obj.getIntY() * Constants.CELL_SIZE,
@@ -277,13 +291,16 @@ public class GameScreen implements Screen {
         }
 
 
-        if (player != null) player.draw(batch);
+        if (player != null&&!playerHidden) player.draw(batch);
 
 
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
             }
+        }if (deathEffectStarted) {
+            deathEffect.update(delta);
+            deathEffect.draw(batch);
         }
 
         batch.end();
@@ -358,6 +375,27 @@ public class GameScreen implements Screen {
             }
         }hud.setunlocked(survivorDone);
 
+        // Trigger Death
+        if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
+            deathEffect.setPosition(
+                    player.getInterpolatedX() + (Constants.CELL_SIZE / 2f),
+                    player.getInterpolatedY() + (Constants.CELL_SIZE * 0.8f)
+            );
+            deathEffect.start();
+            deathEffectStarted = true;
+            playerHidden = true;
+            gameActive = false;
+        }
+
+// Handle 3-second delay
+        if (deathEffectStarted) {
+            deathTimer -= delta;
+            if (deathTimer <= 0) {
+                game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
+                return;
+            }
+        }
+
     }
 
     @Override
@@ -377,6 +415,7 @@ public class GameScreen implements Screen {
         if (hud != null) hud.dispose();
         backgroundTexture.dispose();
         whitePixelTexture.dispose();
+        if (deathEffect != null) deathEffect.dispose();
     }
 
     @Override public void show() {
