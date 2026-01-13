@@ -105,7 +105,7 @@ public class GameOverScreen implements Screen {
         float buttonHeight = 50;
 
         mainTable.add(nameTextField).width(300).padBottom(10).row();
-        mainTable.add(submitButton).width(50).height(20).padBottom(50).row();
+        mainTable.add(submitButton).width(75).height(20).padBottom(50).row();
         mainTable.add(playAgainButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();

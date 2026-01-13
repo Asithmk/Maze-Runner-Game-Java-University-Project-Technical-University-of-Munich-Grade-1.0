@@ -3,9 +3,14 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -22,13 +27,50 @@ public class GameMenu implements Screen {
         this.game = game;
         this.gameScreen = gameScreen;
         this.lobby = new Lobby(game);
+        initializeSkin();
+    }
+
+    public Skin initializeSkin() {
+        skin = new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        skin.add("white", whiteTex);
+        pixmap.dispose();
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = new BitmapFont();
+        buttonStyle.up = skin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = skin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = skin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        skin.add("default", buttonStyle);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = new BitmapFont();
+        labelStyle.fontColor = Color.WHITE;
+        skin.add("default", labelStyle);
+
+        return skin;
     }
 
     @Override
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
-        skin = lobby.getSkin();
+        skin = initializeSkin();
 
         Table table = new Table();
         table.setFillParent(true);

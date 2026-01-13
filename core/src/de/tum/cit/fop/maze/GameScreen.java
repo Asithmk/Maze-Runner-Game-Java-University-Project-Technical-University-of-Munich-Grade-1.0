@@ -183,7 +183,7 @@ public class GameScreen implements Screen {
             camera.zoom-=.50f*delta;
         }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.goToLobby();
+            game.setScreen(new GameMenu(game, this));
         }
 
         if (player != null) {

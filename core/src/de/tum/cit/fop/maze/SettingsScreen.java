@@ -86,6 +86,30 @@ public class SettingsScreen implements Screen {
             }
         });
 
+        TextButton consoleButton = new TextButton("CONSOLE - " + Input.Keys.toString(KeyBindings.get("CONSOLE")), skin);
+        consoleButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "CONSOLE";
+                consoleButton.setText("Press a key");
+            }
+        });
+
+        TextButton zoomInButton = new TextButton("ZOOM IN - " + Input.Keys.toString(KeyBindings.get("ZOOMIN")), skin);
+        zoomInButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "ZOOMIN";
+                zoomInButton.setText("Press a key");
+            }
+        });
+
+        TextButton zoomOutButton = new TextButton("ZOOM OUT - " + Input.Keys.toString(KeyBindings.get("ZOOMOUT")), skin);
+        zoomOutButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = "ZOOMOUT";
+                zoomOutButton.setText("Press a key");
+            }
+        });
+
         TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y){
@@ -135,11 +159,14 @@ public class SettingsScreen implements Screen {
         soundLabel.setFontScale(1.5f);
 
         Table bindingsTable = new Table();
-        bindingsTable.add(upButton).width(150).height(75).padRight(20);
-        bindingsTable.add(leftButton).width(150).height(75).padRight(20);
-        bindingsTable.add(runButton).width(150).height(75).padRight(20);
+        bindingsTable.add(upButton).width(150).height(75).padRight(20).padBottom(10);
+        bindingsTable.add(leftButton).width(150).height(75).padRight(20).padBottom(10);
+        bindingsTable.add(runButton).width(150).height(75).padRight(20).padBottom(10);
         bindingsTable.add(rightButton).width(150).height(75).padRight(20);
         bindingsTable.add(downButton).width(150).height(75).row();
+        bindingsTable.add(consoleButton).width(150).height(75).padRight(20);
+        bindingsTable.add(zoomInButton).width(150).height(75).padRight(20);
+        bindingsTable.add(zoomOutButton).width(150).height(75).row();
 
         table.add(settingsLabel).top().padBottom(50).row();
         table.add(musicLabel).padBottom(20).row();

@@ -16,6 +16,9 @@ public class KeyBindings {
         keys.put("LEFT", Input.Keys.LEFT);
         keys.put("RIGHT", Input.Keys.RIGHT);
         keys.put("RUN", Input.Keys.SHIFT_LEFT);
+        keys.put("CONSOLE", Input.Keys.TAB);
+        keys.put("ZOOMIN", Input.Keys.I);
+        keys.put("ZOOMOUT", Input.Keys.O);
     }
 
     public static void load(){
