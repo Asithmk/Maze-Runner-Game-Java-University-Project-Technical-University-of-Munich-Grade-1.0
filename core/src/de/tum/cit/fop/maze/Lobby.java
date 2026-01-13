@@ -31,7 +31,7 @@ public class Lobby implements Screen {
         this.backgroundTexturelob = new Texture(Gdx.files.internal("alien-worlds.png"));
     }
 
-    public Skin initializeSkin() {
+    /*public Skin initializeSkin() {
         skin = new Skin();
 
         int width = 200;
@@ -66,6 +66,51 @@ public class Lobby implements Screen {
         style.fontColor = Color.WHITE;
         style.pressedOffsetY = -2f;
         skin.add("default", style);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = font;
+        skin.add("default", labelStyle);
+
+        return skin;
+    }*/
+
+    public Skin initializeSkin() {
+        skin = new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        skin.add("white", whiteTex);
+        pixmap.dispose();
+
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        parameter.size = 20;
+        parameter.color = Color.WHITE;
+        parameter.borderWidth = 1;
+        parameter.borderColor = Color.valueOf("2d2d2d");
+        BitmapFont font = generator.generateFont(parameter);
+        generator.dispose();
+        skin.add("default", font);
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = font;
+        buttonStyle.up = skin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = skin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = skin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        skin.add("default", buttonStyle);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = font;

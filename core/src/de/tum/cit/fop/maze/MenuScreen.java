@@ -40,6 +40,8 @@ public class MenuScreen implements Screen {
     private Label finalLineLabel;
     private TextButton startButton;
     private TextButton skipButton;
+    private Skin skin;
+    private Lobby lobby;
 
     private final String storyText =
             "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. " +
@@ -51,6 +53,8 @@ public class MenuScreen implements Screen {
 
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
+        this.lobby = new Lobby(game);
+        skin = lobby.getSkin();
 
         float virtualWidth = 1920;
         float virtualHeight = 1080;
@@ -72,12 +76,12 @@ public class MenuScreen implements Screen {
         stage.addActor(titleLabel);
 
         // ===== STORY LABEL =====
-        BitmapFont font = new BitmapFont();
-        font.getData().markupEnabled = true;
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        //BitmapFont font = skin.getFont("default");
+        //font.getData().markupEnabled = true;
+        //font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
-        storyLabel = new Label("", new Label.LabelStyle(font, Color.WHITE));
-        storyLabel.setFontScale(2.5f);
+        storyLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+        storyLabel.setFontScale(1.5f);
         storyLabel.setWrap(true);
         storyLabel.setWidth(1400);
         storyLabel.setAlignment(Align.center);
@@ -112,11 +116,11 @@ public class MenuScreen implements Screen {
         });
 
         // ===== FINAL LINE LABEL =====
-        BitmapFont finalFont = new BitmapFont();
-        finalFont.getData().markupEnabled = true;
+        //BitmapFont finalFont = new BitmapFont();
+        //finalFont.getData().markupEnabled = true;
 
-        finalLineLabel = new Label(FINAL_LINE, new Label.LabelStyle(finalFont, Color.RED));
-        finalLineLabel.setFontScale(3f);
+        finalLineLabel = new Label(FINAL_LINE, new Label.LabelStyle(skin.getFont("default"), Color.RED));
+        finalLineLabel.setFontScale(1.5f);
         finalLineLabel.setWrap(true);
         finalLineLabel.setWidth(1400);
         finalLineLabel.setAlignment(Align.center);
