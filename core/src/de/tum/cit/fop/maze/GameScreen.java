@@ -191,7 +191,7 @@ public class GameScreen implements Screen {
             camera.zoom+=.50f*delta;
         }if(Gdx.input.isKeyPressed(Input.Keys.I)) {
             camera.zoom-=.50f*delta;
-        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
+        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,3f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToLobby();
         }
@@ -282,7 +282,7 @@ public class GameScreen implements Screen {
             }else
                 batch.draw(
 
-                        obj.getTexture(0),
+                        obj.getTexture(System.currentTimeMillis()),
                         obj.getIntX() * Constants.CELL_SIZE,
                         obj.getIntY() * Constants.CELL_SIZE,
                         Constants.CELL_SIZE,

@@ -22,6 +22,7 @@ public class HUD implements Disposable {
     private Image healthBarFront, exitArrow, shield, speed;
 
     private Table warningGroup;
+    private String currentKeyName="Gaunlet";
 
     private boolean hasShield = false;
     private float shieldTimeRemaining = 0;
@@ -37,6 +38,8 @@ public class HUD implements Disposable {
 
     private Label xpLabel;
     private Label levelLabel;
+
+    private Key[] keyType;
 
 
     private Label achievementLabel;
@@ -62,6 +65,8 @@ public class HUD implements Disposable {
         setupLayout(labelStyle);
         setupWarningPopup(labelStyle);
         setupAchievementPopup(labelStyle);
+
+
     }
 
     private void setupLayout(LabelStyle labelStyle) {
@@ -87,6 +92,7 @@ public class HUD implements Disposable {
 
         Table leftColumn = new Table();
         leftColumn.left().top();
+
 
         keysLabel = new Label("Gauntlet: 0 / 1", labelStyle);
         keysLabel.setFontScale(2f);
@@ -244,7 +250,7 @@ public class HUD implements Disposable {
     }
 
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("Gauntlet: %d / %d", keysCollected, totalKeys));
+        keysLabel.setText(String.format("%s: %d / %d", currentKeyName, keysCollected, totalKeys));
     }
 
     public void updateExitDirection(float angle) {
@@ -276,5 +282,12 @@ public class HUD implements Disposable {
 
     public void setunlocked(boolean unlocked) {
 
+    }
+    public void setKeyMode(int mode) {
+        if (mode == 1) {
+            this.currentKeyName = "Stone";
+        } else {
+            this.currentKeyName = "Gauntlet";
+        }
     }
 }
