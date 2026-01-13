@@ -72,7 +72,7 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("newbackmus.mp3"));
+        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("dark-mystery-intro-352303.mp3"));
         backgroundMusic.setVolume(0.5f);
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
