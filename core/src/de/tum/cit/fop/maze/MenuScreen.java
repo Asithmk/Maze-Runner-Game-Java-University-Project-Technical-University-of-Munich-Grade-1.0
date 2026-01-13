@@ -2,8 +2,10 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.*;
@@ -13,16 +15,19 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+
+
 
 public class MenuScreen implements Screen {
+    private Music finalLineMusic;
+
 
     private final float NORMAL_TYPE_SPEED = 0.03f;
-    private final float SLOW_TYPE_SPEED = 0.17f;
 
-    private boolean slowFinalLine = false;
-
-    private final String FINAL_LINE =
-            "The path is dangerous. The stakes are absolute.";
+    private boolean startTyping = false;
+    private int charIndex = 0;
+    private float typeTimer = 0f;
 
     private final MazeRunnerGame game;
     private final Stage stage;
@@ -32,17 +37,17 @@ public class MenuScreen implements Screen {
 
     private Label titleLabel;
     private Label storyLabel;
+    private Label finalLineLabel;
     private TextButton startButton;
+    private TextButton skipButton;
 
     private final String storyText =
             "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. " +
                     "Hidden deep within its twisted corridors lie ancient traps, unpredictable pathways, and powerful heroes determined to stop him. " +
-                    "To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him.\n\n" +
-                    "The path is dangerous! The stakes are absolute!";
+                    "To claim ultimate power, he must outsmart the maze, overcome the Avengers who guard its secrets, and gather every stone before the labyrinth consumes him.\n\n";
 
-    private int charIndex = 0;
-    private float typeTimer = 0f;
-    private boolean startTyping = false;
+    private final String FINAL_LINE =
+            "The path is dangerous! The stakes are absolute!";
 
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
@@ -61,44 +66,31 @@ public class MenuScreen implements Screen {
 
         // ===== TITLE =====
         titleLabel = new Label("Welcome to Infinity Hunt!", game.getSkin(), "title");
-        titleLabel.setPosition(
-                virtualWidth / 2f - titleLabel.getPrefWidth() / 2f,
-                virtualHeight / 2f
-        );
-        titleLabel.getColor().a = 0f; // invisible initially
+        titleLabel.setPosition(virtualWidth / 2f - titleLabel.getPrefWidth() / 2f,
+                virtualHeight / 2f);
+        titleLabel.getColor().a = 0f;
         stage.addActor(titleLabel);
 
         // ===== STORY LABEL =====
         BitmapFont font = new BitmapFont();
-        font.getData().markupEnabled = true; // enable markup on the font
-        font.getRegion().getTexture().setFilter(
-                Texture.TextureFilter.Linear,
-                Texture.TextureFilter.Linear
-        );
+        font.getData().markupEnabled = true;
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         storyLabel = new Label("", new Label.LabelStyle(font, Color.WHITE));
         storyLabel.setFontScale(2.5f);
         storyLabel.setWrap(true);
         storyLabel.setWidth(1400);
         storyLabel.setAlignment(Align.center);
-        storyLabel.setPosition(
-                virtualWidth / 2f - 700,
-                virtualHeight / 2f - 50
-        );
+        storyLabel.setPosition(virtualWidth / 2f - 700, virtualHeight / 2f - 50);
         storyLabel.getColor().a = 0f;
         stage.addActor(storyLabel);
 
-
-        // ===== BUTTON =====
+        // ===== BEGIN BUTTON =====
         startButton = new TextButton("Begin the Hunt", game.getSkin());
         startButton.setSize(320, 70);
-        startButton.setPosition(
-                virtualWidth / 2f - 160,
-                140
-        );
+        startButton.setPosition(virtualWidth / 2f - 160, 140);
         startButton.getColor().a = 0f;
         stage.addActor(startButton);
-
         startButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -106,15 +98,45 @@ public class MenuScreen implements Screen {
             }
         });
 
-        // start intro
+        // ===== SKIP INTRO BUTTON =====
+        skipButton = new TextButton("Skip Intro", game.getSkin());
+        skipButton.setSize(220, 60);
+        skipButton.setPosition(virtualWidth / 2f - 110, startButton.getY() - 80);
+        stage.addActor(skipButton);
+        skipButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                skipIntro();
+                skipButton.remove();
+            }
+        });
+
+        // ===== FINAL LINE LABEL =====
+        BitmapFont finalFont = new BitmapFont();
+        finalFont.getData().markupEnabled = true;
+
+        finalLineLabel = new Label(FINAL_LINE, new Label.LabelStyle(finalFont, Color.RED));
+        finalLineLabel.setFontScale(3f);
+        finalLineLabel.setWrap(true);
+        finalLineLabel.setWidth(1400);
+        finalLineLabel.setAlignment(Align.center);
+
+        float storyBottom = storyLabel.getY();
+        float buttonTop = startButton.getY() + startButton.getHeight();
+        float finalY = storyBottom + (buttonTop - storyBottom) / 2f - finalLineLabel.getHeight() / 2f;
+        finalLineLabel.setPosition(1920 / 2f - finalLineLabel.getWidth() / 2f, finalY);
+        finalLineLabel.getColor().a = 0f;
+        stage.addActor(finalLineLabel);
+
+        // ===== START INTRO =====
         startIntroAnimation();
     }
 
     private void startIntroAnimation() {
         titleLabel.addAction(Actions.sequence(
-                Actions.fadeIn(2.5f),          // slow fade
+                Actions.fadeIn(2.5f),
                 Actions.delay(0.8f),
-                Actions.moveBy(0, 250, 2.5f),   // slow move up
+                Actions.moveBy(0, 250, 2.5f),
                 Actions.run(() -> {
                     storyLabel.getColor().a = 1f;
                     startTyping = true;
@@ -125,40 +147,107 @@ public class MenuScreen implements Screen {
     private void updateTypewriter(float delta) {
         if (!startTyping) return;
 
-        // detect start of final line
-        if (!slowFinalLine && charIndex < storyText.length()) {
-            String current = storyText.substring(0, charIndex);
-            if (current.endsWith(FINAL_LINE.substring(0, 10))) {
-                slowFinalLine = true;
-            }
-        }
-
-        float currentSpeed = slowFinalLine ? SLOW_TYPE_SPEED : NORMAL_TYPE_SPEED;
-
         typeTimer += delta;
-        if (typeTimer >= currentSpeed && charIndex < storyText.length()) {
+        if (typeTimer >= NORMAL_TYPE_SPEED && charIndex < storyText.length()) {
             typeTimer = 0f;
             charIndex++;
             storyLabel.setText(storyText.substring(0, charIndex));
         }
 
-        // When typing finishes → show button slowly & pulse final line
         if (charIndex == storyText.length()) {
             startTyping = false;
+            blackFlashAndFinalLine();
+        }
+    }
 
-            // pulse effect for final line
-            storyLabel.addAction(Actions.sequence(
-                    Actions.scaleTo(1.1f, 1.1f, 0f),
-                    Actions.scaleTo(1f, 1f, 0f)
-            ));
+    private void blackFlashAndFinalLine() {
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.BLACK);
+        pixmap.fill();
+        Texture blackTexture = new Texture(pixmap);
+        pixmap.dispose();
 
-            // slow fade-in button
-            startButton.addAction(Actions.sequence(
-                    Actions.delay(1.2f),
-                    Actions.fadeIn(2.5f)
+        Image blackFlash = new Image(blackTexture);
+        blackFlash.setSize(1920, 1080);
+        blackFlash.getColor().a = 0f;
+        blackFlash.setTouchable(Touchable.disabled); // prevent input blocking
+        stage.addActor(blackFlash);
+
+        blackFlash.addAction(Actions.sequence(
+                Actions.fadeIn(0.2f),
+                Actions.fadeOut(0.2f),
+                Actions.run(this::showFinalLine),
+                Actions.removeActor()
+        ));
+    }
+
+    private void showFinalLine() {
+        finalLineLabel.getColor().a = 1f;
+
+        // Play the MP3
+        if (finalLineMusic != null) {
+            finalLineMusic.stop(); // stop if already playing
+            finalLineMusic.play();
+        }
+
+        // Continuous color change
+        finalLineLabel.addAction(Actions.forever(Actions.sequence(
+                Actions.run(() -> finalLineLabel.getStyle().fontColor = Color.WHITE),
+                Actions.delay(0.8f),
+                Actions.run(() -> finalLineLabel.getStyle().fontColor = Color.RED),
+                Actions.delay(0.8f)
+        )));
+
+        // Fade in Begin button
+        startButton.addAction(Actions.sequence(
+                Actions.delay(0.5f),
+                Actions.fadeIn(2.5f)
+        ));
+
+        // Fade out skip button if still visible
+        if (skipButton != null && skipButton.hasParent()) {
+            skipButton.addAction(Actions.sequence(
+                    Actions.delay(3f),
+                    Actions.fadeOut(1f),
+                    Actions.removeActor()
             ));
         }
     }
+
+
+    private void skipIntro() {
+        // Stop typewriter
+        startTyping = false;
+        charIndex = storyText.length();
+        storyLabel.setText(storyText);
+        storyLabel.getColor().a = 1f; // Make sure story text is visible
+
+        // Finish title animation immediately
+        titleLabel.clearActions();
+        titleLabel.getColor().a = 1f;
+        // Move it to final Y position (it was moving by 250 in normal animation)
+        titleLabel.setY(titleLabel.getY() + 250);
+
+        // Remove skip button immediately
+        if (skipButton != null && skipButton.hasParent()) {
+            skipButton.remove();
+        }
+
+        // Stop any actions on final line
+        finalLineLabel.clearActions();
+        finalLineLabel.getStyle().fontColor = Color.RED;
+        finalLineLabel.getColor().a = 0f; // start hidden, will fade in after black flash
+
+        // Stop any actions on start button
+        startButton.clearActions();
+        startButton.getColor().a = 0f; // will fade in after black flash
+
+        // Perform black flash and show final line like normal
+        blackFlashAndFinalLine();
+    }
+
+
+
 
     @Override
     public void render(float delta) {
@@ -177,6 +266,10 @@ public class MenuScreen implements Screen {
 
     @Override
     public void show() {
+        finalLineMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
+        finalLineMusic.setVolume(1f); // max volume, adjust as needed
+        finalLineMusic.setLooping(false); // play once
+
         Gdx.input.setInputProcessor(stage);
     }
 
