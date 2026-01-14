@@ -2,20 +2,31 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 
-public class RedZone extends StaticGameObject implements Touchable {
+import java.util.Random;
 
-    private static final int DAMAGE = 1;
+public class RedZone{
+
+    private static final int DAMAGE = 5;
     private static final float DAMAGE_COOLDOWN = 0.5f;
+    private static final float ACTIVE_TIME = 10f;
+    private static final float INACTIVE_TIME = 5f;
+    private static final float RADIUS_TILES = 2.5f;
 
+    private final GameScreen gameScreen;
+    private final Random random = new Random();
+    private Vector2 center;
     private float damageTimer = 0f;
+    private float stateTimer = 0f;
+    private boolean active = false;
     private Sound warningSound;
 
-    public RedZone(GameScreen gameScreen, int x, int y) {
-        super(gameScreen, 9, false, x, y); // no collision, but dangerous
-
-        // Load sound safely
+    public RedZone(GameScreen gameScreen) {
+        this.gameScreen = gameScreen;
+        relocate();
         try {
             warningSound = Gdx.audio.newSound(Gdx.files.internal("redzone.wav"));
         } catch (Exception e) {
@@ -25,47 +36,64 @@ public class RedZone extends StaticGameObject implements Touchable {
     }
 
 
-    @Override
-    public void touch(DynamicGameObject obj) {
-        if (!(obj instanceof Sufferable)) return;
-
-        if (damageTimer <= 0f) {
-            ((Sufferable) obj).takeDamage(DAMAGE);
-            damageTimer = DAMAGE_COOLDOWN;
-
-            if (warningSound != null) {
+    public void tick(float delta) {
+        stateTimer += delta;
+        damageTimer -= delta;
+        if(active && stateTimer >= ACTIVE_TIME){
+            active = false;
+            stateTimer = 0f;
+        }
+        else if(!active && stateTimer >= INACTIVE_TIME){
+            relocate();
+            active = true;
+            stateTimer = 0f;
+            if(warningSound != null){
                 warningSound.play(0.5f);
             }
         }
     }
 
-    @Override
-    public void tick(float delta) {
-        if (damageTimer > 0) {
-            damageTimer -= delta;
+    public void affect(DynamicGameObject obj, float delta) {
+        if(!active || !(obj instanceof Sufferable)){
+            return;
+        }
+        if(damageTimer > 0f) {
+            return;
+        }
+
+        Vector2 objPos = new Vector2(obj.getIntX(), obj.getIntY());
+
+        if(objPos.dst(center) <= RADIUS_TILES){
+            ((Sufferable) obj).takeDamage(DAMAGE);
+            damageTimer = DAMAGE_COOLDOWN;
         }
     }
 
-    @Override
-    public TextureRegion getTexture(long millis) {
-        var anim = Animations.getRedZoneAnimation();
-        if (anim == null) {
-            // Fallback: return a solid red pixel if animation not ready
-            return Animations.getFallbackRedTexture();
+    public void draw(SpriteBatch batch) {
+        if(!active){
+            return;
         }
-        return anim.getKeyFrame((millis % 1000) / 1000f);
+        TextureRegion texture = Animations.getRedCircle();
+        float radiusPixels = RADIUS_TILES * Constants.CELL_SIZE;
+        float diameter = radiusPixels * 2;
+        float drawX = center.x * Constants.CELL_SIZE - radiusPixels;
+        float drawY = center.y * Constants.CELL_SIZE - radiusPixels;
+
+        batch.setColor(1f, 1f, 1f, 0.35f);
+        batch.draw(texture, drawX, drawY, diameter, diameter);
     }
 
+    private void relocate(){
+        int maxX = gameScreen.maxX;
+        int maxY = gameScreen.maxY;
+        float x = random.nextInt(maxX - 1);
+        float y = random.nextInt(maxY - 1);
+        center = new Vector2(x, y);
+    }
 
-
-    @Override
-    public void draw(com.badlogic.gdx.graphics.g2d.SpriteBatch batch) {
-        batch.draw(
-                getTexture(0),
-                getIntX() * Constants.CELL_SIZE,
-                getIntY() * Constants.CELL_SIZE,
-                Constants.CELL_SIZE,
-                Constants.CELL_SIZE
-        );
+    public void dispose(){
+        if(warningSound != null){
+            warningSound.dispose();
+        }
     }
 }

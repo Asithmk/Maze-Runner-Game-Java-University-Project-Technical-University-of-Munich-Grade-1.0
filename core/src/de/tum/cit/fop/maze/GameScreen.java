@@ -42,14 +42,15 @@ public class GameScreen implements Screen {
     private boolean gameActive = true;
     private LeaderboardManager leaderboard;
     private String mapPath;
+    private RedZone redZone;
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
     private Player player;
-    private int maxX;
-    private int maxY;
+    public int maxX;
+    public int maxY;
 
     private float cameraTransition = 0f;
     private Vector3 cameraOrigin;
@@ -283,6 +284,22 @@ public class GameScreen implements Screen {
             }
         }
 
+        if(redZone != null) {
+            redZone.tick(delta);
+            if(player != null) {
+                redZone.affect(player,delta);
+            }
+            for (DynamicGameObject dynObj : dynamicObjects) {
+                if(dynObj instanceof Enemy){
+                    redZone.affect(dynObj, delta);
+                }
+            }
+        }
+
+        if(redZone != null){
+            redZone.draw(batch);
+        }
+
         batch.end();
 
         if (hud != null && player != null) {
@@ -382,6 +399,7 @@ public class GameScreen implements Screen {
         leaderboard = game.getLeaderboardManager();
         gameTime = 0;
         gameActive = true;
+        redZone = new RedZone(this);
     }
 
 

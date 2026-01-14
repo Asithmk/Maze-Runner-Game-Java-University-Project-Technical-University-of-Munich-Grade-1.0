@@ -22,6 +22,7 @@ public abstract class Animations {
     private static final HashMap<Direction, Animation<TextureRegion>> shieldedMoveAnimations = new HashMap<>();
 
     private static boolean loaded = false;
+    private static TextureRegion redCircle;
 
     public static void loadAnimations() {
         if (loaded) return;
@@ -126,18 +127,10 @@ public abstract class Animations {
         return shieldedMoveAnimations.get(facing);
     }
 
-    public static TextureRegion getFallbackRedTexture() {
-        if (fallbackRed == null) {
-            Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
-            pixmap.setColor(Color.RED);
-            pixmap.fill();
-            fallbackRed = new TextureRegion(new Texture(pixmap));
-            pixmap.dispose();
+    public static TextureRegion getRedCircle() {
+        if(redCircle == null) {
+            redCircle = new TextureRegion(new Texture(Gdx.files.internal("assets/redZone.png")));
         }
-        return fallbackRed;
+        return redCircle;
     }
-
-    private static TextureRegion fallbackRed;
-
-
 }
