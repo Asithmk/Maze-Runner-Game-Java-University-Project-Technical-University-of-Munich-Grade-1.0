@@ -35,6 +35,11 @@ public class MazeRunnerGame extends Game {
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
+    private float difficulty = 0f;
+    private float endlessModeTime = 0f;
+    private int endlessModeScore = 0;
+
+    private final float DIFFICULTY_INCREASE = 0.05f;
 
 
     // Sprite Batch for rendering
@@ -106,16 +111,27 @@ public class MazeRunnerGame extends Game {
         goToGame();
     }
     public void startEndlessMode() {
-        disposeAll();
-        gameScreen = GameScreen.fromMazeGen(this);
         currentGameMode = GameMode.ENDLESS;
+        difficulty = -DIFFICULTY_INCREASE;
+        endlessModeScore = 0;
+        endlessModeTime = 0f;
+        nextLevelEndlessMode();
+    }
+
+    public void nextLevelEndlessMode() {
+        disposeAll();
+        difficulty += DIFFICULTY_INCREASE;
+        gameScreen = GameScreen.fromMazeGen(this);
+        gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
         goToGame();
     }
 
     public void levelDone() {
         if (gameScreen.hasWon()) {
             if (currentGameMode == GameMode.ENDLESS) {
-                startEndlessMode();
+                endlessModeTime = gameScreen.getCurrentTime();
+                endlessModeScore = gameScreen.getCurrentScore();
+                nextLevelEndlessMode();
             } else {
                 setScreen(new VictoryScreen(this,gameScreen));
             }
@@ -241,6 +257,10 @@ public class MazeRunnerGame extends Game {
 
     public PlayerProgression getPlayerProgression() {
         return playerProgression;
+    }
+
+    public float getDifficulty() {
+        return difficulty;
     }
 
 }

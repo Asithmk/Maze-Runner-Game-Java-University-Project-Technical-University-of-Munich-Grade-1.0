@@ -37,7 +37,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     /**
      * DIFFICULTY as general parameter for increasing hardness to complete the game. Should be between 0 and 1 usually, but can increase for even higher, extreme difficulties
      */
-    private final float DIFFICULTY = 0f;
+    private final float DIFFICULTY;
 
     /**
      * Wall building
@@ -72,9 +72,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * @param seed: Used to initialize RandomNumberGenerator in superclass
      * @param gameScreen: Passed on to super
      */
-    public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen) {
+    public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen, float difficulty) {
         super(25,25, seed, gameScreen);
         MAX_SHAPES_TO_PLACE = (int)(((maze_height-2)*(maze_width-2)) * DENSITY / CELLS_PER_SHAPE_APPROX);
+        DIFFICULTY = difficulty;
         addShapes();
         generateBorder();
     }
@@ -101,6 +102,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
 
     }
+
 
     /**
      * Returns an adjacent gridPos
@@ -204,6 +206,17 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
             }
         }
         return (!emptyCells.isEmpty());
+    }
+
+    @Override
+    public float getEstimatedTime() {
+        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (Constants.SPRINT_SPEED*0.9f);
+        return 0f;
+    }
+
+    @Override
+    public float getMaxBaseScore() {
+        return 200*(1+DIFFICULTY*3)+getEstimatedTime()*10;
     }
 
     /**

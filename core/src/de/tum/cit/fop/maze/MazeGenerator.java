@@ -33,6 +33,14 @@ public abstract class MazeGenerator implements Iterator<GameObject> {
      */
     public abstract boolean generateNext();
 
+    public float getMaxBaseScore() {
+        return 200 + (maze_height+maze_width);
+    }
+    public float getEstimatedTime() {
+        return (maze_height+maze_width)*4f / Constants.SPRINT_SPEED;
+    }
+
+
     public void generateBorder() {
         Queue<GridPos> wallPositions = new LinkedList<>();
         getBorderCoords(wallPositions);

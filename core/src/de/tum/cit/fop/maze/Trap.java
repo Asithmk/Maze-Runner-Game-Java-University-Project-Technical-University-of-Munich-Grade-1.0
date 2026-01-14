@@ -32,7 +32,7 @@ public abstract class Trap extends StaticGameObject implements Touchable {
     public void touch(DynamicGameObject obj) {
         if (usesLeft != 0) {
             if (obj instanceof Sufferable) {
-                ((Sufferable)obj).takeDamage(1);
+                ((Sufferable)obj).takeDamage(20);
             }
             if (usesLeft > 0) usesLeft --;
         }

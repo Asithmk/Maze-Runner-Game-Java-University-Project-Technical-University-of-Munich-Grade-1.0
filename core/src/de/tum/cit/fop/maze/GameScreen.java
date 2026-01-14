@@ -39,6 +39,8 @@ public class GameScreen implements Screen {
     private final BitmapFont pathFont;
     private HUD hud;
     private float gameTime = 0;
+    private int previousScore = 0;
+    private float previousGameTime = 0f;
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
@@ -96,9 +98,9 @@ public class GameScreen implements Screen {
 
     public static GameScreen fromMazeGen(MazeRunnerGame game) {
         GameScreen screen = new GameScreen(game);
-        screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen);
-        screen.maxX = screen.generator.maze_width;
-        screen.maxY = screen.generator.maze_height;
+        screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen,game.getDifficulty());
+        screen.maxX = screen.generator.maze_width-1;
+        screen.maxY = screen.generator.maze_height-1;
         screen.placeGeneratorBatch();
         return screen;
     }
@@ -371,11 +373,25 @@ public class GameScreen implements Screen {
 
     }
 
+    private static int scoreByTime(float t, float base, float avgTime) {
+        float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
+        if (score>1) score = 1.1f;
+        score = ((score/2f) + 0.5f)*base;
+
+        return (int)score;
+    }
+
     public int getCurrentScore() {
-        return (int)(gameTime * 10);
+        int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
+        System.out.println("--------------\n! Time: "+gameTime+", Score: "+score+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime()+"\n---------------");
+        return score + previousScore;
     }
     public float getCurrentTime() {
-        return gameTime;
+        return gameTime+previousGameTime;
+    }
+    public void configurePreviousStats(float preTime, int preScore) {
+        previousGameTime = preTime;
+        previousScore = preScore;
     }
 
     @Override

@@ -270,9 +270,9 @@ public class MenuScreen implements Screen {
 
     @Override
     public void show() {
-        finalLineMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
-        finalLineMusic.setVolume(1f); // max volume, adjust as needed
-        finalLineMusic.setLooping(false); // play once
+//        finalLineMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
+//        finalLineMusic.setVolume(1f); // max volume, adjust as needed
+//        finalLineMusic.setLooping(false); // play once
 
         Gdx.input.setInputProcessor(stage);
     }
