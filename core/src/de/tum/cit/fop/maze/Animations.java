@@ -1,8 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -22,7 +20,7 @@ public abstract class Animations {
     private static final HashMap<Direction, Animation<TextureRegion>> shieldedMoveAnimations = new HashMap<>();
 
     private static boolean loaded = false;
-    private static TextureRegion redCircle;
+    private static TextureRegion blueCircle;
 
     public static void loadAnimations() {
         if (loaded) return;
@@ -127,10 +125,10 @@ public abstract class Animations {
         return shieldedMoveAnimations.get(facing);
     }
 
-    public static TextureRegion getRedCircle() {
-        if(redCircle == null) {
-            redCircle = new TextureRegion(new Texture(Gdx.files.internal("assets/redZone.png")));
+    public static TextureRegion getBlueCircle() {
+        if(blueCircle == null) {
+            blueCircle = new TextureRegion(new Texture(Gdx.files.internal("assets/blueCircle.png")));
         }
-        return redCircle;
+        return blueCircle;
     }
 }

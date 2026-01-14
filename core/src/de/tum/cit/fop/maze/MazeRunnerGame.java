@@ -167,6 +167,10 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    public void restartGame(){
+        GameScreen gameScreen = GameScreen.fromMazeGen(this);
+    }
+
     /**
      * Loads the character animation from the character.png file.
      */

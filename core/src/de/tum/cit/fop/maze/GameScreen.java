@@ -42,7 +42,7 @@ public class GameScreen implements Screen {
     private boolean gameActive = true;
     private LeaderboardManager leaderboard;
     private String mapPath;
-    private RedZone redZone;
+    private LightningZone lightningZone;
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -284,20 +284,20 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(redZone != null) {
-            redZone.tick(delta);
+        if(lightningZone != null) {
+            lightningZone.tick(delta);
             if(player != null) {
-                redZone.affect(player,delta);
+                lightningZone.affect(player,delta);
             }
             for (DynamicGameObject dynObj : dynamicObjects) {
                 if(dynObj instanceof Enemy){
-                    redZone.affect(dynObj, delta);
+                    lightningZone.affect(dynObj, delta);
                 }
             }
         }
 
-        if(redZone != null){
-            redZone.draw(batch);
+        if(lightningZone != null){
+            lightningZone.draw(batch);
         }
 
         batch.end();
@@ -399,7 +399,7 @@ public class GameScreen implements Screen {
         leaderboard = game.getLeaderboardManager();
         gameTime = 0;
         gameActive = true;
-        redZone = new RedZone(this);
+        lightningZone = new LightningZone(this);
     }
 
 

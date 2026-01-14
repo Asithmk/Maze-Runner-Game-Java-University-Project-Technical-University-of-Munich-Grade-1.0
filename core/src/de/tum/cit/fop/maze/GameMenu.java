@@ -21,12 +21,10 @@ public class GameMenu implements Screen {
     private GameScreen gameScreen;
     private Stage stage;
     private Skin skin;
-    private Lobby lobby;
 
     public GameMenu(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
         this.gameScreen = gameScreen;
-        this.lobby = new Lobby(game);
         initializeSkin();
     }
 

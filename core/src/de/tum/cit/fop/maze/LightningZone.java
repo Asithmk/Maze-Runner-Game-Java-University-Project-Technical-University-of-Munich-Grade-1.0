@@ -8,12 +8,12 @@ import com.badlogic.gdx.math.Vector2;
 
 import java.util.Random;
 
-public class RedZone{
+public class LightningZone {
 
     private static final int DAMAGE = 5;
     private static final float DAMAGE_COOLDOWN = 0.5f;
-    private static final float ACTIVE_TIME = 10f;
-    private static final float INACTIVE_TIME = 5f;
+    private static final float ACTIVE_TIME = 12f;
+    private static final float INACTIVE_TIME = 7f;
     private static final float RADIUS_TILES = 2.5f;
 
     private final GameScreen gameScreen;
@@ -24,13 +24,13 @@ public class RedZone{
     private boolean active = false;
     private Sound warningSound;
 
-    public RedZone(GameScreen gameScreen) {
+    public LightningZone(GameScreen gameScreen) {
         this.gameScreen = gameScreen;
         relocate();
         try {
-            warningSound = Gdx.audio.newSound(Gdx.files.internal("redzone.wav"));
+            warningSound = Gdx.audio.newSound(Gdx.files.internal("assets/lightning and thunder sound effect.mp3"));
         } catch (Exception e) {
-            Gdx.app.error("RedZone", "Sound file redzone.wav not found!", e);
+            Gdx.app.error("LightningZone", "Sound file redzone.wav not found!", e);
             warningSound = null; // Prevent crash if missing
         }
     }
@@ -73,7 +73,7 @@ public class RedZone{
         if(!active){
             return;
         }
-        TextureRegion texture = Animations.getRedCircle();
+        TextureRegion texture = Animations.getBlueCircle();
         float radiusPixels = RADIUS_TILES * Constants.CELL_SIZE;
         float diameter = radiusPixels * 2;
         float drawX = center.x * Constants.CELL_SIZE - radiusPixels;
