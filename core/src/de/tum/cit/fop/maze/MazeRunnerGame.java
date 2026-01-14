@@ -31,7 +31,6 @@ public class MazeRunnerGame extends Game {
     private Lobby lobby;
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
-    private GameScreen pausedGameScreen;
     private final PlayerProgression playerProgression = new PlayerProgression();
 
     private GameMode currentGameMode = GameMode.NONE;
@@ -73,7 +72,7 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("dark-mystery-intro-352303.mp3"));
+        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
         backgroundMusic.setVolume(0.5f);
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
@@ -134,6 +133,10 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    public void showGameMenu(){
+        setScreen(new GameMenu(this,gameScreen));
+    }
+
     public void disposeAll() {
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
@@ -172,17 +175,6 @@ public class MazeRunnerGame extends Game {
         if(lobby != null){
             lobby.dispose();
             lobby = null;
-        }
-    }
-
-    public void setPausedGameScreen(GameScreen screen) {
-        this.pausedGameScreen = screen;
-    }
-
-    public void resumePausedGame(){
-        if (pausedGameScreen != null) {
-            setScreen(pausedGameScreen);
-            pausedGameScreen = null;
         }
     }
 

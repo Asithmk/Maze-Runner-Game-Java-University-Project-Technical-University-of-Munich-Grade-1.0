@@ -211,6 +211,7 @@ public class Lobby implements Screen {
 
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
+        TextButton restartButton = new TextButton("Restart Game", skin);
         TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton achievementsButton = new TextButton("Achievements", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
@@ -226,9 +227,16 @@ public class Lobby implements Screen {
         resumeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.resumePausedGame();
+                game.goToGame();
             }
         });
+        restartButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.restartGame();
+            }
+        });
+
 
         leaderboardButton.addListener(new ClickListener() {
             @Override
@@ -263,6 +271,7 @@ public class Lobby implements Screen {
 
         table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();

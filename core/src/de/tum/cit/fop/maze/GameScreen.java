@@ -39,7 +39,6 @@ public class GameScreen implements Screen {
     private final BitmapFont pathFont;
     private HUD hud;
     private float gameTime = 0;
-    private boolean gameActive = true;
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
@@ -184,7 +183,7 @@ public class GameScreen implements Screen {
             camera.zoom-=.50f*delta;
         }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.goToLobby();
+            game.showGameMenu();
         }
         gameTime+=delta;
 
@@ -367,7 +366,6 @@ public class GameScreen implements Screen {
         }hud.setunlocked(survivorDone);
 
         if (player.getHealth() <= 0){
-            gameActive = false;
             game.levelDone();
         }
 
@@ -383,7 +381,7 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         if (hud != null) hud.resize(width, height);
-        camera.setToOrtho(false);
+        camera.setToOrtho(false); // ToDo: When switching from GameMenu, the camera teleports to origin position for one frame
     }
 
 
@@ -401,8 +399,8 @@ public class GameScreen implements Screen {
 
     @Override public void show() {
         leaderboard = game.getLeaderboardManager();
-        gameTime = 0;
-        gameActive = true;
+        //gameTime = 0;
+        //gameActive = true;
         lightningZone = new LightningZone(this);
     }
 
@@ -439,9 +437,8 @@ public class GameScreen implements Screen {
     }
 
     public void onPlayerWin(){
-        gameActive = false;
         long survivalTime = (long) gameTime;
-        int score = (int) (survivalTime *10);
+        int score = getCurrentScore();
         score += 100;
         leaderboard.addScore("Player", survivalTime, score);
     }
@@ -460,7 +457,7 @@ public class GameScreen implements Screen {
      */
     public void exitMaze() {
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
-        gameActive = false;
+        onPlayerWin();
         won = true;
         game.levelDone();
     }

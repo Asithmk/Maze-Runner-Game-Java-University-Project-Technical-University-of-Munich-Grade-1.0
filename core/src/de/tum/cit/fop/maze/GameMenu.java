@@ -82,7 +82,7 @@ public class GameMenu implements Screen {
 
         resumeButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(gameScreen);
+                game.goToGame();
             }
         });
 
@@ -94,21 +94,18 @@ public class GameMenu implements Screen {
 
         lobbyButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setPausedGameScreen(gameScreen);
                 game.goToLobby();
             }
         });
 
         mapsButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setPausedGameScreen(gameScreen);
                 game.setScreen(new MapSelection(game));
             }
         });
 
         settingsButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setPausedGameScreen(gameScreen);
                 game.goToSettings();
             }
         });
