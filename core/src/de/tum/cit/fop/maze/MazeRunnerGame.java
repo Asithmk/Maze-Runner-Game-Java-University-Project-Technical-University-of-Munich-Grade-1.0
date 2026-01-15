@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -11,6 +12,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import com.badlogic.gdx.math.Rectangle;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -24,7 +27,7 @@ public class MazeRunnerGame extends Game {
         NONE
     }
 
-
+    NativeFileChooser fileChooser;
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
@@ -32,6 +35,8 @@ public class MazeRunnerGame extends Game {
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
     private final PlayerProgression playerProgression = new PlayerProgression();
+    private DevConsole console;
+    private boolean showConsole = false;
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
@@ -59,6 +64,7 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
+        this.fileChooser = fileChooser;
     }
 
     /**
@@ -66,6 +72,8 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
+
+
         this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
@@ -74,6 +82,7 @@ public class MazeRunnerGame extends Game {
         KeyBindings.load();
 
         leaderboardManager = new LeaderboardManager();
+        console = new DevConsole("Console",skin);
 
         // Play some background music
         // Background sound
@@ -162,6 +171,29 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose();
             gameScreen = null;
         }
+    }
+
+    public void chooseFile() {
+        NativeFileChooserConfiguration conf = new NativeFileChooserConfiguration();
+        conf.title = "Test";
+        conf.directory = Gdx.files.absolute(System.getProperty("user.home"));
+        fileChooser.chooseFile(conf,new NativeFileChooserCallback() {
+            @Override
+            public void onFileChosen(FileHandle file) {
+                System.out.println("Hi");
+                // Do stuff with file, yay!
+            }
+
+            @Override
+            public void onCancellation() {
+                // Warn user how rude it can be to cancel developer's effort
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                // Handle error (hint: use exception type)
+            }
+        });
     }
 
     public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
@@ -261,6 +293,18 @@ public class MazeRunnerGame extends Game {
 
     public float getDifficulty() {
         return difficulty;
+    }
+
+    public boolean consoleShown() {
+        return showConsole;
+    }
+
+    public DevConsole getConsole() {
+        return console;
+    }
+
+    public void toggleConsole() {
+        showConsole = !showConsole;
     }
 
 }

@@ -187,6 +187,9 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.showGameMenu();
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.TAB)) {
+            game.toggleConsole();
+        }
         gameTime+=delta;
 
         if (player != null) {
@@ -371,6 +374,7 @@ public class GameScreen implements Screen {
             game.levelDone();
         }
 
+
     }
 
     private static int scoreByTime(float t, float base, float avgTime) {
@@ -382,6 +386,7 @@ public class GameScreen implements Screen {
     }
 
     public int getCurrentScore() {
+        if (!won) return previousScore;
         int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
         System.out.println("--------------\n! Time: "+gameTime+", Score: "+score+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime()+"\n---------------");
         return score + previousScore;

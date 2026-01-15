@@ -106,10 +106,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
             if (partialDistanceWalked >= 1.0f) {
                 partialDistanceWalked = 0.0f;
-                GridPos newPos = getNewPos();
-                setIntX(newPos.x());
-                setIntY(newPos.y());
-                gameScreen.touchAt(newPos, this);
+                gameScreen.touchAt(getGridPos(), this);
             }
         }
         float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED_BOOST) * 0.1f;
@@ -126,9 +123,13 @@ public class Player extends DynamicGameObject implements Sufferable {
         if(damagetimer>0){
             batch.setColor(Color.RED);
         }
-        GridPos newPos = getNewPos();
-        float x = ((newPos.x()-getIntX())*partialDistanceWalked + getIntX());
-        float y = ((newPos.y()-getIntY())*partialDistanceWalked + getIntY());
+        GridPos oldPos = getOldPos();
+        float x = getIntX();
+        float y = getIntY();
+        if (isMoving()) {
+            x = (-(getIntX()-oldPos.x())*(partialDistanceWalked) + getIntX());
+            y = (-(getIntY()-oldPos.y())*(partialDistanceWalked) + getIntY());
+        }
         batch.draw(
             getTexture(0),
             x*Constants.CELL_SIZE,
@@ -169,6 +170,24 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     /**
+     * Calculates the old position which the player has started moving on
+     * @return GridPos with coords of new Position
+     */
+    public GridPos getOldPos() {
+        int newX = switch(facing) {
+            case LEFT-> getIntX()+1;
+            case RIGHT->getIntX()-1;
+            default -> getIntX();
+        };
+        int newY = switch(facing) {
+            case UP->getIntY()-1;
+            case DOWN->getIntY()+1;
+            default -> getIntY();
+        };
+        return new GridPos(newX,newY);
+    }
+
+    /**
      * Should be called once per frame, to update the movement direction and status.
      */
     public void handleInputs() {
@@ -193,6 +212,8 @@ public class Player extends DynamicGameObject implements Sufferable {
             GridPos newGP = getNewPos();
             if (gameScreen.isPosEmpty(newGP)) {
                 partialDistanceWalked = 0.001f;
+                setIntX(newGP.x());
+                setIntY(newGP.y());
             } else if (gameScreen.isExit(newGP)) {
                 if (hasKey) {
                     gameScreen.exitMaze();
@@ -272,15 +293,15 @@ if (!active) {
         }
     }
     public float getInterpolatedX() {
-        GridPos newPos = getNewPos();
+        GridPos oldPos = getOldPos();
 
-        return ((newPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
     }
 
     public float getInterpolatedY() {
-        GridPos newPos = getNewPos();
+        GridPos oldPos = getOldPos();
 
-        return ((newPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
     }
     public float getShieldTimer() {
         return shieldTimer;
