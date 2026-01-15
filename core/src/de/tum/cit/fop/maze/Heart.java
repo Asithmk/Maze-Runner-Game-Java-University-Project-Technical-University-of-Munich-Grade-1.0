@@ -29,7 +29,7 @@ public class Heart extends StaticGameObject implements Touchable {
         frames[1] = new TextureRegion(sheet, 32, startY, frameW, frameH);
         frames[2] = new TextureRegion(sheet, 48, startY, frameW, frameH);
 
-       frames[3] = new TextureRegion(sheet, 48, startY, 11, frameH);
+        frames[3] = new TextureRegion(sheet, 48, startY, 11, frameH);
 
 
         this.heartAnimation = new Animation<>(0.4f, frames);
