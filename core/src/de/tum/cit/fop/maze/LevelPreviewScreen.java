@@ -1,0 +1,144 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+public class LevelPreviewScreen implements Screen {
+    private final MazeRunnerGame game;
+    private final Stage stage;
+    private final String mapPath;
+    private final String levelName;
+    private Texture corvTexture, whitePixel;
+    private float timer = 5.0f;
+
+    public LevelPreviewScreen(MazeRunnerGame game, String levelName, String mapPath) {
+        this.game = game;
+        this.levelName = levelName;
+        this.mapPath = mapPath;
+        this.stage = new Stage(new ScreenViewport());
+
+
+        corvTexture = new Texture(Gdx.files.internal("corv.png"));
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixel = new Texture(pixmap);
+        pixmap.dispose();
+
+        setupCorvusDialogue();
+    }
+
+    private void setupCorvusDialogue() {
+        Table rootTable = new Table();
+        rootTable.setFillParent(true);
+        rootTable.center();
+
+
+        Label.LabelStyle bubbleStyle = new Label.LabelStyle(new BitmapFont(), Color.BLACK);
+        Label dialogueLabel = new Label(getLevelDescription(), bubbleStyle);
+        dialogueLabel.setWrap(true);
+        dialogueLabel.setAlignment(Align.center);
+        dialogueLabel.setFontScale(1.5f);
+
+
+        Table bubble = new Table();
+        bubble.setBackground(new TextureRegionDrawable(whitePixel));
+        bubble.add(dialogueLabel).width(400).pad(20);
+
+
+        Image tail = new Image(whitePixel);
+        tail.setColor(Color.WHITE);
+        tail.setOrigin(Align.center);
+        tail.setRotation(45);
+
+
+        Image corvImage = new Image(corvTexture);
+
+
+        Label.LabelStyle titleStyle = new Label.LabelStyle(new BitmapFont(), Color.GOLD);
+        Label title = new Label("MISSION: " + levelName.toUpperCase(), titleStyle);
+        title.setFontScale(2f);
+
+
+        rootTable.add(title).right().padRight(40).padBottom(20).row();
+        rootTable.add(bubble).right().padRight(20).row();
+        rootTable.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
+        rootTable.add(corvImage).size(400, 400).right().padRight(10).padBottom(10);
+
+        stage.addActor(rootTable);
+
+
+        Label.LabelStyle promptStyle = new Label.LabelStyle(new BitmapFont(), Color.GRAY);
+        Label prompt = new Label("Press SPACE to skip", promptStyle);
+        Table topTable = new Table();
+        topTable.setFillParent(true);
+        topTable.top().left().add(prompt).pad(20);
+        stage.addActor(topTable);
+    }
+
+    private String getLevelDescription() {
+        if (mapPath.contains("level-1")) {
+            return "Master, the Gauntlet is ancient and dangerous. Find the key and do not linger in the dark.";
+        } else if (mapPath.contains("level-2")) {
+            return "I sense a strange energy here. The walls are shifting. Stay close to me.";
+        }
+        return "The path ahead is unclear, but we must proceed. I will watch your back, Master.";
+    }
+
+    @Override
+    public void render(float delta) {
+
+        Gdx.gl.glClearColor(0.05f, 0.05f, 0.1f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        timer -= delta;
+
+
+        if (timer <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            game.setScreen(GameScreen.fromFilePath(game, mapPath));
+        }
+
+        stage.act(delta);
+        stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
+    @Override
+    public void hide() {
+        Gdx.input.setInputProcessor(null);
+    }
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+        if (corvTexture != null) corvTexture.dispose();
+        if (whitePixel != null) whitePixel.dispose();
+    }
+
+    @Override public void pause() {}
+    @Override public void resume() {}
+}

@@ -57,41 +57,41 @@ public class MapSelection implements Screen {
         table.add(survivalMode).width(200).height(50).padBottom(50).row();
         table.add(backButton).width(50).height(25).padBottom(10).row();
 
+
         level1.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-1.properties"));
+                game.setScreen(new LevelPreviewScreen(game, "The Gauntlet", "maps/level-1.properties"));
             }
         });
+
 
         level2.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-2.properties"));
+                game.setScreen(new LevelPreviewScreen(game, "Level 2", "maps/level-2.properties"));
             }
         });
+
 
         level3.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-3.properties"));
+                game.setScreen(new LevelPreviewScreen(game, "Level 3", "maps/level-3.properties"));
             }
         });
+
 
         level4.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-4.properties"));
+                game.setScreen(new LevelPreviewScreen(game, "Level 4", "maps/level-4.properties"));
             }
         });
+
 
         level5.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(GameScreen.fromFilePath(game, "maps/level-5.properties"));
+                game.setScreen(new LevelPreviewScreen(game, "Level 5", "maps/level-5.properties"));
             }
         });
 
-        backButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y) {
-                game.goToLobby();
-            }
-        });
 
         survivalMode.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
