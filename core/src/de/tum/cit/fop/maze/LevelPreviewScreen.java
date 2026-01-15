@@ -22,7 +22,7 @@ public class LevelPreviewScreen implements Screen {
     private final String mapPath;
     private final String levelName;
     private Texture corvTexture, whitePixel;
-    private float timer = 5.0f;
+
 
     public LevelPreviewScreen(MazeRunnerGame game, String levelName, String mapPath) {
         this.game = game;
@@ -84,10 +84,10 @@ public class LevelPreviewScreen implements Screen {
 
 
         Label.LabelStyle promptStyle = new Label.LabelStyle(new BitmapFont(), Color.GRAY);
-        Label prompt = new Label("Press SPACE to skip", promptStyle);
+        Label prompt = new Label("Press SPACE to enter level", promptStyle);
         Table topTable = new Table();
         topTable.setFillParent(true);
-        topTable.top().left().add(prompt).pad(20);
+        topTable.top().left().add(prompt).pad(20).size(50f);
         stage.addActor(topTable);
     }
 
@@ -106,10 +106,10 @@ public class LevelPreviewScreen implements Screen {
         Gdx.gl.glClearColor(0.05f, 0.05f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        timer -= delta;
 
 
-        if (timer <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+
+        if ( Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             game.setScreen(GameScreen.fromFilePath(game, mapPath));
         }
 

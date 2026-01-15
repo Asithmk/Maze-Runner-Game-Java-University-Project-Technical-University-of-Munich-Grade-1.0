@@ -26,18 +26,19 @@ public class Key extends StaticGameObject implements Touchable {
      * @param x          : The final x position
      * @param y          : The final y position
      */
-    public Key(GameScreen gameScreen, int x, int y) {
+    public Key(GameScreen gameScreen, int x, int y,KeyType keyType ) {//key type
 
         super(gameScreen, 5, false, x, y);
-        if(x==1&&y==33){
-            this.active=textureRed;
-        }else if(x==35&&y==1){this.active=textureYel;}
-        else if(x==7&&y==38){this.active=texturePurp;}
-        else if(x==2&&y==14){this.active=textureBlu;}
-        else {this.active=textureGau;}
-        if(this.active==textureGau){
-            gameScreen.getHUD().setKeyMode(0);
-        }else {gameScreen.getHUD().setKeyMode(1);}
+        active=switch (keyType) {
+            case Red -> textureRed;
+            case Yellow ->textureYel ;
+            case Blue -> textureBlu;
+            case Purple -> texturePurp;
+            case Green -> null;
+            case Orange -> null;
+            case Gaunlet -> textureGau;
+        };
+
     }
 
     @Override

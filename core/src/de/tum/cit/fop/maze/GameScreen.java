@@ -120,6 +120,8 @@ public class GameScreen implements Screen {
         screen.maxY = screen.generator.maze_height;
         screen.placeGeneratorBatch();
         return screen;
+
+
     }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
@@ -142,7 +144,7 @@ public class GameScreen implements Screen {
                 0
         );
 
-        if (cameraDest == null || !playerPos.equals(cameraDest)) {
+        if (!playerPos.equals(cameraDest)) {
             cameraDest = playerPos;
             cameraOrigin = camera.position.cpy();
             cameraTransition = 0f;

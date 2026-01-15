@@ -40,7 +40,7 @@ public abstract class GameObject {
      * @param initY: Passed to specific constructor
      * @return a new GameObject matching the specified objID
      */
-    public static GameObject fromId(GameScreen gameScreen, int objId, int initX, int initY) {
+    public static GameObject fromId(GameScreen gameScreen, int objId, int initX, int initY,KeyType keyType) {
         switch (objId) {
             case 0:
                 MazeWall wall = new MazeWall(gameScreen,initX,initY);
@@ -54,7 +54,7 @@ public abstract class GameObject {
             case 4:
                 return new Enemy(gameScreen,initX,initY);
             case 5:
-                return new Key(gameScreen,initX,initY);
+                return new Key(gameScreen,initX,initY,keyType);
             case 6:
                 return new Player(gameScreen,initX,initY);
             case 7:

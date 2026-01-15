@@ -279,7 +279,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         int distance = (int)(entryDistanceMap.table.size()*distance_factor);
         int index = rng.nextInt(entryDistanceMap.table.get(distance),entryDistanceMap.table.get(distance+1)); // Pick a random gridPos with this distance
         keyPos = entryDistanceMap.order.get(index);
-        queuedObjects.add(new Key(gameScreen,keyPos.x(),keyPos.y()));
+        queuedObjects.add(new Key(gameScreen,keyPos.x(),keyPos.y(),KeyType.Gaunlet));
 
         Queue<GridPos> front = new LinkedList<>();
         front.add(entryPos);
