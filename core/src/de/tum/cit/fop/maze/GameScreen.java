@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Vector3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -43,6 +44,8 @@ public class GameScreen implements Screen {
     private LeaderboardManager leaderboard;
     private String mapPath;
 
+    // Added to prevent multiple popups for the same achievement
+    private HashSet<String> unlockedPopups = new HashSet<>();
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
@@ -75,7 +78,7 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
-        distanceFont = new BitmapFont();//game.getSkin().getFont("font");
+        distanceFont = new BitmapFont();
         distanceFont.setColor(0.1f, 0.1f, 0.9f, 0.8f);
         pathFont = new BitmapFont();
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
@@ -104,9 +107,7 @@ public class GameScreen implements Screen {
     }
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
-
         GameScreen screen = new GameScreen(game);
-        screen.mapPath = loadPath;
         screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
@@ -176,7 +177,7 @@ public class GameScreen implements Screen {
     }
 
 
-    // Screen interface methods with necessary functionality
+
     @Override
     public void render(float delta) {
         if(Gdx.input.isKeyPressed(Input.Keys.O)) {
@@ -207,7 +208,7 @@ public class GameScreen implements Screen {
 
 
 
-        // Update enemies / other dynamic objects
+
         for (DynamicGameObject dynObj : dynamicObjects) {
             dynObj.tick(delta);
         }
@@ -238,8 +239,8 @@ public class GameScreen implements Screen {
         );
         batch.setColor(1f, 1f, 1f, 1f);
 
-        // Draw background
-        //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
+
+        batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
         if (generator instanceof ShapePlaceMazeGenerator) {
             ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap(0);
             if (map != null) {
@@ -267,18 +268,18 @@ public class GameScreen implements Screen {
                 obj.draw(batch);
             }else
                 batch.draw(
-                    obj.getTexture(0),
-                    obj.getIntX() * Constants.CELL_SIZE,
-                    obj.getIntY() * Constants.CELL_SIZE,
-                    Constants.CELL_SIZE,
-                    Constants.CELL_SIZE
+                        obj.getTexture(0),
+                        obj.getIntX() * Constants.CELL_SIZE,
+                        obj.getIntY() * Constants.CELL_SIZE,
+                        Constants.CELL_SIZE,
+                        Constants.CELL_SIZE
                 );
         }
 
-        // Draw player
+
         if (player != null) player.draw(batch);
 
-        // Draw dynamic objects
+
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
@@ -293,7 +294,7 @@ public class GameScreen implements Screen {
 
             if (!player.hasKey()) {
 
-                                for (StaticGameObject obj : grid.values()) {
+                for (StaticGameObject obj : grid.values()) {
 
                     if (obj.getClass().getSimpleName().equals("Key") || obj instanceof Key) {
                         targetPos = obj.getGridPos();
@@ -334,13 +335,20 @@ public class GameScreen implements Screen {
             heartSpawnTimer = 0;
         }
 
+
+        for (Achievement ach : achievementManager.getAchievements()) {
+            if (ach.unlocked && !unlockedPopups.contains(ach.id)) {
+                unlockedPopups.add(ach.id);
+                hud.showAchievement(ach);
+            }
+        }
+
         if (hud != null) {
             hud.render(delta,player!=null? player.getHealth():0);
 
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
-            hud.render(delta, player != null ? player.getHealth() : 0);
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
@@ -350,15 +358,6 @@ public class GameScreen implements Screen {
             }
         }hud.setunlocked(survivorDone);
 
-        if (player.getHealth() <= 0){
-            gameActive = false;
-            game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
-        }
-
-    }
-
-    public int getCurrentScore() {
-        return (int)gameTime * 10;
     }
 
     @Override
@@ -410,7 +409,7 @@ public class GameScreen implements Screen {
      * @return: Whether the gridPos is empty and can possibly be moved to. Returns false if off map
      */
     public boolean isPosEmpty(GridPos gp) {
-        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
+        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false;
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
             return false;
         }
@@ -463,6 +462,10 @@ public class GameScreen implements Screen {
         activeHeart = null;
     }
 
+    public AchievementManager getAchievementManager() {
+        return achievementManager;
+    }
+
     private void spawnRandomHeart() {
         if (activeHeart != null) return;
 
@@ -481,11 +484,5 @@ public class GameScreen implements Screen {
             }
             attempts++;
         }
-    }public AchievementManager getAchievementManager() {
-        return achievementManager;
     }
-
-
-
-
 }
