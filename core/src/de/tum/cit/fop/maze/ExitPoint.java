@@ -26,8 +26,5 @@ public class ExitPoint extends StaticGameObject {
         return texture;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
 
-    }
 }

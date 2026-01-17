@@ -128,21 +128,21 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     @Override
     public void draw(SpriteBatch batch) {
         if(dead) return;
-        float x = visualPos.x * Constants.CELL_SIZE;
-        float y = visualPos.y * Constants.CELL_SIZE;
+        float x = visualPos.x * FieldManager.CELL_SIZE;
+        float y = visualPos.y * FieldManager.CELL_SIZE;
         TextureRegion frame=getTexture(0);
         if(frame!=null) {
             batch.setColor(1,1,1,1);
 
-        batch.draw(frame,x,y,Constants.CELL_SIZE,Constants.CELL_SIZE);}
+        batch.draw(frame,x,y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);}
        drawHealthBar(batch);
     }
 
     private void drawHealthBar(SpriteBatch batch) {
         float w = 24;
         float h = 2;
-        float x = visualPos.x * Constants.CELL_SIZE + (Constants.CELL_SIZE - w) / 2f;
-        float y = visualPos.y * Constants.CELL_SIZE + Constants.CELL_SIZE + 2;
+        float x = visualPos.x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE - w) / 2f;
+        float y = visualPos.y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE + 2;
         float ratio = Math.max(0f, (float) health / maxHealth);
         batch.setColor(0.3f, 0f, 0f, 1f);
         batch.draw(pixel, x, y, w, h);

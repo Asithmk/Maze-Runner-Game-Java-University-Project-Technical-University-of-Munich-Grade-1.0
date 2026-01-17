@@ -24,10 +24,6 @@ public class Key extends StaticGameObject implements Touchable {
         return texture;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
-
-    }
 
     @Override
     public void touch(DynamicGameObject obj) {

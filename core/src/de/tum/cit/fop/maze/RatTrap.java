@@ -31,10 +31,7 @@ public class RatTrap extends Trap {
         return texture;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
 
-    }
 
     @Override
     public void touch(DynamicGameObject obj) {

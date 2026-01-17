@@ -29,8 +29,5 @@ public class EntryPoint extends StaticGameObject {
         return texture;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
 
-    }
 }

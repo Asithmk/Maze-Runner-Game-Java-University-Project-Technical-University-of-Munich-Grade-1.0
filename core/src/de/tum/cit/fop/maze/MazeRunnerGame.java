@@ -4,11 +4,16 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import com.badlogic.gdx.math.Rectangle;
@@ -36,7 +41,6 @@ public class MazeRunnerGame extends Game {
     private LeaderboardManager leaderboardManager;
     private final PlayerProgression playerProgression = new PlayerProgression();
     private DevConsole console;
-    private boolean showConsole = false;
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
@@ -65,6 +69,7 @@ public class MazeRunnerGame extends Game {
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
         this.fileChooser = fileChooser;
+
     }
 
     /**
@@ -82,14 +87,29 @@ public class MazeRunnerGame extends Game {
         KeyBindings.load();
 
         leaderboardManager = new LeaderboardManager();
-        console = new DevConsole("Console",skin);
+
+        Pixmap pixmap = new Pixmap(1,1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(new Color(0.21f,0.21f,0.2f,0.9f));
+        pixmap.fill();
+
+
+        Texture texture = new Texture(pixmap);
+        NinePatch patch = new NinePatch(texture,0,0,0,0);
+        Window.WindowStyle wStyle = new Window.WindowStyle();
+        wStyle.titleFont = skin.getFont("font");
+        wStyle.titleFontColor = new Color(1f,0,0,1f);
+        wStyle.background = new NinePatchDrawable(patch);
+
+        console = new DevConsole("Console",wStyle,skin);
 
         // Play some background music
         // Background sound
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
-        backgroundMusic.setVolume(0.5f);
+        backgroundMusic.setVolume(0.0f);
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
+
+        FieldManager.init(false);
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -197,6 +217,7 @@ public class MazeRunnerGame extends Game {
     }
 
     public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
+        if (gameScreen == null) return;
         this.setScreen(gameScreen);
         //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
 
@@ -295,16 +316,10 @@ public class MazeRunnerGame extends Game {
         return difficulty;
     }
 
-    public boolean consoleShown() {
-        return showConsole;
-    }
-
     public DevConsole getConsole() {
         return console;
     }
 
-    public void toggleConsole() {
-        showConsole = !showConsole;
-    }
+
 
 }

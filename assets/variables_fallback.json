@@ -1,0 +1,49 @@
+{
+  "type": "GROUP",
+  "mazegenerator": {
+    "type": "GROUP",
+    "density": {
+      "value": 0.25,
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.25,
+      "description": "Regulates the density of the generated maze with 1 being maximal density and 0 an empty maze",
+      "type": "FLOAT"
+    },
+    "wallspershape": {
+      "value": 5.0,
+      "min": 1.0,
+      "max": 100.0,
+      "default": 5.0,
+      "description": "Determining the the relation between total count walls that should be placed and the resulting amount of shapes that should be placed on average to achieve this.",
+      "type": "FLOAT"
+    }
+  },
+  "debug": {
+    "type": "GROUP",
+    "animateGeneration": {
+      "value": 0,
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "Determines if the generation process is slowed down for easier debugging. 0 = false, 1 = true.",
+      "type": "INT"
+    },
+    "showDistance": {
+      "value": 0,
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "description": "Determines what distance map to show. 0 = None, 1 = Entry, 2 = Key, 3 = Entry & Key, 4 = OptimalPath",
+      "type": "INT"
+    },
+    "showPath": {
+      "value": 0,
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "description": "Determines what path to show. 0 = None, 1 = Entry-Key, 2 = Key-Exit, 3 = Entry-Key-Exit",
+      "type": "INT"
+    }
+  }
+}

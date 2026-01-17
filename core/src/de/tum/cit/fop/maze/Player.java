@@ -1,7 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -101,7 +100,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         if (isMoving()) {
             partialDistanceWalked += delta *
-                    (isSprinting ? Constants.SPRINT_SPEED : Constants.WALK_SPEED)
+                    (isSprinting ? FieldManager.SPRINT_SPEED : FieldManager.WALK_SPEED)
                     * speedMultiplier;
 
             if (partialDistanceWalked >= 1.0f) {
@@ -127,13 +126,13 @@ public class Player extends DynamicGameObject implements Sufferable {
         float x = getIntX();
         float y = getIntY();
         if (isMoving()) {
-            x = (-(getIntX()-oldPos.x())*(partialDistanceWalked) + getIntX());
-            y = (-(getIntY()-oldPos.y())*(partialDistanceWalked) + getIntY());
+            x += (-(getIntX()-oldPos.x())*(1-partialDistanceWalked));
+            y += (-(getIntY()-oldPos.y())*(1-partialDistanceWalked));
         }
         batch.draw(
             getTexture(0),
-            x*Constants.CELL_SIZE,
-            y*Constants.CELL_SIZE,
+            x* FieldManager.CELL_SIZE,
+            y* FieldManager.CELL_SIZE,
             36f,
             32f
         );
@@ -191,6 +190,8 @@ public class Player extends DynamicGameObject implements Sufferable {
      * Should be called once per frame, to update the movement direction and status.
      */
     public void handleInputs() {
+        if (gameScreen.consoleShown()) return;
+
         isSprinting = Gdx.input.isKeyPressed(KeyBindings.get("RUN"));
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
@@ -243,8 +244,8 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     @Override
     public void takeDamage(int amount) {
-        damagetimer=flashduration;
         if (shieldTimer > 0) return;
+        damagetimer=flashduration;
 
         int reduction = progression.getSkillTree()
                 .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
@@ -295,13 +296,13 @@ if (!active) {
     public float getInterpolatedX() {
         GridPos oldPos = getOldPos();
 
-        return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
 
     public float getInterpolatedY() {
         GridPos oldPos = getOldPos();
 
-        return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
     public float getShieldTimer() {
         return shieldTimer;

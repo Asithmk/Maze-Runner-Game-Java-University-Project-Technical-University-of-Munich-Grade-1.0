@@ -39,10 +39,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      */
     private final float DIFFICULTY;
 
-    /**
-     * Wall building
-     */
-    private final float DENSITY = 0.25f;
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
     private int MAX_SHAPES_TO_PLACE = 50;
     private final int MAX_TRIES = 10;
@@ -74,6 +70,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      */
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen, float difficulty) {
         super(25,25, seed, gameScreen);
+        /**
+         * Wall building
+         */
+        float DENSITY = FieldManager.getFloatValueFromPath(FieldManager.Field.MazeGeneratorDensity.path);
         MAX_SHAPES_TO_PLACE = (int)(((maze_height-2)*(maze_width-2)) * DENSITY / CELLS_PER_SHAPE_APPROX);
         DIFFICULTY = difficulty;
         addShapes();
@@ -210,7 +210,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     @Override
     public float getEstimatedTime() {
-        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (Constants.SPRINT_SPEED*0.9f);
+        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (FieldManager.SPRINT_SPEED*0.9f);
         return 0f;
     }
 

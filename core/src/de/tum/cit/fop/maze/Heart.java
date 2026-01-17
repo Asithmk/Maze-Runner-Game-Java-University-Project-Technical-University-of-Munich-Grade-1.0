@@ -48,13 +48,13 @@ public class Heart extends StaticGameObject implements Touchable {
         float drawH = currentFrame.getRegionHeight() * scale;
 
 
-        float offX = (Constants.CELL_SIZE - drawW) / 2f;
-        float offY = (Constants.CELL_SIZE - drawH) / 2f;
+        float offX = (FieldManager.CELL_SIZE - drawW) / 2f;
+        float offY = (FieldManager.CELL_SIZE - drawH) / 2f;
 
         batch.draw(
                 currentFrame,
-                getIntX() * Constants.CELL_SIZE + offX,
-                getIntY() * Constants.CELL_SIZE + offY,
+                getIntX() * FieldManager.CELL_SIZE + offX,
+                getIntY() * FieldManager.CELL_SIZE + offY,
                 drawW,
                 drawH
         );
