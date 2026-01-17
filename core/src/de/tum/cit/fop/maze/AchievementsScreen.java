@@ -47,6 +47,7 @@ public class AchievementsScreen implements Screen {
                 game.goToMenu();
             }
         });
+
         root.add(back).width(200).height(50).padBottom(20);
     }
 
@@ -84,7 +85,9 @@ public class AchievementsScreen implements Screen {
 
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
-    @Override public void show() {}
+    @Override public void show() {
+        Gdx.input.setInputProcessor(stage);
+    }
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
