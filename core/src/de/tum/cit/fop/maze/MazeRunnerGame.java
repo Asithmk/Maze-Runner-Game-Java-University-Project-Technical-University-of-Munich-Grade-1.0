@@ -38,6 +38,7 @@ public class MazeRunnerGame extends Game {
     private GameScreen gameScreen;
     private Lobby lobby;
     public Music backgroundMusic;
+    public float soundVolume = 0.5f;
     private LeaderboardManager leaderboardManager;
     private final PlayerProgression playerProgression = new PlayerProgression();
     private DevConsole console;
@@ -49,6 +50,7 @@ public class MazeRunnerGame extends Game {
     private int endlessModeScore = 0;
 
     private final float DIFFICULTY_INCREASE = 0.05f;
+    private float zoom = 0.75f;
 
 
     // Sprite Batch for rendering
@@ -100,7 +102,7 @@ public class MazeRunnerGame extends Game {
         wStyle.titleFontColor = new Color(1f,0,0,1f);
         wStyle.background = new NinePatchDrawable(patch);
 
-        console = new DevConsole("Console",wStyle,skin);
+        console = new DevConsole(this,"Console",wStyle,skin);
 
         // Play some background music
         // Background sound
@@ -110,6 +112,7 @@ public class MazeRunnerGame extends Game {
         backgroundMusic.play();
 
         FieldManager.init(false);
+        FieldManager.game = this;
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -133,13 +136,17 @@ public class MazeRunnerGame extends Game {
      */
 
     public void startLevelFromFile(String path) {
+        zoom = getCurrentZoom();
         disposeAll();
         currentLoadedPath = path;
-        gameScreen = GameScreen.fromFilePath(this,path);
+        gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
         goToGame();
     }
     public void startEndlessMode() {
+        zoom = getCurrentZoom();
+        disposeAll();
+
         currentGameMode = GameMode.ENDLESS;
         difficulty = -DIFFICULTY_INCREASE;
         endlessModeScore = 0;
@@ -147,15 +154,24 @@ public class MazeRunnerGame extends Game {
         nextLevelEndlessMode();
     }
 
+    public float getCurrentZoom() {
+        if (gameScreen != null) {
+            System.out.println(zoom);
+            return gameScreen.getCurrentZoom();
+        }
+        return 0.75f;
+    }
+
     public void nextLevelEndlessMode() {
         disposeAll();
         difficulty += DIFFICULTY_INCREASE;
-        gameScreen = GameScreen.fromMazeGen(this);
+        gameScreen = GameScreen.fromMazeGen(this,zoom);
         gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
         goToGame();
     }
 
     public void levelDone() {
+        zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
@@ -245,10 +261,6 @@ public class MazeRunnerGame extends Game {
             lobby.dispose();
             lobby = null;
         }
-    }
-
-    public void restartGame(){
-        GameScreen gameScreen = GameScreen.fromMazeGen(this);
     }
 
     /**

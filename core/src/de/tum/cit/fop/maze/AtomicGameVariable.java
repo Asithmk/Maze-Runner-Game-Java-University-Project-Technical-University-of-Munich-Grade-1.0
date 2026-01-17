@@ -107,6 +107,10 @@ public class AtomicGameVariable<T> extends GameVariable {
 
     }
 
+    public boolean isDefault() {
+        return (value.equals(defaultValue));
+    }
+
 
 
 

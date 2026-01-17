@@ -33,11 +33,10 @@ public class GameScreen implements Screen {
     private float survivalTimer=0f;
 
     private Texture whitePixelTexture;
-    private ExitPoint exitPoint;
-    private final Texture backgroundTexture;
+    private static final Texture backgroundTexture = new Texture(Gdx.files.internal("img.png"));
     private final OrthographicCamera camera;
-    private final BitmapFont distanceFont;
-    private final BitmapFont pathFont;
+    private static final BitmapFont distanceFont = new BitmapFont();
+    private static final BitmapFont pathFont= new BitmapFont();
     private HUD hud;
     private float gameTime = 0;
     private int previousScore = 0;
@@ -45,8 +44,6 @@ public class GameScreen implements Screen {
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
-
-    InputMultiplexer multiplexer;
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -75,15 +72,12 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
         this.hud = new HUD(this);
-        this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
         this.achievementManager = new AchievementManager();
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.75f;
-        distanceFont = new BitmapFont();//game.getSkin().getFont("font");
         distanceFont.setColor(0.1f, 0.1f, 0.9f, 0.8f);
-        pathFont = new BitmapFont();
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -100,8 +94,9 @@ public class GameScreen implements Screen {
         }
     }
 
-    public static GameScreen fromMazeGen(MazeRunnerGame game) {
+    public static GameScreen fromMazeGen(MazeRunnerGame game, float zoom) {
         GameScreen screen = new GameScreen(game);
+        screen.camera.zoom = zoom;
         screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen,game.getDifficulty());
         screen.maxX = screen.generator.maze_width-1;
         screen.maxY = screen.generator.maze_height-1;
@@ -109,8 +104,9 @@ public class GameScreen implements Screen {
         return screen;
     }
 
-    public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
+    public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom) {
         GameScreen screen = new GameScreen(game);
+        screen.camera.zoom = zoom;
         screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
@@ -129,12 +125,37 @@ public class GameScreen implements Screen {
 
     public void toggleConsole() {
         showConsole = !showConsole;
+        if (showConsole) {
+            Gdx.input.setInputProcessor(null);
+        }
         updateConsole();
     }
 
     public void updateConsole() {
-        game.getConsole().setVisibility(showConsole);
+        game.getConsole().setVisibility(showConsole,this);
 
+    }
+
+    public float getCurrentZoom() {
+        return camera.zoom;
+    }
+
+    public void giveKey() {
+        for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof Key) {
+                removeStaticObjectFromGrid(obj);
+                break;
+            }
+        }
+        player.pickupKey();
+    }
+
+    public void setHealth(float h) throws InvalidValueException {
+        if (player.getMaxHealth() >= h && h >= 0) {
+            player.setHealth(h);
+            return;
+        }
+        throw new InvalidValueException("Player health must be between maxHealth: "+player.getMaxHealth()+" and 0.");
     }
 
     public void updateCameraPos(float delta) {
@@ -223,16 +244,16 @@ public class GameScreen implements Screen {
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.TAB)) {
+        if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE))) {
             toggleConsole();
         }
         //game.getConsole().setVisible(showConsole);
         if (showConsole) {
             delta = 0f;
         }
-        if(Gdx.input.isKeyPressed(Input.Keys.O)) {
+        if(Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
             camera.zoom+=.50f*delta;
-        }if(Gdx.input.isKeyPressed(Input.Keys.I)) {
+        }if(Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
             camera.zoom-=.50f*delta;
         }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -263,8 +284,10 @@ public class GameScreen implements Screen {
 
 
         // Update enemies / other dynamic objects
-        for (DynamicGameObject dynObj : dynamicObjects) {
-            dynObj.tick(delta);
+        if (FieldManager.getIntValueFromPath(FieldManager.Field.TickEntities.path) == 1) {
+            for (DynamicGameObject dynObj : dynamicObjects) {
+                dynObj.tick(delta);
+            }
         }
 
         ScreenUtils.clear(0, 0, 0, 1);
@@ -382,7 +405,7 @@ public class GameScreen implements Screen {
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
-            hud.render(delta, player != null ? player.getHealth() : 0);
+            hud.render(delta, player.getHealth(), player.getMaxHealth());
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
@@ -413,7 +436,7 @@ public class GameScreen implements Screen {
     public int getCurrentScore() {
         if (!won) return previousScore;
         int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
-        System.out.println("--------------\n! Time: "+gameTime+", Score: "+score+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime()+"\n---------------");
+        Gdx.app.log("GAME","Time: "+gameTime+", Score: "+score+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
         return score + previousScore;
     }
     public float getCurrentTime() {
@@ -440,8 +463,9 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         if (hud != null) hud.dispose();
-        backgroundTexture.dispose();
         whitePixelTexture.dispose();
+        lightningZone.dispose();
+
     }
 
     @Override public void show() {
@@ -499,6 +523,18 @@ public class GameScreen implements Screen {
      */
     public boolean isExit(GridPos gp) {
         return grid.containsKey(gp) && grid.get(gp) instanceof ExitPoint;
+    }
+
+    public void teleport(int x, int y) {
+        player.setIntX(x);
+        player.setIntY(y);
+    }
+
+    public void tpExit() {
+        if (generator instanceof ShapePlaceMazeGenerator spmGen) {
+            GridPos dest = spmGen.getKeyPath(1).get(0);
+            teleport(dest.x(),dest.y());
+        }
     }
 
     /**

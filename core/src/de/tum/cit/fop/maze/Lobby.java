@@ -233,7 +233,7 @@ public class Lobby implements Screen {
         restartButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.restartGame();
+                game.replay();
             }
         });
 

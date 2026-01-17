@@ -165,7 +165,7 @@ public class HUD implements Disposable {
         this.corvTimer = 3.0f;
     }
 
-    public void render(float delta, float currentHealth) {
+    public void render(float delta, float currentHealth, float maxHealth) {
         survivorMedalImage.setVisible(isSurvivorUnlocked);
 
         shield.setVisible(hasShield && shieldTimeRemaining > 0.1f);
@@ -186,14 +186,14 @@ public class HUD implements Disposable {
             warningGroup.setVisible(false);
         }
 
-        updateHealthBar(currentHealth);
+        updateHealthBar(currentHealth,maxHealth);
         stage.act(delta);
         stage.draw();
     }
 
-    private void updateHealthBar(float health) {
+    private void updateHealthBar(float health, float maxHealth) {
         healthLabel.setText((int) Math.max(0, health) + "%");
-        healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
+        healthBarFront.setSize((Math.max(0, health) / maxHealth) * BAR_MAX_WIDTH, BAR_HEIGHT);
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);

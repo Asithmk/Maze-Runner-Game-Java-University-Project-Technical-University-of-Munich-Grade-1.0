@@ -45,5 +45,48 @@
       "description": "Determines what path to show. 0 = None, 1 = Entry-Key, 2 = Key-Exit, 3 = Entry-Key-Exit",
       "type": "INT"
     }
+  },
+  "player": {
+    "type": "GROUP",
+    "godMode": {
+      "value": 0,
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "Invincibility. 0 = false, 1 = true.",
+      "type": "INT"
+    },
+    "walkSpeed": {
+      "value": 2.0,
+      "min": 0.001,
+      "max": 10.0,
+      "default": 2.0,
+      "description": "Walking speed of player in cells per second.",
+      "type": "FLOAT"
+    },
+    "sprintSpeed": {
+      "value": 3.0,
+      "min": 0.001,
+      "max": 10.0,
+      "default": 3.0,
+      "description": "Sprinting speed of player in cells per second.",
+      "type": "FLOAT"
+    }
+  },
+  "cheats": {
+    "value": 0,
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "description": "Cheats enabled? 0 = false, 1 = true.",
+    "type": "INT"
+  },
+  "tickEntities": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "description": "Tick entities? 0 = false, 1 = true.",
+    "type": "INT"
   }
 }

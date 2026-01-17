@@ -210,7 +210,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     @Override
     public float getEstimatedTime() {
-        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (FieldManager.SPRINT_SPEED*0.9f);
+        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (FieldManager.getFloatValueFromPath(FieldManager.Field.PlayerSprintSpeed.path)*0.9f);
         return 0f;
     }
 

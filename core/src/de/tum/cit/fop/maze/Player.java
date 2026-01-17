@@ -17,8 +17,8 @@ public class Player extends DynamicGameObject implements Sufferable {
     private Direction facing = Direction.DOWN;
     private float damagetimer =0f;
     private final float flashduration=0.2f;
-    private Sound hurtSound;
-    private Sound heartSound;
+    private static Sound hurtSound = Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
+
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
      */
@@ -38,8 +38,8 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
-    private Sound keys;
-    private Sound Shieldsound;
+    private static final Sound keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
+    private static final Sound Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
     private final PlayerProgression progression = new PlayerProgression();
 
 
@@ -53,10 +53,6 @@ public class Player extends DynamicGameObject implements Sufferable {
     public Player(GameScreen gameScreen, int startX, int startY) {
 
         super(gameScreen, 6, true, startX, startY);
-        hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
-        keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
-        heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
-        Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
 
     }
 
@@ -100,7 +96,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         if (isMoving()) {
             partialDistanceWalked += delta *
-                    (isSprinting ? FieldManager.SPRINT_SPEED : FieldManager.WALK_SPEED)
+                    (FieldManager.getFloatValueFromPath(isSprinting ? FieldManager.Field.PlayerSprintSpeed.path : FieldManager.Field.PlayerWalkSpeed.path))
                     * speedMultiplier;
 
             if (partialDistanceWalked >= 1.0f) {
@@ -150,6 +146,10 @@ public class Player extends DynamicGameObject implements Sufferable {
         return health;
     }
 
+    public float getMaxHealth() {
+        return maxHealth;
+    }
+
     /**
      * Calculates the new position which the player will reach after finishing his movement
      * @return GridPos with coords of new Position
@@ -192,17 +192,17 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void handleInputs() {
         if (gameScreen.consoleShown()) return;
 
-        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get("RUN"));
+        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RUN));
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
 
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("UP"))) { // not holding key anymore, but pressing UP
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.UP))) { // not holding key anymore, but pressing UP
             nextFacing = Direction.UP;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("DOWN"))) { // ..., but pressing DOWN
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.DOWN))) { // ..., but pressing DOWN
             nextFacing = Direction.DOWN;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("LEFT"))) { // ..., but pressing LEFT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.LEFT))) { // ..., but pressing LEFT
             nextFacing = Direction.LEFT;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("RIGHT"))) { // ..., but pressing RIGHT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RIGHT))) { // ..., but pressing RIGHT
             nextFacing = Direction.RIGHT;
         } else {
             nextFacing = Direction.NOWHERE;
@@ -233,7 +233,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void activateShield(float duration) {
                 if (!this.hasShield) {
             if (Shieldsound != null) {
-                Shieldsound.play(1.0f);
+                Shieldsound.play(FieldManager.game.soundVolume);
                 Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
             }
         }
@@ -244,7 +244,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     @Override
     public void takeDamage(int amount) {
-        if (shieldTimer > 0) return;
+        if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
         int reduction = progression.getSkillTree()
@@ -255,7 +255,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         if (health < 0) health = 0;
         if(hurtSound!=null){
-            hurtSound.play();
+            hurtSound.play(FieldManager.game.soundVolume);
         }
         if(gameScreen.getHUD()!=null){
             gameScreen.getHUD().triggerDamageWarning();
@@ -271,9 +271,6 @@ public class Player extends DynamicGameObject implements Sufferable {
         return hasKey;
     }
     public void setHealth(float health){
-        if(heartSound!=null){
-            heartSound.play();
-        }
         this.health = health;
     }
     public boolean hasShield(){
@@ -282,7 +279,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void setShield(boolean active) {
          if (active && !this.hasShield) {
             if (Shieldsound != null) {
-                Shieldsound.play(1.0f);
+                Shieldsound.play(FieldManager.game.soundVolume);
             }
             this.shieldTimer = 10f;
         }

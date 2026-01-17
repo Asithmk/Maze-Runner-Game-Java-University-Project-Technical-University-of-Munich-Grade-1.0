@@ -37,7 +37,7 @@ public abstract class MazeGenerator implements Iterator<GameObject> {
         return 200 + (maze_height+maze_width);
     }
     public float getEstimatedTime() {
-        return (maze_height+maze_width)*4f / FieldManager.SPRINT_SPEED;
+        return (maze_height+maze_width)*4f / FieldManager.getFloatValueFromPath(FieldManager.Field.PlayerWalkSpeed.path);
     }
 
 

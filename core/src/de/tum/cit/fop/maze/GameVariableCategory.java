@@ -35,6 +35,13 @@ public class GameVariableCategory extends GameVariable {
         return out.toString();
     }
 
+    public boolean isDefault() {
+        for (GameVariable var:children.values()) {
+            if (!var.isDefault()) return false;
+        }
+        return true;
+    }
+
 
     @Override
     public GameVariable getVariableAtPath(String fullPath) {

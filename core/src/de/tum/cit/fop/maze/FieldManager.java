@@ -2,7 +2,6 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
@@ -21,6 +20,11 @@ public abstract class FieldManager {
         DebugAnimateGeneration("debug.animateGeneration"),
         DebugShowDistance("debug.showDistance"),
         DebugShowPath("debug.showPath"),
+        PlayerGodMode("player.godMode"),
+        PlayerWalkSpeed("player.walkSpeed"),
+        PlayerSprintSpeed("player.sprintSpeed"),
+        Cheats("cheats"),
+        TickEntities("tickEntities"),
         ;
         final String path;
         Field(String path) {this.path=path;}
@@ -30,8 +34,10 @@ public abstract class FieldManager {
 
     }
 
+    public static MazeRunnerGame game;
 
-    public static FileHandle writeFile;
+
+    private static FileHandle writeFile;
 
     public static GameVariable root;
 
@@ -43,8 +49,8 @@ public abstract class FieldManager {
 
 
     // Player Constants
-    public static final float WALK_SPEED = 2.0f;
-    public static final float SPRINT_SPEED = 3.0f;
+    //public static final float WALK_SPEED = 2.0f;
+   // public static final float SPRINT_SPEED = 3.0f;
 
     public static final float CAM_SPEED = 2.0f;
 
@@ -145,9 +151,10 @@ public abstract class FieldManager {
             return true;
         }
     }
-    public static boolean setVariableValue_FromString(String path, String value) throws InvalidValueException, UnknownVariableException {
+    public static boolean setVariableValue_FromString(String path, String value) throws InvalidValueException, UnknownVariableException, NoPermissionException {
         GameVariable var = root.getVariableAtPath(path);
         if (var == null) throw new UnknownVariableException("Unknown Variable with path: "+path);
+        if (getIntValueFromPath(Field.Cheats.path) == 0 && !path.equals(Field.Cheats.path)) throw new NoPermissionException();
         try {
             switch (var.getType()) {
                 case STRING -> {
@@ -218,6 +225,12 @@ public abstract class FieldManager {
         var.reset();
         save();
         return true;
+    }
+
+    public static boolean isDefault(String path) throws UnknownVariableException {
+        GameVariable var = root.getVariableAtPath(path);
+        if (var == null) throw new UnknownVariableException("Unknown variable at path: "+path);
+        return var.isDefault();
     }
 
 

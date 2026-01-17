@@ -37,6 +37,8 @@ public abstract class GameVariable {
         return key;
     }
 
+    public abstract boolean isDefault();
+
 
     public abstract VarType getType();
 
