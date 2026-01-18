@@ -156,7 +156,6 @@ public class MazeRunnerGame extends Game {
 
     public float getCurrentZoom() {
         if (gameScreen != null) {
-            System.out.println(zoom);
             return gameScreen.getCurrentZoom();
         }
         return 0.75f;
@@ -216,7 +215,6 @@ public class MazeRunnerGame extends Game {
         fileChooser.chooseFile(conf,new NativeFileChooserCallback() {
             @Override
             public void onFileChosen(FileHandle file) {
-                System.out.println("Hi");
                 // Do stuff with file, yay!
             }
 
@@ -232,8 +230,12 @@ public class MazeRunnerGame extends Game {
         });
     }
 
-    public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
-        if (gameScreen == null) return;
+    public boolean hasRunningGame() {
+        return (gameScreen != null && !gameScreen.isGameOver());
+    }
+
+    public void goToGame() {
+        if (!hasRunningGame()) return;
         this.setScreen(gameScreen);
         //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
 

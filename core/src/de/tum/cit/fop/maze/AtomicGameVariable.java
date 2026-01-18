@@ -15,6 +15,16 @@ public class AtomicGameVariable<T> extends GameVariable {
 
     private final String description;
 
+    /**
+     * Leaf in the variable tree
+     * @param value
+     * @param minValue
+     * @param maxValue
+     * @param defaultValue
+     * @param key
+     * @param varPath
+     * @param description
+     */
     public AtomicGameVariable(T value, T minValue, T maxValue, T defaultValue, String key, String varPath, String description) {
         super(key,varPath);
         this.value = value;

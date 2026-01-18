@@ -104,12 +104,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     }
 
 
-    /**
-     * Returns an adjacent gridPos
-     * @param gp: The origin
-     * @param index Chooses the direction. 0<=index<4: Direct neighbors, 4<=index<8: Diagonal neighbors
-     * @return New GridPos Object adjacent to the origin
-     */
+
     public static GridPos getAdjacent(GridPos gp, int index) {
         return gp.neighbor(index);
     }

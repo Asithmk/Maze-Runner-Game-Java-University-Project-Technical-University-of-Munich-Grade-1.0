@@ -14,6 +14,9 @@ import java.util.Locale;
  */
 public abstract class FieldManager {
 
+    /**
+     * All modifiable in-game variables stored in the variable tree
+     */
     public enum Field {
         MazeGeneratorDensity("mazeGenerator.density"),
         MazeGeneratorWallsPerShape("mazeGenerator.wallsPerShape"),
@@ -45,13 +48,6 @@ public abstract class FieldManager {
 
 
     public static final int CELL_SIZE = 32;
-
-
-
-    // Player Constants
-    //public static final float WALK_SPEED = 2.0f;
-   // public static final float SPRINT_SPEED = 3.0f;
-
     public static final float CAM_SPEED = 2.0f;
 
     public static void save() {
@@ -60,6 +56,10 @@ public abstract class FieldManager {
         }
     }
 
+    /**
+     * To guarantee every variable can be accessed later, this method checks if everything works as expected. Should the file, in which the variable tree is stored, be damaged, this method will detect it
+     * @return Whether every variable is existing in the tree
+     */
     public static boolean testVariables() {
         for (Field f : Field.values()) {
             String path = f.path;
@@ -74,7 +74,10 @@ public abstract class FieldManager {
         return true;
     }
 
-
+    /**
+     * Called to initialize the variable tree
+     * @param useOrigin: Whether it should read from the original read-only file
+     */
     public static void init(boolean useOrigin) {
         final String fallBackFile="variables_fallback.json";
         FileHandle readFile;

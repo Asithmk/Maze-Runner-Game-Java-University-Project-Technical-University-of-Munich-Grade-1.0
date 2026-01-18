@@ -35,6 +35,14 @@ public class DevConsole extends Window {
 
     private final Map<String,String> helpMap = new HashMap<>();
 
+
+    /**
+     * The developer console used to enter commands
+     * @param game: MazeRunnerGame Object
+     * @param title: Passed to super
+     * @param wStyle: Passed to super
+     * @param skin: Skin for child ui elements
+     */
     public DevConsole(MazeRunnerGame game, String title, WindowStyle wStyle,Skin skin) {
         super(title, wStyle);
         childSkin = skin;
@@ -53,6 +61,7 @@ public class DevConsole extends Window {
 
     private void setupHelp() {
         helpMap.put("var","""
+                                View and manipulate in-game variables:
                                 var set [path] [value]
                                 var ? [path]
                                 var get [path]
@@ -61,6 +70,9 @@ public class DevConsole extends Window {
         helpMap.put("tp","tp [X] [Y]");
     }
 
+    /**
+     * Add some aliases to make selected commands easier to use
+     */
     private void setupAliases() {
         aliases.put("god","var set player.godmode 1");
         aliases.put("human","var set player.godmode 0");
@@ -69,6 +81,7 @@ public class DevConsole extends Window {
         aliases.put("stoptime","var set tickEntities 0");
         aliases.put("starttime","var set tickEntities 1");
     }
+
 
     private void addCommandToPrevList(String command) {
 
@@ -131,6 +144,11 @@ public class DevConsole extends Window {
 
     }
 
+    /**
+     * Update the console visiblity
+     * @param isVisible: Should be visible from now on?
+     * @param gameScreen: The current GameScreen
+     */
     public void setVisibility(boolean isVisible, GameScreen gameScreen) {
         this.setVisible(isVisible);
         this.gameScreen = gameScreen;
@@ -143,8 +161,6 @@ public class DevConsole extends Window {
             stage.setScrollFocus(scrollPane);
         }
     }
-
-
 
     public void resize(int width, int height) {
         //this.setSize(Gdx.graphics.getWidth()*0.9f,Gdx.graphics.getHeight()*0.3f);
@@ -197,31 +213,12 @@ public class DevConsole extends Window {
     }
 
 
-
-
-
-/*
-object add [ObjectID] [X] [Y]
-object list [ObjectID] [PageNum]
-object remove all [ObjectID]
-object remove at [X] [Y]
-object remove id [UUID]
-
-givekey -> Give all keys needed to exit
-skiplevel -> skip to the next maze (like exiting)
-sethealth [Hearts] -> sets the health of the player
-god -> (enable invincibility) = "var set player.godmode 1"
-human -> disable incincibility = "var set player.godmode 0"
-stoptime -> stops all enemies and the HUD time, only the player can move = "var set player.onlyPlayer 1"
-
-setval [ValueKey] -> Configure game constants and change value in Hashmap
-
-var set [path] [value]
-var ? [path]
-var get [path]
-var reset [path]
-
- */
+    /**
+     * Main method for executing typed commands from the console
+     *
+     * @param command: Command to parse / execute
+     * @return Return message / error
+     */
     private String execCommand(String command) {
         commandIndex = -1;
         currentTypingCommand = "";

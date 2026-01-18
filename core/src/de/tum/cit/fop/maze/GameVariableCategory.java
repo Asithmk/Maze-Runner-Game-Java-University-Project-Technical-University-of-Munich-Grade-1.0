@@ -6,6 +6,9 @@ import com.badlogic.gdx.utils.JsonValue;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Inner node in the variable tree, without value but with children
+ */
 public class GameVariableCategory extends GameVariable {
 
     private Map<String,GameVariable> children;

@@ -38,6 +38,7 @@ public class GameScreen implements Screen {
     private float previousGameTime = 0f;
     private LeaderboardManager leaderboard;
     private boolean won = false;
+    private boolean gameOver = false;
     private LightningZone lightningZone;
 
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
@@ -59,6 +60,8 @@ public class GameScreen implements Screen {
     private float revealCountdown = REVEAL_INTERVAL;
 
     private boolean showConsole = false;
+
+    private Random rng;
 
 
     /**
@@ -96,7 +99,8 @@ public class GameScreen implements Screen {
     public static GameScreen fromMazeGen(MazeRunnerGame game, float zoom) {
         GameScreen screen = new GameScreen(game);
         screen.camera.zoom = zoom;
-        screen.generator = new ShapePlaceMazeGenerator(new Random().nextInt(1000000),screen,game.getDifficulty());
+        screen.rng = new Random();
+        screen.generator = new ShapePlaceMazeGenerator(screen.rng.nextInt(100000),screen,game.getDifficulty());
         screen.maxX = screen.generator.maze_width-1;
         screen.maxY = screen.generator.maze_height-1;
         screen.placeGeneratorBatch();
@@ -106,7 +110,8 @@ public class GameScreen implements Screen {
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom) {
         GameScreen screen = new GameScreen(game);
         screen.camera.zoom = zoom;
-        screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen);
+        screen.rng = new Random();
+        screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
         screen.placeGeneratorBatch();
@@ -451,6 +456,7 @@ public class GameScreen implements Screen {
 
         if (player != null && player.getHealth() <= 0){
             game.levelDone();
+            gameOver = true;
         }
     }
 
@@ -466,7 +472,7 @@ public class GameScreen implements Screen {
     public int getCurrentScore() {
         if (!won) return previousScore;
         int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
-        Gdx.app.log("GAME","Time: "+gameTime+", Score: "+score+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
+
         return score + previousScore;
     }
     public float getCurrentTime() {
@@ -575,6 +581,8 @@ public class GameScreen implements Screen {
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
         onPlayerWin();
         won = true;
+        Gdx.app.log("GAME","Exiting maze: Time: "+gameTime+", Score: "+getCurrentScore()+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
+        gameOver = true;
         game.levelDone();
     }
     public HUD getHUD() {
@@ -619,6 +627,12 @@ public class GameScreen implements Screen {
     public boolean consoleShown() {
         return showConsole;
     }
+
+    public Random getRNG() {
+        return rng;
+    }
+
+    public boolean isGameOver() {return gameOver;}
 
 
 

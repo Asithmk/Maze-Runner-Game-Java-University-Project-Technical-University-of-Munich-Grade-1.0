@@ -7,12 +7,19 @@ import com.badlogic.gdx.utils.JsonValue;
 import java.text.ParseException;
 import java.util.Locale;
 
+
+/**
+ * A general node in the variable tree
+ */
 public abstract class GameVariable {
 
 
     protected final String key;
     protected final String varPath;
 
+    /**
+     * The type of the node indicating which value is stored
+     */
     public enum VarType {
         FLOAT("FLOAT"),
         INT("INT"),
@@ -49,6 +56,15 @@ public abstract class GameVariable {
 
     public abstract JsonValue getJson();
 
+
+    /**
+     * Parser for the variable tree files, works recursively
+     * @param data: The json data to read
+     * @param path: Path of this node
+     * @param key: Key of this node
+     * @return The new GameVariable, read from the jsonData
+     * @throws ParseException
+     */
     public static GameVariable fromJson(JsonValue data, String path, String key) throws ParseException {
         path = path.toLowerCase();
         key = key.toLowerCase();

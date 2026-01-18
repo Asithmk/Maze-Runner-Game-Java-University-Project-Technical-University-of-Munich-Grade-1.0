@@ -47,7 +47,6 @@ public class Attack {
      * @param receiver: The attacked
      */
     public Attack(AttackType attack, float reactTime, float damage, Fighter sender, Fighter receiver) {
-        Gdx.app.setLogLevel(3);
         Gdx.app.debug("FightingSystem",sender.toString()+" starts attack on "+receiver.toString()+ " of type "+attack+" leaving "+reactTime+" seconds to react. "+sender.getComboDescription());
         this.attack = attack;
         this.reactionTime = reactTime;
@@ -119,7 +118,6 @@ public class Attack {
      * @return New reaction time bonus based for this parry
      */
     public float getReactionTimeBonus() {
-        System.out.println("Reacted fast: "+timePassed/reactionTime);
         return ((timePassed)/reactionTime)/3f + 2/3f;
     }
 

@@ -95,7 +95,7 @@ public class Enemy extends Fighter {
         if (manhattan == 1) {
             facePlayer(dx, dy);
             state = EnemyState.ATTACK;
-            startAttack(Attack.AttackType.Swing);
+            startAttack(Attack.AttackType.values()[gameScreen.getRNG().nextInt(4)]);
             return;
         }
 
