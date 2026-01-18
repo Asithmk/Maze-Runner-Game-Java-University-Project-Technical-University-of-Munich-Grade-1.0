@@ -61,6 +61,8 @@ public class Key extends StaticGameObject implements Touchable {
         if(obj instanceof Player player){
             player.pickupKey();
             gameScreen.removeStaticObjectFromGrid(this);
+        }if(active==textureGau){
+            gameScreen.pauseEnemies(5f);
         }
 
     }

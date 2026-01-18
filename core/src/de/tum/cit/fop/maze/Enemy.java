@@ -128,6 +128,9 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
     @Override
     public void draw(SpriteBatch batch) {
+        if (gameScreen.getEnemyPauseTimer() > 0) {
+            batch.setColor(0.5f, 0.5f, 1f, 1f); // Tint blue to show they are "frozen"
+        }
         if(dead) return;
         float x = visualPos.x * Constants.CELL_SIZE;
         float y = visualPos.y * Constants.CELL_SIZE;

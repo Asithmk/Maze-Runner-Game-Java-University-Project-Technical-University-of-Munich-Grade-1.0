@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
+
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
  * It handles the game logic and rendering of the game elements.
@@ -29,6 +30,7 @@ public class GameScreen implements Screen {
     private float heartSpawnTimer = 0f;
     private final float HEART_SPAWN_INTERVAL = 1f; // New heart every 15s
     private Heart activeHeart = null;
+    private float enemyPauseTimer = 0f;
     private AchievementManager  achievementManager;
     private float survivalTimer=0f;
     private com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
@@ -118,9 +120,9 @@ public class GameScreen implements Screen {
         KeyType levelKey = switch (loadPath) {
             case "maps/level-1.properties" -> KeyType.Gaunlet;
             case "maps/level-2.properties" -> KeyType.Red;
-            case "maps/level-3.properties" -> KeyType.Blue;
-            case "maps/level-4.properties" -> KeyType.Gaunlet;
-            case "maps/level-5.properties" -> KeyType.Green;
+            case "maps/level-3.properties" -> KeyType.Yellow;
+            case "maps/level-4.properties" -> KeyType.Purple;
+            case "maps/level-5.properties" -> KeyType.Blue;
             default -> KeyType.Gaunlet;
 
         };
@@ -230,12 +232,8 @@ public class GameScreen implements Screen {
                 placeGeneratorBatch();
             }
         }
-
-
-
-
-        for (DynamicGameObject dynObj : dynamicObjects) {
-            dynObj.tick(delta);
+        if(enemyPauseTimer>0){
+            enemyPauseTimer-=delta;
         }
 
         ScreenUtils.clear(0, 0, 0, 1);
@@ -264,6 +262,7 @@ public class GameScreen implements Screen {
                 (maxY + 1) * Constants.CELL_SIZE
         );
         batch.setColor(1f, 1f, 1f, 1f);
+
 
 
         if (generator instanceof ShapePlaceMazeGenerator) {
@@ -308,6 +307,7 @@ public class GameScreen implements Screen {
 
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
+                if(enemyPauseTimer<=0){dynObj.tick(delta);}
                 ((Enemy) dynObj).draw(batch);
             }
         }if (deathEffectStarted) {
@@ -346,6 +346,7 @@ public class GameScreen implements Screen {
                     }
                 }
             }
+
 
             if (targetPos != null) {
                 float targetCenterX = targetPos.x() * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
@@ -535,5 +536,13 @@ public class GameScreen implements Screen {
             }
             attempts++;
         }
+    }
+
+    public void pauseEnemies(float duration) {
+        this.enemyPauseTimer=duration;
+
+    }
+    public float getEnemyPauseTimer() {
+        return enemyPauseTimer;
     }
 }
