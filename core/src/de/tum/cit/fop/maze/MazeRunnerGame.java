@@ -130,8 +130,6 @@ public class MazeRunnerGame extends Game {
 
     public void levelDone() {
         if (gameScreen.hasWon()) {
-            int earnedXP = gameScreen.calculateXP();
-            playerProgression.addXP(earnedXP);
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
                 endlessModeScore = gameScreen.getCurrentScore();
