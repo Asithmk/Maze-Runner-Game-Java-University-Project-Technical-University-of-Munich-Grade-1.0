@@ -44,6 +44,8 @@ public class GameScreen implements Screen {
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
+    private final PlayerProgression progression;
+    private boolean xpGranted = false;
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -73,6 +75,7 @@ public class GameScreen implements Screen {
         this.hud = new HUD(this);
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
         this.achievementManager = new AchievementManager();
+        this.progression = game.getPlayerProgression();
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -472,6 +475,12 @@ public class GameScreen implements Screen {
      * Called when exiting the maze i.e. after collecting the key and walking to the exit
      */
     public void exitMaze() {
+        if(!xpGranted){
+            int earnedXP = calculateXP();
+            progression.addXP(earnedXP);
+            xpGranted = true;
+        }
+
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
         onPlayerWin();
         won = true;
@@ -516,7 +525,14 @@ public class GameScreen implements Screen {
 
     public boolean hasWon() { return won;}
 
+    public int calculateXP(){
+        int baseXP = 100;
+        int timeBonus = Math.max(0, (int)(300 - getCurrentTime()));
+        int scoreBonus = getCurrentScore()/10;
+        return baseXP + timeBonus + scoreBonus;
+    }
 
-
-
+    public PlayerProgression getPlayerProgression() {
+        return progression;
+    }
 }

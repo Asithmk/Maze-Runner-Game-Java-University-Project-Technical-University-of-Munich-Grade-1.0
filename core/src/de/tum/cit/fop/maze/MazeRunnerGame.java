@@ -31,7 +31,7 @@ public class MazeRunnerGame extends Game {
     private Lobby lobby;
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
-    private final PlayerProgression playerProgression = new PlayerProgression();
+    private PlayerProgression playerProgression;
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
@@ -74,6 +74,8 @@ public class MazeRunnerGame extends Game {
         KeyBindings.load();
 
         leaderboardManager = new LeaderboardManager();
+
+        playerProgression = PlayerProgression.load();
 
         // Play some background music
         // Background sound
@@ -128,6 +130,8 @@ public class MazeRunnerGame extends Game {
 
     public void levelDone() {
         if (gameScreen.hasWon()) {
+            int earnedXP = gameScreen.calculateXP();
+            playerProgression.addXP(earnedXP);
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
                 endlessModeScore = gameScreen.getCurrentScore();
@@ -176,6 +180,10 @@ public class MazeRunnerGame extends Game {
             menuScreen.dispose();
             menuScreen = null;
         }
+    }
+
+    public boolean hasActiveGame(){
+        return gameScreen != null;
     }
 
     public void goToSettings(){

@@ -1,7 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -32,8 +31,9 @@ public class Player extends DynamicGameObject implements Sufferable {
     private boolean isSprinting = false;
     private boolean hasShield=false;
 
-    private float health = 100f;
-    private final float maxHealth = 100f;
+    private float health;
+    private float maxHealth;
+
     private boolean hasKey = false;
 
     private float speedMultiplier = 1.0f;
@@ -41,7 +41,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float shieldTimer = 0f;
     private Sound keys;
     private Sound Shieldsound;
-    private final PlayerProgression progression = new PlayerProgression();
+    private final PlayerProgression progression;
 
 
 
@@ -52,13 +52,22 @@ public class Player extends DynamicGameObject implements Sufferable {
      * @param startY: the initial y position
      */
     public Player(GameScreen gameScreen, int startX, int startY) {
-
         super(gameScreen, 6, true, startX, startY);
+        this.progression = gameScreen.getPlayerProgression();
+
         hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
         keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
         heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
         Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
 
+        recalculateStats();
+        health = maxHealth;
+    }
+
+    private void recalculateStats() {
+        int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
+        maxHealth = 100f + healthLevel * 20f;
+        health = Math.min(health, maxHealth);
     }
 
     /**
@@ -88,11 +97,19 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void tick(float delta) {
         if (shieldTimer > 0) {
             shieldTimer -= delta;
-            hasShield = true;}else hasShield = false;
-        if(damagetimer>0){damagetimer-=delta;}
+            hasShield = true;
+        }
+        else {
+            hasShield = false;
+        }
+        if(damagetimer>0){
+            damagetimer-=delta;
+        }
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
-            if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
+            if (speedBoostTimer <= 0) {
+                speedMultiplier = 1.0f;
+            }
         }
 
         if (shieldTimer > 0) {
@@ -100,9 +117,9 @@ public class Player extends DynamicGameObject implements Sufferable {
         }
 
         if (isMoving()) {
-            partialDistanceWalked += delta *
-                    (isSprinting ? Constants.SPRINT_SPEED : Constants.WALK_SPEED)
-                    * speedMultiplier;
+            float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
+            float baseSpeed = isSprinting ? Constants.SPRINT_SPEED : Constants.WALK_SPEED;
+            partialDistanceWalked += delta * baseSpeed * speedBonus * speedMultiplier;
 
             if (partialDistanceWalked >= 1.0f) {
                 partialDistanceWalked = 0.0f;
@@ -112,8 +129,6 @@ public class Player extends DynamicGameObject implements Sufferable {
                 gameScreen.touchAt(newPos, this);
             }
         }
-        float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED_BOOST) * 0.1f;
-        speedMultiplier *= speedBonus;
 
     }
 
@@ -204,17 +219,21 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     public void activateSpeedBoost(float multiplier, float duration) {
+        int level = progression.getSkillTree().getLevel(SkillType.POWERUP_TIME);
         speedMultiplier = multiplier;
-        speedBoostTimer = duration;
+        speedBoostTimer = duration + level * 1.5f;
+
     }
 
-    public void activateShield(float duration) {
-                if (!this.hasShield) {
+    public void activateShield(float baseDuration) {
+        if (!this.hasShield) {
             if (Shieldsound != null) {
                 Shieldsound.play(1.0f);
                 Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
             }
         }
+        int level = progression.getSkillTree().getLevel(SkillType.SHIELD_TIME);
+        float duration = baseDuration + level * 2f;
         this.shieldTimer = duration;
         this.hasShield = true;
     }
@@ -287,6 +306,10 @@ if (!active) {
     }
     public float getSpeedBoostTimer() {
         return Math.max(0, speedBoostTimer);
+    }
+
+    private float getMaxHealth(){
+        return 100f + progression.getSkillTree().getLevel(SkillType.MAX_HEALTH) * 20f;
     }
 
 }

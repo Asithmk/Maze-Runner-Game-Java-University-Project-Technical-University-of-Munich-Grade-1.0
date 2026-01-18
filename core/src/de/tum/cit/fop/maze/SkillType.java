@@ -1,7 +1,9 @@
 package de.tum.cit.fop.maze;
 
 public enum SkillType {
-    EXTRA_MAX_HEALTH,
-    SPEED_BOOST,
+    MAX_HEALTH,
+    SPEED,
+    SHIELD_TIME,
+    POWERUP_TIME,
     DAMAGE_REDUCTION
 }
