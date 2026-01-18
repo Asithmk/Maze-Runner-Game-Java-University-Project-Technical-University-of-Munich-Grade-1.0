@@ -2,37 +2,69 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Scaling;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import java.util.ArrayList;
 
 public class MapSelection implements Screen {
+
     private MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
     private ArrayList<String> maps;
     private Lobby lobby;
 
+
+    private Texture backgroundTexture;
+    private Image backgroundImage;
+
+
+    private Texture overlayTexture;
+    private Image overlayImage;
+
     public MapSelection(MazeRunnerGame game) {
         this.game = game;
         this.maps = new ArrayList<>();
         this.lobby = new Lobby(game);
     }
+
     @Override
     public void show() {
-        stage = new Stage();
+        stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
         skin = lobby.getSkin();
+
+
+        backgroundTexture = new Texture(Gdx.files.internal("MapSelectionBackground.png"));
+        backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setFillParent(true);
+        backgroundImage.setScaling(Scaling.fill);
+        stage.addActor(backgroundImage);
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0, 0, 0, 0.45f); // 45% darkness
+        pixmap.fill();
+
+        overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
+
 
         Table table = new Table();
         table.setFillParent(true);
@@ -55,47 +87,55 @@ public class MapSelection implements Screen {
         table.add(level4).width(200).height(50).padBottom(10).row();
         table.add(level5).width(200).height(50).padBottom(30).row();
         table.add(survivalMode).width(200).height(50).padBottom(50).row();
-        table.add(backButton).width(50).height(25).padBottom(10).row();
+        table.add(backButton).width(80).height(30).padBottom(10).row();
 
-        level1.addListener(new ClickListener(){
+
+        level1.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startLevelFromFile("maps/level-1.properties");
             }
         });
 
-        level2.addListener(new ClickListener(){
+        level2.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startLevelFromFile("maps/level-2.properties");
             }
         });
 
-        level3.addListener(new ClickListener(){
+        level3.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startLevelFromFile("maps/level-3.properties");
             }
         });
 
-        level4.addListener(new ClickListener(){
+        level4.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startLevelFromFile("maps/level-4.properties");
             }
         });
 
-        level5.addListener(new ClickListener(){
+        level5.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startLevelFromFile("maps/level-5.properties");
             }
         });
 
-        backButton.addListener(new ClickListener(){
+        survivalMode.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.goToLobby();
+                game.startEndlessMode();
             }
         });
 
-        survivalMode.addListener(new ClickListener(){
+        backButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.startEndlessMode();
+                game.goToLobby();
             }
         });
 
@@ -104,7 +144,7 @@ public class MapSelection implements Screen {
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.1f, 0.1f, 0.2f, 1);
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act(delta);
@@ -117,14 +157,10 @@ public class MapSelection implements Screen {
     }
 
     @Override
-    public void pause() {
-
-    }
+    public void pause() {}
 
     @Override
-    public void resume() {
-
-    }
+    public void resume() {}
 
     @Override
     public void hide() {
@@ -134,5 +170,7 @@ public class MapSelection implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
+        backgroundTexture.dispose();
+        overlayTexture.dispose();
     }
 }
