@@ -6,10 +6,12 @@ import com.badlogic.gdx.files.FileHandle;
 public class SimpleFileMazeGenerator extends MazeGenerator {
 
     private final String loadPath;
+    private final KeyType levelKey;
 
-    public SimpleFileMazeGenerator(String loadPath, long seed, GameScreen gameScreen) {
+    public SimpleFileMazeGenerator(String loadPath, long seed, GameScreen gameScreen, KeyType levelKey) {
         super(-1, -1, seed, gameScreen);
         this.loadPath = loadPath;
+        this.levelKey = levelKey;
         readFromFile();
     }
 
@@ -41,7 +43,7 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
             if (gPos.x() > maze_width) maze_width = gPos.x();
             if (gPos.y() > maze_height) maze_height = gPos.y();
 
-            GameObject obj = GameObject.fromId(gameScreen, id, gPos.x(), gPos.y(),KeyType.Gaunlet);
+            GameObject obj = GameObject.fromId(gameScreen, id, gPos.x(), gPos.y(),this.levelKey);
             if (obj == null) continue;
             queuedObjects.add(obj);
             if (obj instanceof EntryPoint) {

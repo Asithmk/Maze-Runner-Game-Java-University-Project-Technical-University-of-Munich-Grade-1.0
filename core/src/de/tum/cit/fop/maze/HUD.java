@@ -249,8 +249,8 @@ public class HUD implements Disposable {
         stage.getViewport().update(width, height, true);
     }
 
-    public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("%s: %d / %d", currentKeyName, keysCollected, totalKeys));
+    public void updateKeys(int keysCollected) {
+        keysLabel.setText(String.format("%s: %d", currentKeyName, keysCollected));
     }
 
     public void updateExitDirection(float angle) {

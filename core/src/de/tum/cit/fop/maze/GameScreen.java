@@ -115,10 +115,20 @@ public class GameScreen implements Screen {
 
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath) {
         GameScreen screen = new GameScreen(game);
-        screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen);
+        KeyType levelKey = switch (loadPath) {
+            case "maps/level-1.properties" -> KeyType.Gaunlet;
+            case "maps/level-2.properties" -> KeyType.Red;
+            case "maps/level-3.properties" -> KeyType.Blue;
+            case "maps/level-4.properties" -> KeyType.Gaunlet;
+            case "maps/level-5.properties" -> KeyType.Green;
+            default -> KeyType.Gaunlet;
+
+        };
+        screen.generator = new SimpleFileMazeGenerator(loadPath,new Random().nextInt(1000000),screen,levelKey);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
         screen.placeGeneratorBatch();
+
         return screen;
 
 
@@ -367,7 +377,7 @@ public class GameScreen implements Screen {
 
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
-            hud.updateKeys(player.hasKey() ? 1:0, 1);
+            hud.updateKeys(player.hasKey() ? 1:0);
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
