@@ -4,34 +4,64 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class GameOverScreen implements Screen {
+
     private final MazeRunnerGame game;
     private final int survivalTime;
     private final int score;
     private Lobby lobby;
+
     private Stage stage;
+
+
+    private Texture backgroundTexture;
+    private Image backgroundImage;
+    private Texture overlayTexture;
+    private Image overlayImage;
 
     public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
-        this.survivalTime = (int)gameScreen.getCurrentTime();
+        this.survivalTime = (int) gameScreen.getCurrentTime();
         this.score = gameScreen.getCurrentScore();
         this.lobby = new Lobby(game);
     }
 
-
     @Override
     public void show() {
-        stage = new Stage();
+        stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
+
+
+        backgroundTexture = new Texture(Gdx.files.internal("GameOver.png"));
+        backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0, 0, 0, 0.45f);
+        pixmap.fill();
+
+        overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
+
+
         Table mainTable = new Table();
         mainTable.setFillParent(true);
+
         Skin skin = lobby.getSkin();
 
         Label title = new Label("GAME OVER", game.getSkin(), "title");
@@ -40,60 +70,71 @@ public class GameOverScreen implements Screen {
         mainTable.add(title).padBottom(50).row();
 
         BitmapFont font = new BitmapFont();
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label subtitle = new Label("Thanos died! The Infinity Stone was not retrieved", new Label.LabelStyle(font, Color.WHITE));
+        font.getRegion().getTexture()
+                .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+
+        Label subtitle = new Label(
+                "Thanos died! The Infinity Stone was not retrieved",
+                new Label.LabelStyle(font, Color.WHITE)
+        );
         subtitle.setFontScale(1.5f);
         mainTable.add(subtitle).padBottom(30).row();
 
-        String timeString = "Survived Time: " + formatTime(survivalTime);
-        Label timeLabel = new Label(timeString, new Label.LabelStyle(font, Color.WHITE));
+        Label timeLabel = new Label(
+                "Survived Time: " + formatTime(survivalTime),
+                new Label.LabelStyle(font, Color.WHITE)
+        );
         timeLabel.setFontScale(1.5f);
         mainTable.add(timeLabel).padBottom(10).row();
 
-        String scoreString = "Score: " + score;
-        Label scoreLabel = new Label(scoreString, new Label.LabelStyle(font, Color.WHITE));
+        Label scoreLabel = new Label(
+                "Score: " + score,
+                new Label.LabelStyle(font, Color.WHITE)
+        );
         scoreLabel.setFontScale(1.5f);
         mainTable.add(scoreLabel).padBottom(10).row();
 
         TextField nameTextField = new TextField("", game.getSkin());
         nameTextField.setMaxLength(10);
         nameTextField.setMessageText("Enter name");
-        nameTextField.setSize(30, 10);
 
         TextButton submitButton = new TextButton("Submit", skin);
         submitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (submitButton.isDisabled()){
-                    return;
-                }
+                if (submitButton.isDisabled()) return;
+
                 String playerName = nameTextField.getText().trim();
-                if(playerName.isEmpty()){
-                    playerName = "Player";
-                }
-                game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                if (playerName.isEmpty()) playerName = "Player";
+
+                game.getLeaderboardManager()
+                        .addScore(playerName, survivalTime, score);
+
                 submitButton.setDisabled(true);
                 nameTextField.setDisabled(true);
             }
         });
 
         TextButton playAgainButton = new TextButton("Retry", skin);
-        playAgainButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
+        playAgainButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
                 game.replay();
             }
         });
 
         TextButton mapsButton = new TextButton("Maps", skin);
-        mapsButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
+        mapsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new MapSelection(game));
             }
         });
 
         TextButton lobbyButton = new TextButton("Lobby", skin);
-        lobbyButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
+        lobbyButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new Lobby(game));
             }
         });
@@ -110,40 +151,30 @@ public class GameOverScreen implements Screen {
         stage.addActor(mainTable);
     }
 
-    public void render(float delta){
-        Gdx.gl.glClearColor(0.1f, 0.1f, 0.2f, 1);
+    @Override
+    public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         stage.act(delta);
         stage.draw();
     }
 
     @Override
     public void resize(int width, int height) {
-
+        stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void pause() {
-
-    }
-
-    @Override
-    public void resume() {
-
-    }
-
-    @Override
-    public void hide() {
-
-    }
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
 
     @Override
     public void dispose() {
-
+        stage.dispose();
+        backgroundTexture.dispose();
+        overlayTexture.dispose();
     }
 
-    private  String formatTime(long seconds){
+    private String formatTime(long seconds) {
         long minutes = seconds / 60;
         long secs = seconds % 60;
         return String.format("%02d:%02d", minutes, secs);

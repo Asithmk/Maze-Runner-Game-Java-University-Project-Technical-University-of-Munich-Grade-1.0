@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -17,101 +18,129 @@ public class VictoryScreen implements Screen {
     private final int score;
     private Lobby lobby;
     private Stage stage;
+    private Texture backgroundTexture;
+    private Texture overlayTexture;
 
     public VictoryScreen(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
-        this.survivalTime = (int)gameScreen.getCurrentTime();
+        this.survivalTime = (int) gameScreen.getCurrentTime();
         this.score = gameScreen.getCurrentScore();
         this.lobby = new Lobby(game);
     }
-
 
     @Override
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
+
+
+        backgroundTexture = new Texture(Gdx.files.internal("VictoryBg.png"));
+        Image backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        stage.addActor(backgroundImage);
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0, 0, 0, 0.50f);
+        pixmap.fill();
+        overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        Image overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
+
+
         Table mainTable = new Table();
         mainTable.setFillParent(true);
         Skin skin = lobby.getSkin();
+
 
         Label title = new Label("VICTORY", game.getSkin(), "title");
         title.setFontScale(0.6f);
         title.setColor(Color.GOLD);
         mainTable.add(title).padBottom(50).row();
 
+
         BitmapFont font = new BitmapFont();
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label subtitle = new Label("Thanos Escaped the Maze and successfully collected the Infinity Stone", new Label.LabelStyle(font, Color.WHITE));
+        Label subtitle = new Label(
+                "Thanos Escaped the Maze and successfully collected the Infinity Stone",
+                new Label.LabelStyle(font, Color.WHITE)
+        );
         subtitle.setFontScale(1.5f);
         mainTable.add(subtitle).padBottom(30).row();
+
 
         String timeString = "Time: " + formatTime(survivalTime);
         Label timeLabel = new Label(timeString, new Label.LabelStyle(font, Color.WHITE));
         timeLabel.setFontScale(1.5f);
         mainTable.add(timeLabel).padBottom(10).row();
 
+
         String scoreString = "Score: " + score;
         Label scoreLabel = new Label(scoreString, new Label.LabelStyle(font, Color.WHITE));
         scoreLabel.setFontScale(1.5f);
         mainTable.add(scoreLabel).padBottom(10).row();
 
+
         TextField nameTextField = new TextField("", game.getSkin());
         nameTextField.setMaxLength(10);
         nameTextField.setMessageText("Enter name");
-        nameTextField.setSize(30, 10);
+        mainTable.add(nameTextField).width(300).padBottom(10).row();
+
 
         TextButton submitButton = new TextButton("Submit", skin);
         submitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (submitButton.isDisabled()){
-                    return;
-                }
+                if (submitButton.isDisabled()) return;
+
                 String playerName = nameTextField.getText().trim();
-                if(playerName.isEmpty()){
-                    playerName = "Player";
-                }
+                if (playerName.isEmpty()) playerName = "Player";
+
                 game.getLeaderboardManager().addScore(playerName, survivalTime, score);
                 submitButton.setDisabled(true);
                 nameTextField.setDisabled(true);
             }
         });
+        mainTable.add(submitButton).width(75).height(20).padBottom(50).row();
 
-        TextButton playAgainButton = new TextButton("Play Again", skin);
-        playAgainButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
-                game.replay();
-            }
-        });
-
-        TextButton mapsButton = new TextButton("Maps", skin);
-        mapsButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
-                game.setScreen(new MapSelection(game));
-            }
-        });
-
-        TextButton lobbyButton = new TextButton("Lobby", skin);
-        lobbyButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
-                game.setScreen(new Lobby(game));
-            }
-        });
 
         float buttonWidth = 150;
         float buttonHeight = 50;
 
-        mainTable.add(nameTextField).width(300).padBottom(10).row();
-        mainTable.add(submitButton).width(75).height(20).padBottom(50).row();
+        TextButton playAgainButton = new TextButton("Play Again", skin);
+        playAgainButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                game.replay();
+            }
+        });
         mainTable.add(playAgainButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
+
+        TextButton mapsButton = new TextButton("Maps", skin);
+        mapsButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new MapSelection(game));
+            }
+        });
         mainTable.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
+
+        TextButton lobbyButton = new TextButton("Lobby", skin);
+        lobbyButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new Lobby(game));
+            }
+        });
         mainTable.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
+
 
         stage.addActor(mainTable);
     }
 
-    public void render(float delta){
-        Gdx.gl.glClearColor(0.1f, 0.1f, 0.2f, 1);
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act(delta);
@@ -120,30 +149,26 @@ public class VictoryScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-
+        stage.getViewport().update(width, height, true);
     }
 
     @Override
-    public void pause() {
-
-    }
+    public void pause() {}
 
     @Override
-    public void resume() {
-
-    }
+    public void resume() {}
 
     @Override
-    public void hide() {
-
-    }
+    public void hide() {}
 
     @Override
     public void dispose() {
-
+        stage.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
+        if (overlayTexture != null) overlayTexture.dispose();
     }
 
-    private  String formatTime(long seconds){
+    private String formatTime(long seconds) {
         long minutes = seconds / 60;
         long secs = seconds % 60;
         return String.format("%02d:%02d", minutes, secs);
