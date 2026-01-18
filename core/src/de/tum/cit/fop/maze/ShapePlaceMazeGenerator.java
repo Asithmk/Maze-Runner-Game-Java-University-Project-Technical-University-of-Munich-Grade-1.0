@@ -439,7 +439,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,1,num_traps);
         for (int c = 0; c<num_traps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
-            queuedObjects.add(new RatTrap(gameScreen,gp.x(),gp.y()));
+            queuedObjects.add(new IronManShieldTrap(gameScreen,gp.x(),gp.y()));
         }
     }
 

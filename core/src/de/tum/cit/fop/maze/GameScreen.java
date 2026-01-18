@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -44,6 +45,8 @@ public class GameScreen implements Screen {
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
+    private com.badlogic.gdx.graphics.g2d.ParticleEffect beamEffectTemplate;
+    private final ArrayList<com.badlogic.gdx.graphics.g2d.ParticleEffect> activeEffects = new ArrayList<>();
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -61,6 +64,7 @@ public class GameScreen implements Screen {
     private final float REVEAL_INTERVAL = 0.1f;
     private float revealCountdown = REVEAL_INTERVAL;
     private final boolean ANIMATE_GENERATION = false;
+    private Sprite whitePixelSprite;
 
 
     /**
@@ -86,6 +90,13 @@ public class GameScreen implements Screen {
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
         whitePixelTexture = new Texture(pixmap);
+        whitePixelSprite = new Sprite(whitePixelTexture);
+        beamEffectTemplate = new com.badlogic.gdx.graphics.g2d.ParticleEffect();
+        beamEffectTemplate.load(Gdx.files.internal("beam.p"), Gdx.files.internal(""));
+        for (com.badlogic.gdx.graphics.g2d.ParticleEmitter emitter : beamEffectTemplate.getEmitters()) {
+            emitter.getSprites().clear();
+            emitter.getSprites().add(whitePixelSprite);
+        }
         pixmap.dispose();
     }
 
@@ -261,6 +272,12 @@ public class GameScreen implements Screen {
                     c++;
                 }
             }
+        }for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof IronManShieldTrap) {
+                ((IronManShieldTrap) obj).update(delta);
+            }
+        }if (player != null) {
+            touchAt(player.getGridPos(), player);
         }
 
         for (StaticGameObject obj : grid.values()) {
@@ -301,6 +318,21 @@ public class GameScreen implements Screen {
         if(lightningZone != null){
             lightningZone.draw(batch);
         }
+
+        for (int i = activeEffects.size() - 1; i >= 0; i--) {
+            com.badlogic.gdx.graphics.g2d.ParticleEffect effect = activeEffects.get(i);
+
+
+            effect.update(delta);
+            effect.draw(batch);
+
+
+            if (effect.isComplete()) {
+                effect.dispose();
+                activeEffects.remove(i);
+            }
+        }
+
 
         batch.end();
 
@@ -411,6 +443,11 @@ public class GameScreen implements Screen {
         if (hud != null) hud.dispose();
         backgroundTexture.dispose();
         whitePixelTexture.dispose();
+        if (beamEffectTemplate != null) beamEffectTemplate.dispose();
+        for (com.badlogic.gdx.graphics.g2d.ParticleEffect effect : activeEffects) {
+            effect.dispose();
+        }
+        activeEffects.clear();
     }
 
     @Override public void show() {
@@ -515,8 +552,21 @@ public class GameScreen implements Screen {
     }
 
     public boolean hasWon() { return won;}
+    public void spawnWhiteBeam(int x, int y) {
+
+        com.badlogic.gdx.graphics.g2d.ParticleEffect effect = new com.badlogic.gdx.graphics.g2d.ParticleEffect(beamEffectTemplate);
+
+        effect.setPosition(
+                x * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f),
+                y * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f)
+        );
+
+        effect.start();
+        activeEffects.add(effect);
+    }
 
 
-
-
+    public Player getPlayer() {
+        return this.player;
+    }
 }
