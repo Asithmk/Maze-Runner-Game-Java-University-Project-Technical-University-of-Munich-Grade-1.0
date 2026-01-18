@@ -8,6 +8,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+
+
+
 public class AchievementsScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
@@ -47,6 +50,7 @@ public class AchievementsScreen implements Screen {
                 game.goToMenu();
             }
         });
+
         root.add(back).width(200).height(50).padBottom(20);
     }
 
@@ -84,7 +88,9 @@ public class AchievementsScreen implements Screen {
 
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
-    @Override public void show() {}
+    @Override public void show() {
+        Gdx.input.setInputProcessor(stage);
+    }
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
