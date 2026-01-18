@@ -1,15 +1,19 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
+import java.util.LinkedList;
+import java.util.List;
+
 /**
  * The controllable character which has to find keys, evade / fight enemies and conquer the game!
  */
-public class Player extends DynamicGameObject implements Sufferable {
+public class Player extends Fighter {
 
     /**
      * The current direction the player is facing. If the player is walking, this is the direction they are walking towards
@@ -41,6 +45,10 @@ public class Player extends DynamicGameObject implements Sufferable {
     private static final Sound keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
     private static final Sound Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
     private final PlayerProgression progression = new PlayerProgression();
+
+    private Attack.AttackType parryBuffer;
+
+
 
 
 
@@ -81,6 +89,7 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void tick(float delta) {
+        super.tick(delta);
         if (shieldTimer > 0) {
             shieldTimer -= delta;
             hasShield = true;}else hasShield = false;
@@ -185,6 +194,67 @@ public class Player extends DynamicGameObject implements Sufferable {
         };
         return new GridPos(newX,newY);
     }
+
+    public int attackKeyCodeFromAttackType(Attack.AttackType type) {
+        return switch(type) {
+            case Slay -> Input.Keys.Q;
+            case Stab -> Input.Keys.W;
+            case Swing -> Input.Keys.E;
+            case Throw -> Input.Keys.R;
+        };
+    }
+
+    public int parryKeyCodeFromAttackType(Attack.AttackType type) {
+        return switch(type) {
+            case Slay -> Input.Keys.A;
+            case Stab -> Input.Keys.S;
+            case Swing -> Input.Keys.D;
+            case Throw -> Input.Keys.F;
+        };
+    }
+
+
+
+    public void handleCombat() {
+        if (gameScreen.consoleShown()) return;
+
+        if (getCurrentAttack() != null && !getCurrentAttack().isCancelled()) {
+            int keycode = attackKeyCodeFromAttackType(getCurrentAttack().getAttackType());
+            if (!Gdx.input.isKeyPressed(keycode)) {
+                cancelAttack();
+            }
+        }
+        if (getCurrentAttack() == null || getCurrentAttack().isCancelled()) {
+            for (Attack.AttackType type : Attack.AttackType.values()) {
+                if (Gdx.input.isKeyJustPressed(attackKeyCodeFromAttackType(type))) {
+                    startAttack(type);
+                    break;
+                }
+            }
+        }
+        List<Attack.AttackType> parriesPressed = new LinkedList<>();
+        for (Attack.AttackType type : Attack.AttackType.values()) {
+            if (Gdx.input.isKeyJustPressed(parryKeyCodeFromAttackType(type))) {
+                parriesPressed.add(type);
+            }
+        }
+        boolean holding = true;
+        if (parriesPressed.size() == 1) {
+            holding = false;
+            parryBuffer = parriesPressed.get(0);
+        }
+        if (parryBuffer != null) {
+            if (Gdx.input.isKeyPressed(parryKeyCodeFromAttackType(parryBuffer))) {
+                boolean success = parryAttack(parryBuffer,holding);
+                if (success) {
+                    parryBuffer = null;
+                }
+            } else {
+                parryBuffer = null;
+            }
+        }
+     }
+
 
     /**
      * Should be called once per frame, to update the movement direction and status.
@@ -306,6 +376,10 @@ if (!active) {
     }
     public float getSpeedBoostTimer() {
         return Math.max(0, speedBoostTimer);
+    }
+
+    public String toString() {
+        return "Player";
     }
 
 }

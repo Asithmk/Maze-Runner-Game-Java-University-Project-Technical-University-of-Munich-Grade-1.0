@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import java.util.*;
 
-public class Enemy extends DynamicGameObject implements Sufferable {
+public class Enemy extends Fighter {
 
     private Player player;
 
@@ -18,7 +18,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private Direction facing = Direction.DOWN;
 
     private boolean dead = false;
-    private final int maxHealth = 20;
+    private final int maxHealth = 50;
     private int health = maxHealth;
     private final float moveInterval = 1.25f;    //speed
     private float moveTimer = 0f;
@@ -71,12 +71,18 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     }
 
     @Override
+    public boolean wouldAttack(Fighter fighter) {
+        return fighter instanceof Player;
+    }
+
+    @Override
     public void tick(float delta) {
         if (dead || player == null) return;
+        super.tick(delta);
 
         animTime += delta;
         moveTimer += delta;
-        attackTimer += delta;
+        //attackTimer += delta;
         float alpha = Math.min(1.0f, moveTimer / (moveInterval ));
         visualPos.x = MathUtils.lerp(oldPos.x, getIntX(), alpha);
         visualPos.y = MathUtils.lerp(oldPos.y, getIntY(), alpha);
@@ -89,11 +95,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         if (manhattan == 1) {
             facePlayer(dx, dy);
             state = EnemyState.ATTACK;
-
-            if (attackTimer >= attackCooldown) {
-                attackTimer = 0f;
-                player.takeDamage(15);
-            }
+            startAttack(Attack.AttackType.Swing);
             return;
         }
 
@@ -166,6 +168,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         dead = true;
         setIntX(-999);
         setIntY(-999);
+        dispose();
     }
 
     private GridPos nextStep(GridPos target) {
@@ -198,16 +201,6 @@ public class Enemy extends DynamicGameObject implements Sufferable {
         return parent.containsKey(step) ? step : null;
     }
 
-    private List<GridPos> neighbors(GridPos p, GridPos target) {
-        List<GridPos> list = new ArrayList<>();
-        int[][] d = {{1,0},{-1,0},{0,1},{0,-1}};
-        for (int[] i : d) {
-            GridPos n = new GridPos(p.x() + i[0], p.y() + i[1]);
-            if (gameScreen.isPosEmpty(n) || n.equals(target))
-                list.add(n);
-        }
-        return list;
-    }
 
 
 
@@ -222,5 +215,9 @@ public class Enemy extends DynamicGameObject implements Sufferable {
 
     public Vector2 getOldPos() {
         return oldPos;
+    }
+
+    public String toString() {
+        return "Enemy";
     }
 }

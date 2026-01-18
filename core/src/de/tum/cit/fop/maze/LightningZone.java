@@ -48,7 +48,7 @@ public class LightningZone {
             active = true;
             stateTimer = 0f;
             if(warningSound != null){
-                warningSound.play(0.5f);
+                warningSound.play(FieldManager.game.soundVolume);
             }
         }
     }

@@ -123,8 +123,8 @@ public class HUD implements Disposable {
         levelLabel.setFontScale(2f);
         xpLabel.setFontScale(2f);
 
-        rootTable.add(levelLabel).left().padLeft(SCALE_FACTOR).row();
-        rootTable.add(xpLabel).left().padLeft(SCALE_FACTOR).row();
+        //rootTable.add(levelLabel).left().padLeft(SCALE_FACTOR).row(); // ToDO
+        //rootTable.add(xpLabel).left().padLeft(SCALE_FACTOR).row();
         stage.addActor(rootTable);
     }
 

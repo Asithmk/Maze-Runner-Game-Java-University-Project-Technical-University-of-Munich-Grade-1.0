@@ -2,22 +2,16 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -37,6 +31,7 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private static final BitmapFont distanceFont = new BitmapFont();
     private static final BitmapFont pathFont= new BitmapFont();
+    private static final BitmapFont attackFont = new BitmapFont();
     private HUD hud;
     private float gameTime = 0;
     private int previousScore = 0;
@@ -44,6 +39,8 @@ public class GameScreen implements Screen {
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private LightningZone lightningZone;
+
+    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
@@ -79,6 +76,8 @@ public class GameScreen implements Screen {
         camera.zoom = 0.75f;
         distanceFont.setColor(0.1f, 0.1f, 0.9f, 0.8f);
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
+        attackFont.setColor(0.3f,0.25f,0.18f,0.9f);
+        attackFont.getData().setScale(1.5f);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -264,9 +263,11 @@ public class GameScreen implements Screen {
         gameTime+=delta;
 
         if (player != null) {
+            player.handleCombat();
             player.handleInputs();
             player.tick(delta);
             survivalTimer+=delta;
+
         }if(survivalTimer>=1.0f){
             achievementManager.onEvent("SURVIVOR",1);
             survivalTimer=0;
@@ -297,14 +298,14 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
-        batch.draw(
-                whitePixelTexture,
-                0,
-                0,
-                (maxX + 1) * FieldManager.CELL_SIZE,
-                (maxY + 1) * FieldManager.CELL_SIZE
-        );
+//        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
+//        batch.draw(
+//                whitePixelTexture,
+//                0,
+//                0,
+//                (maxX + 1) * FieldManager.CELL_SIZE,
+//                (maxY + 1) * FieldManager.CELL_SIZE
+//        );
 
         batch.setColor(1f, 1f, 1f, 0.5f);
         batch.draw(
@@ -315,6 +316,7 @@ public class GameScreen implements Screen {
                 (maxY + 1) * FieldManager.CELL_SIZE
         );
         batch.setColor(1f, 1f, 1f, 1f);
+
 
         // Draw background
         //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
@@ -351,7 +353,33 @@ public class GameScreen implements Screen {
             lightningZone.draw(batch);
         }
 
+        List<Attack> attacksToDraw = new LinkedList<>();
         batch.end();
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        if (player.getCurrentAttack() != null) {
+            attacksToDraw.add(player.getCurrentAttack());
+            player.getCurrentAttack().drawArc(shapeRenderer);
+        }
+        for (DynamicGameObject dyn : dynamicObjects) {
+            if (dyn instanceof Fighter f) {
+                if (f.getCurrentAttack() != null) {
+                    f.getCurrentAttack().drawArc(shapeRenderer);
+                    attacksToDraw.add(f.getCurrentAttack());
+                }
+            }
+        }
+        shapeRenderer.end();
+
+        batch.begin();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        for (Attack a : attacksToDraw) {
+            a.drawFont(attackFont,batch);
+        }
+        batch.end();
+
+
+
 
         if (hud != null && player != null) {
 
@@ -415,15 +443,17 @@ public class GameScreen implements Screen {
             }
         }hud.setunlocked(survivorDone);
 
+
+
         game.getConsole().render();
+
+
 
         if (player != null && player.getHealth() <= 0){
             game.levelDone();
         }
-
-
-
     }
+
 
     private static int scoreByTime(float t, float base, float avgTime) {
         float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
@@ -480,6 +510,7 @@ public class GameScreen implements Screen {
 
 
     public DynamicGameObject getObjAt(GridPos gp) {
+        if (player.getGridPos().equals(gp)) return player;
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj.getGridPos().equals(gp)) {
                 return dynObj;

@@ -111,17 +111,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * @return New GridPos Object adjacent to the origin
      */
     public static GridPos getAdjacent(GridPos gp, int index) {
-        return switch (index) {
-            case 0 -> new GridPos(gp.x()+1,gp.y());
-            case 1 -> new GridPos(gp.x()-1,gp.y());
-            case 2 -> new GridPos(gp.x(),gp.y()+1);
-            case 3 -> new GridPos(gp.x(),gp.y()-1);
-            case 4 -> new GridPos(gp.x()+1,gp.y()+1);
-            case 5 -> new GridPos(gp.x()+1,gp.y()-1);
-            case 6 -> new GridPos(gp.x()-1,gp.y()+1);
-            case 7 -> new GridPos(gp.x()-1,gp.y()-1);
-            default->null;
-        };
+        return gp.neighbor(index);
     }
 
     /**

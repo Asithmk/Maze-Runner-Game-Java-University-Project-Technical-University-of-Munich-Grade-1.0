@@ -60,7 +60,9 @@ public class KeyBindings {
     }
 
     public static void set(KeyBind action, int keycode){
-        keys.put(action, keycode);
-        save();
+        if (!keys.containsValue(keycode)) {
+            keys.put(action, keycode);
+            save();
+        }
     }
 }
