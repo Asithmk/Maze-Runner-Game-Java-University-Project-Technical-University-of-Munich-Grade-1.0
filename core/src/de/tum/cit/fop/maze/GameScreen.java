@@ -203,23 +203,26 @@ public class GameScreen implements Screen {
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
-        if(Gdx.input.isKeyPressed(Input.Keys.O)) {
-            camera.zoom+=.50f*delta;
-        }if(Gdx.input.isKeyPressed(Input.Keys.I)) {
-            camera.zoom-=.50f*delta;
-        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,3f);
+        if (Gdx.input.isKeyPressed(Input.Keys.O)) {
+            camera.zoom += .50f * delta;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.I)) {
+            camera.zoom -= .50f * delta;
+        }
+        camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.1f, 3f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.showGameMenu();
         }
-        gameTime+=delta;
+        gameTime += delta;
 
         if (player != null) {
             player.handleInputs();
             player.tick(delta);
-            survivalTimer+=delta;
-        }if(survivalTimer>=1.0f){
-            achievementManager.onEvent("SURVIVOR",1);
-            survivalTimer=0;
+            survivalTimer += delta;
+        }
+        if (survivalTimer >= 1.0f) {
+            achievementManager.onEvent("SURVIVOR", 1);
+            survivalTimer = 0;
         }
 
         if (generator != null && generator.hasNext()) {
@@ -229,7 +232,6 @@ public class GameScreen implements Screen {
                 placeGeneratorBatch();
             }
         }
-
 
 
         // Update enemies / other dynamic objects
@@ -266,37 +268,39 @@ public class GameScreen implements Screen {
         // Draw background
         //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
         if (generator instanceof ShapePlaceMazeGenerator) {
-            ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator)generator).getDistanceMap(0);
+            ShapePlaceMazeGenerator.DistanceMap map = ((ShapePlaceMazeGenerator) generator).getDistanceMap(0);
             if (map != null) {
                 int dist = 0;
-                for (int i = 0; i<map.order().size(); i++) {
+                for (int i = 0; i < map.order().size(); i++) {
                     GridPos gp = map.order().get(i);
                     if (i >= map.table().get(dist + 1)) {
                         dist++;
                     }
-                    distanceFont.draw(batch, ""+dist,(gp.x() + 0.0f) * Constants.CELL_SIZE,(gp.y() + 0.5f) * Constants.CELL_SIZE);
+                    distanceFont.draw(batch, "" + dist, (gp.x() + 0.0f) * Constants.CELL_SIZE, (gp.y() + 0.5f) * Constants.CELL_SIZE);
                 }
             }
-            List<GridPos> path = ((ShapePlaceMazeGenerator)generator).getKeyPath(2);
+            List<GridPos> path = ((ShapePlaceMazeGenerator) generator).getKeyPath(2);
             if (path != null) {
                 int c = 0;
                 for (GridPos gp : path) {
-                    pathFont.draw(batch, ""+c,(gp.x() + 0.5f) * Constants.CELL_SIZE,(gp.y() + 1f) * Constants.CELL_SIZE);
+                    pathFont.draw(batch, "" + c, (gp.x() + 0.5f) * Constants.CELL_SIZE, (gp.y() + 1f) * Constants.CELL_SIZE);
                     c++;
                 }
             }
-        }for (StaticGameObject obj : grid.values()) {
+        }
+        for (StaticGameObject obj : grid.values()) {
             if (obj instanceof IronManShieldTrap) {
                 ((IronManShieldTrap) obj).update(delta);
             }
-        }if (player != null) {
+        }
+        if (player != null) {
             touchAt(player.getGridPos(), player);
         }
 
         for (StaticGameObject obj : grid.values()) {
-            if(obj instanceof Heart){ // TODO: Make all static objects draw themselves
+            if (obj instanceof Heart) { // TODO: Make all static objects draw themselves
                 obj.draw(batch);
-            }else
+            } else
                 batch.draw(
 
                         obj.getTexture(System.currentTimeMillis()),
@@ -308,31 +312,32 @@ public class GameScreen implements Screen {
         }
 
 
-        if (player != null&&!playerHidden) player.draw(batch);
+        if (player != null && !playerHidden) player.draw(batch);
 
         // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
             }
-        }if (deathEffectStarted) {
+        }
+        if (deathEffectStarted) {
             deathEffect.update(delta);
             deathEffect.draw(batch);
         }
 
-        if(lightningZone != null) {
+        if (lightningZone != null) {
             lightningZone.tick(delta);
-            if(player != null) {
-                lightningZone.affect(player,delta);
+            if (player != null) {
+                lightningZone.affect(player, delta);
             }
             for (DynamicGameObject dynObj : dynamicObjects) {
-                if(dynObj instanceof Enemy){
+                if (dynObj instanceof Enemy) {
                     lightningZone.affect(dynObj, delta);
                 }
             }
         }
 
-        if(lightningZone != null){
+        if (lightningZone != null) {
             lightningZone.draw(batch);
         }
 
@@ -409,19 +414,20 @@ public class GameScreen implements Screen {
         }
 
         if (hud != null) {
-            hud.render(delta,player!=null? player.getHealth():0);
+            hud.render(delta, player != null ? player.getHealth() : 0);
 
-            hud.setHasShield(player.hasShield(),player.getShieldTimer());
-            hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
-            hud.updateKeys(player.hasKey() ? 1:0, 1);
+            hud.setHasShield(player.hasShield(), player.getShieldTimer());
+            hud.setHasSpeed(player.getSpeedBoostTimer() > 0, player.getSpeedBoostTimer());
+            hud.updateKeys(player.hasKey() ? 1 : 0, 1);
         }
-        boolean survivorDone=false;
-        for(Achievement ach:achievementManager.getAchievements()){
-            if(ach.id.equals("SURVIVOR_1")&&ach.unlocked){
-                survivorDone=true;
+        boolean survivorDone = false;
+        for (Achievement ach : achievementManager.getAchievements()) {
+            if (ach.id.equals("SURVIVOR_1") && ach.unlocked) {
+                survivorDone = true;
                 break;
             }
-        }hud.setunlocked(survivorDone);
+        }
+        hud.setunlocked(survivorDone);
 
         // Trigger Death
         if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
@@ -438,7 +444,7 @@ public class GameScreen implements Screen {
         if (deathEffectStarted) {
             deathTimer -= delta;
             if (deathTimer <= 0) {
-                game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
+                game.setScreen(new GameOverScreen(game, this));
                 return;
             }
         }
