@@ -1,5 +1,7 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+
 /**
  * StaticGameObjects are stationary and bound to the grid. E.g. Walls, Entries, Traps
  */
@@ -21,6 +23,16 @@ public abstract class StaticGameObject extends GameObject {
         super(gameScreen, objId, hasCollision);
         this.x = x;
         this.y = y;
+    }
+
+    public void draw(SpriteBatch batch) {
+        batch.draw(
+                getTexture(0),
+                getIntX() * FieldManager.CELL_SIZE,
+                getIntY() * FieldManager.CELL_SIZE,
+                FieldManager.CELL_SIZE,
+                FieldManager.CELL_SIZE
+        );
     }
 
 

@@ -1,15 +1,19 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
+import java.util.LinkedList;
+import java.util.List;
+
 /**
  * The controllable character which has to find keys, evade / fight enemies and conquer the game!
  */
-public class Player extends DynamicGameObject implements Sufferable {
+public class Player extends Fighter {
 
     /**
      * The current direction the player is facing. If the player is walking, this is the direction they are walking towards
@@ -17,8 +21,8 @@ public class Player extends DynamicGameObject implements Sufferable {
     private Direction facing = Direction.DOWN;
     private float damagetimer =0f;
     private final float flashduration=0.2f;
-    private Sound hurtSound;
-    private Sound heartSound;
+    private static Sound hurtSound = Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
+
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
      */
@@ -39,9 +43,13 @@ public class Player extends DynamicGameObject implements Sufferable {
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
-    private Sound keys;
-    private Sound Shieldsound;
+    private static final Sound keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
+    private static final Sound Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
     private final PlayerProgression progression;
+
+    private Attack.AttackType parryBuffer;
+
+
 
 
 
@@ -55,10 +63,6 @@ public class Player extends DynamicGameObject implements Sufferable {
         super(gameScreen, 6, true, startX, startY);
         this.progression = gameScreen.getPlayerProgression();
 
-        hurtSound=Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
-        keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
-        heartSound=Gdx.audio.newSound(Gdx.files.internal("heart.mp3"));
-        Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
 
         recalculateStats();
         health = maxHealth;
@@ -95,21 +99,14 @@ public class Player extends DynamicGameObject implements Sufferable {
      */
     @Override
     public void tick(float delta) {
+        super.tick(delta);
         if (shieldTimer > 0) {
             shieldTimer -= delta;
-            hasShield = true;
-        }
-        else {
-            hasShield = false;
-        }
-        if(damagetimer>0){
-            damagetimer-=delta;
-        }
+            hasShield = true;}else hasShield = false;
+        if(damagetimer>0){damagetimer-=delta;}
         if (speedBoostTimer > 0) {
             speedBoostTimer -= delta;
-            if (speedBoostTimer <= 0) {
-                speedMultiplier = 1.0f;
-            }
+            if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
         }
 
         if (shieldTimer > 0) {
@@ -118,15 +115,16 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         if (isMoving()) {
             float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
-            float baseSpeed = isSprinting ? Constants.SPRINT_SPEED : Constants.WALK_SPEED;
-            partialDistanceWalked += delta * baseSpeed * speedBonus * speedMultiplier;
+            float baseSpeed = delta *
+                    (FieldManager.getFloatValueFromPath(isSprinting ?
+                            FieldManager.Field.PlayerSprintSpeed.path :
+                            FieldManager.Field.PlayerWalkSpeed.path)) *
+                    speedMultiplier*
+                    speedBonus;
 
             if (partialDistanceWalked >= 1.0f) {
                 partialDistanceWalked = 0.0f;
-                GridPos newPos = getNewPos();
-                setIntX(newPos.x());
-                setIntY(newPos.y());
-                gameScreen.touchAt(newPos, this);
+                gameScreen.touchAt(getGridPos(), this);
             }
         }
 
@@ -141,13 +139,17 @@ public class Player extends DynamicGameObject implements Sufferable {
         if(damagetimer>0){
             batch.setColor(Color.RED);
         }
-        GridPos newPos = getNewPos();
-        float x = ((newPos.x()-getIntX())*partialDistanceWalked + getIntX());
-        float y = ((newPos.y()-getIntY())*partialDistanceWalked + getIntY());
+        GridPos oldPos = getOldPos();
+        float x = getIntX();
+        float y = getIntY();
+        if (isMoving()) {
+            x += (-(getIntX()-oldPos.x())*(1-partialDistanceWalked));
+            y += (-(getIntY()-oldPos.y())*(1-partialDistanceWalked));
+        }
         batch.draw(
             getTexture(0),
-            x*Constants.CELL_SIZE,
-            y*Constants.CELL_SIZE,
+            x* FieldManager.CELL_SIZE,
+            y* FieldManager.CELL_SIZE,
             36f,
             32f
         );
@@ -164,6 +166,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     public float getHealth() {
         return health;
     }
+
 
     /**
      * Calculates the new position which the player will reach after finishing his movement
@@ -184,20 +187,101 @@ public class Player extends DynamicGameObject implements Sufferable {
     }
 
     /**
+     * Calculates the old position which the player has started moving on
+     * @return GridPos with coords of new Position
+     */
+    public GridPos getOldPos() {
+        int newX = switch(facing) {
+            case LEFT-> getIntX()+1;
+            case RIGHT->getIntX()-1;
+            default -> getIntX();
+        };
+        int newY = switch(facing) {
+            case UP->getIntY()-1;
+            case DOWN->getIntY()+1;
+            default -> getIntY();
+        };
+        return new GridPos(newX,newY);
+    }
+
+    public int attackKeyCodeFromAttackType(Attack.AttackType type) {
+        return switch(type) {
+            case Slay -> Input.Keys.Q;
+            case Stab -> Input.Keys.W;
+            case Swing -> Input.Keys.E;
+            case Throw -> Input.Keys.R;
+        };
+    }
+
+    public int parryKeyCodeFromAttackType(Attack.AttackType type) {
+        return switch(type) {
+            case Slay -> Input.Keys.A;
+            case Stab -> Input.Keys.S;
+            case Swing -> Input.Keys.D;
+            case Throw -> Input.Keys.F;
+        };
+    }
+
+
+
+    public void handleCombat() {
+        if (gameScreen.consoleShown()) return;
+
+        if (getCurrentAttack() != null && !getCurrentAttack().isCancelled()) {
+            int keycode = attackKeyCodeFromAttackType(getCurrentAttack().getAttackType());
+            if (!Gdx.input.isKeyPressed(keycode)) {
+                cancelAttack();
+            }
+        }
+        if (getCurrentAttack() == null || getCurrentAttack().isCancelled()) {
+            for (Attack.AttackType type : Attack.AttackType.values()) {
+                if (Gdx.input.isKeyJustPressed(attackKeyCodeFromAttackType(type))) {
+                    startAttack(type);
+                    break;
+                }
+            }
+        }
+        List<Attack.AttackType> parriesPressed = new LinkedList<>();
+        for (Attack.AttackType type : Attack.AttackType.values()) {
+            if (Gdx.input.isKeyJustPressed(parryKeyCodeFromAttackType(type))) {
+                parriesPressed.add(type);
+            }
+        }
+        boolean holding = true;
+        if (parriesPressed.size() == 1) {
+            holding = false;
+            parryBuffer = parriesPressed.get(0);
+        }
+        if (parryBuffer != null) {
+            if (Gdx.input.isKeyPressed(parryKeyCodeFromAttackType(parryBuffer))) {
+                boolean success = parryAttack(parryBuffer,holding);
+                if (success) {
+                    parryBuffer = null;
+                }
+            } else {
+                parryBuffer = null;
+            }
+        }
+     }
+
+
+    /**
      * Should be called once per frame, to update the movement direction and status.
      */
     public void handleInputs() {
-        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get("RUN"));
+        if (gameScreen.consoleShown()) return;
+
+        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RUN));
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
 
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("UP"))) { // not holding key anymore, but pressing UP
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.UP))) { // not holding key anymore, but pressing UP
             nextFacing = Direction.UP;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("DOWN"))) { // ..., but pressing DOWN
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.DOWN))) { // ..., but pressing DOWN
             nextFacing = Direction.DOWN;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("LEFT"))) { // ..., but pressing LEFT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.LEFT))) { // ..., but pressing LEFT
             nextFacing = Direction.LEFT;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get("RIGHT"))) { // ..., but pressing RIGHT
+        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RIGHT))) { // ..., but pressing RIGHT
             nextFacing = Direction.RIGHT;
         } else {
             nextFacing = Direction.NOWHERE;
@@ -208,6 +292,8 @@ public class Player extends DynamicGameObject implements Sufferable {
             GridPos newGP = getNewPos();
             if (gameScreen.isPosEmpty(newGP)) {
                 partialDistanceWalked = 0.001f;
+                setIntX(newGP.x());
+                setIntY(newGP.y());
             } else if (gameScreen.isExit(newGP)) {
                 if (hasKey) {
                     gameScreen.exitMaze();
@@ -228,7 +314,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void activateShield(float baseDuration) {
         if (!this.hasShield) {
             if (Shieldsound != null) {
-                Shieldsound.play(1.0f);
+                Shieldsound.play(FieldManager.game.soundVolume);
                 Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
             }
         }
@@ -241,8 +327,8 @@ public class Player extends DynamicGameObject implements Sufferable {
 
     @Override
     public void takeDamage(int amount) {
+        if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
-        if (shieldTimer > 0) return;
 
         int reduction = progression.getSkillTree()
                 .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
@@ -252,7 +338,7 @@ public class Player extends DynamicGameObject implements Sufferable {
 
         if (health < 0) health = 0;
         if(hurtSound!=null){
-            hurtSound.play();
+            hurtSound.play(FieldManager.game.soundVolume);
         }
         if(gameScreen.getHUD()!=null){
             gameScreen.getHUD().triggerDamageWarning();
@@ -269,9 +355,6 @@ public class Player extends DynamicGameObject implements Sufferable {
         return hasKey;
     }
     public void setHealth(float health){
-        if(heartSound!=null){
-            heartSound.play();
-        }
         this.health = health;
     }
     public boolean hasShield(){
@@ -280,7 +363,7 @@ public class Player extends DynamicGameObject implements Sufferable {
     public void setShield(boolean active) {
          if (active && !this.hasShield) {
             if (Shieldsound != null) {
-                Shieldsound.play(1.0f);
+                Shieldsound.play(FieldManager.game.soundVolume);
             }
             this.shieldTimer = 10f;
         }
@@ -292,21 +375,25 @@ if (!active) {
         }
     }
     public float getInterpolatedX() {
-        GridPos newPos = getNewPos();
+        GridPos oldPos = getOldPos();
 
-        return ((newPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
 
     public float getInterpolatedY() {
-        GridPos newPos = getNewPos();
+        GridPos oldPos = getOldPos();
 
-        return ((newPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f);
+        return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
     public float getShieldTimer() {
         return shieldTimer;
     }
     public float getSpeedBoostTimer() {
         return Math.max(0, speedBoostTimer);
+    }
+
+    public String toString() {
+        return "Player";
     }
 
     private float getMaxHealth(){

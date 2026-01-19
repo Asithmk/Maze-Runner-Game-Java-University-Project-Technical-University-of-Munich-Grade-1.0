@@ -39,10 +39,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      */
     private final float DIFFICULTY;
 
-    /**
-     * Wall building
-     */
-    private final float DENSITY = 0.25f;
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
     private int MAX_SHAPES_TO_PLACE = 50;
     private final int MAX_TRIES = 10;
@@ -74,6 +70,10 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      */
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen, float difficulty) {
         super(25,25, seed, gameScreen);
+        /**
+         * Wall building
+         */
+        float DENSITY = FieldManager.getFloatValueFromPath(FieldManager.Field.MazeGeneratorDensity.path);
         MAX_SHAPES_TO_PLACE = (int)(((maze_height-2)*(maze_width-2)) * DENSITY / CELLS_PER_SHAPE_APPROX);
         DIFFICULTY = difficulty;
         addShapes();
@@ -104,24 +104,9 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     }
 
 
-    /**
-     * Returns an adjacent gridPos
-     * @param gp: The origin
-     * @param index Chooses the direction. 0<=index<4: Direct neighbors, 4<=index<8: Diagonal neighbors
-     * @return New GridPos Object adjacent to the origin
-     */
+
     public static GridPos getAdjacent(GridPos gp, int index) {
-        return switch (index) {
-            case 0 -> new GridPos(gp.x()+1,gp.y());
-            case 1 -> new GridPos(gp.x()-1,gp.y());
-            case 2 -> new GridPos(gp.x(),gp.y()+1);
-            case 3 -> new GridPos(gp.x(),gp.y()-1);
-            case 4 -> new GridPos(gp.x()+1,gp.y()+1);
-            case 5 -> new GridPos(gp.x()+1,gp.y()-1);
-            case 6 -> new GridPos(gp.x()-1,gp.y()+1);
-            case 7 -> new GridPos(gp.x()-1,gp.y()-1);
-            default->null;
-        };
+        return gp.neighbor(index);
     }
 
     /**
@@ -210,7 +195,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     @Override
     public float getEstimatedTime() {
-        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (Constants.SPRINT_SPEED*0.9f);
+        if (exitPath != null && keyPath != null) return (exitPath.size()+keyPath.size()) / (FieldManager.getFloatValueFromPath(FieldManager.Field.PlayerSprintSpeed.path)*0.9f);
         return 0f;
     }
 

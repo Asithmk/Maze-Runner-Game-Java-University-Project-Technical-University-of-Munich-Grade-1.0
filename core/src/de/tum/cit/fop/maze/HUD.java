@@ -238,6 +238,7 @@ public class HUD implements Disposable {
             warningGroup.setVisible(false);
         }
 
+        updateHealthBar(currentHealth,maxHealth);
 
         if (achievementTimer > 0) {
             achievementTimer -= delta;
@@ -252,11 +253,12 @@ public class HUD implements Disposable {
 
     /**
      * Updates the health bar's width and color based on the current health value.
-     * * @param health The current health percentage.
+     * @param health The current health percentage.
+     * @param max health the player can have to adjust the health bar
      */
-    private void updateHealthBar(float health) {
+    private void updateHealthBar(float health, float maxHealth) {
         healthLabel.setText((int) Math.max(0, health) + "%");
-        healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
+        healthBarFront.setSize((Math.max(0, health) / maxHealth) * BAR_MAX_WIDTH, BAR_HEIGHT);
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);

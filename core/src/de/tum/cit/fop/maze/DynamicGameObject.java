@@ -1,7 +1,7 @@
 package de.tum.cit.fop.maze;
 
 /**
- * DynamicGameObjects can move and can have off-grid positions (must not be integer).
+ * DynamicGameObjects can move.
  * E.g. Player, Enemy
  */
 public abstract class DynamicGameObject extends GameObject {

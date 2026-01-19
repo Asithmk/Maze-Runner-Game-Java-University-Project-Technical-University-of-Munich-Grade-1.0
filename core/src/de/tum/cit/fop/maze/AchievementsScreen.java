@@ -3,13 +3,11 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-
-
-
 
 public class AchievementsScreen implements Screen {
     private final MazeRunnerGame game;
@@ -20,7 +18,7 @@ public class AchievementsScreen implements Screen {
         this.game = game;
         this.manager = manager;
         this.stage = new Stage(new ScreenViewport());
-        Gdx.input.setInputProcessor(stage);
+        // ToDO: Removed inputProcessor stage here
 
         Skin skin = game.getSkin();
         Table root = new Table();
@@ -44,9 +42,9 @@ public class AchievementsScreen implements Screen {
 
 
         TextButton back = new TextButton("BACK", skin);
-        back.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener() {
+        back.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
             @Override
-            public void changed(ChangeEvent event, com.badlogic.gdx.scenes.scene2d.Actor actor) {
+            public void clicked(InputEvent event, float f, float f2) {
                 game.goToLobby();
             }
         });
@@ -88,9 +86,7 @@ public class AchievementsScreen implements Screen {
 
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
-    @Override public void show() {
-        Gdx.input.setInputProcessor(stage);
-    }
+    @Override public void show() {Gdx.input.setInputProcessor(stage);}
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
