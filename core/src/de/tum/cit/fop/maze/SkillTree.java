@@ -30,7 +30,7 @@ public class SkillTree {
     }
 
     public void upgrade(SkillType type) {
-        skills.put(type.toString(), skills.get(type) + 1);
+        skills.put(type.toString(), skills.get(type.toString()) + 1);
     }
 
     public HashMap<String, Integer> getAll() {
