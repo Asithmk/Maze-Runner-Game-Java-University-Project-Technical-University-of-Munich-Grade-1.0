@@ -31,7 +31,7 @@ public class MazeRunnerGame extends Game {
     private Lobby lobby;
     public Music backgroundMusic;
     private LeaderboardManager leaderboardManager;
-    private final PlayerProgression playerProgression = new PlayerProgression();
+    private PlayerProgression playerProgression;
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
@@ -74,6 +74,8 @@ public class MazeRunnerGame extends Game {
         KeyBindings.load();
 
         leaderboardManager = new LeaderboardManager();
+
+        playerProgression = PlayerProgression.load();
 
         // Play some background music
         // Background sound
@@ -176,6 +178,10 @@ public class MazeRunnerGame extends Game {
             menuScreen.dispose();
             menuScreen = null;
         }
+    }
+
+    public boolean hasActiveGame(){
+        return gameScreen != null;
     }
 
     public void goToSettings(){

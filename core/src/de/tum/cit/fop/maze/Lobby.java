@@ -7,16 +7,13 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class Lobby implements Screen {
@@ -30,49 +27,6 @@ public class Lobby implements Screen {
         initializeSkin();
         this.backgroundTexturelob = new Texture(Gdx.files.internal("alien-worlds.png"));
     }
-
-    /*public Skin initializeSkin() {
-        skin = new Skin();
-
-        int width = 200;
-        int height = 60;
-        int radius = 20;
-
-        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
-        pixmap.setBlending(Pixmap.Blending.None);
-        pixmap.setColor(new Color(1f, 1f, 1f, 0.5f));
-        drawRoundedRect(pixmap, 0, 0, width, height, radius);
-
-        Texture glassTex = new Texture(pixmap);
-        glassTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        skin.add("glass_bg", glassTex);
-        pixmap.dispose();
-
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        parameter.size = 20;
-        parameter.color = Color.WHITE;
-        //parameter.borderWidth = 1;
-        //parameter.borderColor = Color.valueOf("2d2d2d");
-        BitmapFont font = generator.generateFont(parameter);
-        generator.dispose();
-        skin.add("default", font);
-
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = font;
-        style.up = skin.newDrawable("glass_bg");
-        style.over = skin.newDrawable("glass_bg", Color.LIGHT_GRAY);
-        style.down = skin.newDrawable("glass_bg", Color.DARK_GRAY);
-        style.fontColor = Color.WHITE;
-        style.pressedOffsetY = -2f;
-        skin.add("default", style);
-
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = font;
-        skin.add("default", labelStyle);
-
-        return skin;
-    }*/
 
     public Skin initializeSkin() {
         skin = new Skin();
@@ -119,62 +73,6 @@ public class Lobby implements Screen {
         return skin;
     }
 
-    private void drawRoundedRect(Pixmap pixmap, int x, int y, int width, int height, int radius) {
-        pixmap.fillRectangle(x + radius, y, width - 2 * radius, height);
-        pixmap.fillRectangle(x, y + radius, width, height - 2 * radius);
-        pixmap.fillCircle(x + radius, y + radius, radius);
-        pixmap.fillCircle(x + width - radius, y + radius, radius);
-        pixmap.fillCircle(x + radius, y + height - radius, radius);
-        pixmap.fillCircle(x + width - radius, y + height - radius, radius);
-    }
-
-    /*public Skin initializeSkin(){
-        this.skin = new Skin();
-
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/Fredoka.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        parameter.size = 20;
-        parameter.color = Color.WHITE;
-        parameter.borderWidth = 2;
-        parameter.borderColor = Color.valueOf("2d2d2d");
-
-        BitmapFont font = generator.generateFont(parameter);
-        generator.dispose();
-        skin.add("default", font);
-
-        int width = 200;
-        int height = 60;
-        int radius = 20;
-
-        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
-        pixmap.setBlending(Pixmap.Blending.None);
-        pixmap.setColor(Color.NAVY);
-
-        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
-        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
-        pixmap.fillCircle(radius, radius, radius);
-        pixmap.fillCircle(width - radius, radius, radius);
-        pixmap.fillCircle(radius, height - radius, radius);
-        pixmap.fillCircle(width - radius, height - radius, radius);
-
-        skin.add("default", new Texture(pixmap));
-        pixmap.dispose();
-
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = font;
-        labelStyle.fontColor = Color.WHITE;
-        skin.add("default", labelStyle);
-
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.up = skin.newDrawable("default");
-        style.over = skin.newDrawable("default", Color.LIGHT_GRAY);
-        style.font = skin.getFont("default");
-
-        style.pressedOffsetY = -4f;
-        skin.add("default", style);
-        return this.skin;
-    }*/
-
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -209,6 +107,25 @@ public class Lobby implements Screen {
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
         table.add(title).padBottom(50).row();
 
+        Texture circleTex = new Texture("assets/inventoryButton.png");
+        TextureRegionDrawable circleDrawable = new TextureRegionDrawable(new TextureRegion(circleTex));
+        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
+        style.up = circleDrawable;
+        style.down = circleDrawable.tint(Color.GRAY);
+        style.over = circleDrawable.tint(Color.LIGHT_GRAY);
+        ImageButton circleButton = new ImageButton(style);
+
+        circleButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new Inventory(game));
+            }
+        });
+
+        Table toprightTable = new Table();
+        toprightTable.setFillParent(true);
+        toprightTable.add(circleButton).size(120,100).expand().padRight(40).padTop(40).top().right();
+
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
         TextButton restartButton = new TextButton("Restart Game", skin);
@@ -227,7 +144,9 @@ public class Lobby implements Screen {
         resumeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.goToGame();
+                if(game.hasActiveGame()) {
+                    game.goToGame();
+                }
             }
         });
         restartButton.addListener(new ClickListener() {
@@ -276,6 +195,8 @@ public class Lobby implements Screen {
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+
+        stage.addActor(toprightTable);
         stage.addActor(table);
 
 
