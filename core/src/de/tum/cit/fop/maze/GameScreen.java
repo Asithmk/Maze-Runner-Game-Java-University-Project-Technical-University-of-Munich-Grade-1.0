@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Vector3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -30,6 +31,10 @@ public class GameScreen implements Screen {
     private Heart activeHeart = null;
     private AchievementManager  achievementManager;
     private float survivalTimer=0f;
+    private com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
+    private boolean deathEffectStarted = false;
+    private boolean playerHidden = false;
+    private float deathTimer = 3.0f; // 3 seconds delay
 
     private Texture whitePixelTexture;
     private ExitPoint exitPoint;
@@ -45,6 +50,8 @@ public class GameScreen implements Screen {
     private boolean won = false;
     private LightningZone lightningZone;
 
+    // Added to prevent multiple popups for the same achievement
+    private HashSet<String> unlockedPopups = new HashSet<>();
 
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
@@ -73,6 +80,9 @@ public class GameScreen implements Screen {
         this.hud = new HUD(this);
         this.backgroundTexture = new Texture(Gdx.files.internal("img.png"));
         this.achievementManager = new AchievementManager();
+
+        deathEffect = new com.badlogic.gdx.graphics.g2d.ParticleEffect();
+        deathEffect.load(Gdx.files.internal("death.p"), Gdx.files.internal(""));
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -176,14 +186,14 @@ public class GameScreen implements Screen {
     }
 
 
-    // Screen interface methods with necessary functionality
+
     @Override
     public void render(float delta) {
         if(Gdx.input.isKeyPressed(Input.Keys.O)) {
             camera.zoom+=.50f*delta;
         }if(Gdx.input.isKeyPressed(Input.Keys.I)) {
             camera.zoom-=.50f*delta;
-        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
+        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,3f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.showGameMenu();
         }
@@ -208,7 +218,7 @@ public class GameScreen implements Screen {
 
 
 
-        // Update enemies / other dynamic objects
+
         for (DynamicGameObject dynObj : dynamicObjects) {
             dynObj.tick(delta);
         }
@@ -268,22 +278,26 @@ public class GameScreen implements Screen {
                 obj.draw(batch);
             }else
                 batch.draw(
-                    obj.getTexture(0),
-                    obj.getIntX() * Constants.CELL_SIZE,
-                    obj.getIntY() * Constants.CELL_SIZE,
-                    Constants.CELL_SIZE,
-                    Constants.CELL_SIZE
+
+                        obj.getTexture(System.currentTimeMillis()),
+                        obj.getIntX() * Constants.CELL_SIZE,
+                        obj.getIntY() * Constants.CELL_SIZE,
+                        Constants.CELL_SIZE,
+                        Constants.CELL_SIZE
                 );
         }
 
-        // Draw player
-        if (player != null) player.draw(batch);
 
-        // Draw dynamic objects
+        if (player != null&&!playerHidden) player.draw(batch);
+
+
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
             }
+        }if (deathEffectStarted) {
+            deathEffect.update(delta);
+            deathEffect.draw(batch);
         }
 
         if(lightningZone != null) {
@@ -310,7 +324,7 @@ public class GameScreen implements Screen {
 
             if (!player.hasKey()) {
 
-                                for (StaticGameObject obj : grid.values()) {
+                for (StaticGameObject obj : grid.values()) {
 
                     if (obj.getClass().getSimpleName().equals("Key") || obj instanceof Key) {
                         targetPos = obj.getGridPos();
@@ -351,13 +365,20 @@ public class GameScreen implements Screen {
             heartSpawnTimer = 0;
         }
 
+
+        for (Achievement ach : achievementManager.getAchievements()) {
+            if (ach.unlocked && !unlockedPopups.contains(ach.id)) {
+                unlockedPopups.add(ach.id);
+                hud.showAchievement(ach);
+            }
+        }
+
         if (hud != null) {
             hud.render(delta,player!=null? player.getHealth():0);
 
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
-            hud.render(delta, player != null ? player.getHealth() : 0);
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
@@ -367,12 +388,27 @@ public class GameScreen implements Screen {
             }
         }hud.setunlocked(survivorDone);
 
-        if (player.getHealth() <= 0){
-            game.levelDone();
+        // Trigger Death
+        if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
+            deathEffect.setPosition(
+                    player.getInterpolatedX() + (Constants.CELL_SIZE / 2f),
+                    player.getInterpolatedY() + (Constants.CELL_SIZE * 0.8f)
+            );
+            deathEffect.start();
+            deathEffectStarted = true;
+            playerHidden = true;
+        }
+
+// Handle 3-second delay
+        if (deathEffectStarted) {
+            deathTimer -= delta;
+            if (deathTimer <= 0) {
+                game.setScreen(new GameOverScreen(game, (long) gameTime, (int) (gameTime * 10), mapPath));
+                return;
+            }
         }
 
     }
-
     private static int scoreByTime(float t, float base, float avgTime) {
         float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
         if (score>1) score = 1.1f;
@@ -411,6 +447,7 @@ public class GameScreen implements Screen {
         if (hud != null) hud.dispose();
         backgroundTexture.dispose();
         whitePixelTexture.dispose();
+        if (deathEffect != null) deathEffect.dispose();
     }
 
     @Override public void show() {
@@ -492,6 +529,10 @@ public class GameScreen implements Screen {
     public void removeActiveHeart(Heart heart) {
         grid.remove(heart.getGridPos());
         activeHeart = null;
+    }
+
+    public AchievementManager getAchievementManager() {
+        return achievementManager;
     }
 
     private void spawnRandomHeart() {
