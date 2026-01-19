@@ -40,7 +40,7 @@ public class MazeRunnerGame extends Game {
     public Music backgroundMusic;
     public float soundVolume = 0.5f;
     private LeaderboardManager leaderboardManager;
-    private final PlayerProgression playerProgression;
+    private PlayerProgression playerProgression;
     private DevConsole console;
 
     private GameMode currentGameMode = GameMode.NONE;
@@ -170,7 +170,9 @@ public class MazeRunnerGame extends Game {
         gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
         goToGame();
     }
-
+    public boolean hasRunningGame() {
+        return (gameScreen != null && !gameScreen.isGameOver());
+    }
     public void levelDone() {
         zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {

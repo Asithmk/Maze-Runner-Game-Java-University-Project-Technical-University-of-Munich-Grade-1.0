@@ -115,12 +115,13 @@ public class Player extends Fighter {
 
         if (isMoving()) {
             float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
-            float baseSpeed = delta *
+            float movement = delta *
                     (FieldManager.getFloatValueFromPath(isSprinting ?
                             FieldManager.Field.PlayerSprintSpeed.path :
                             FieldManager.Field.PlayerWalkSpeed.path)) *
                     speedMultiplier*
                     speedBonus;
+            partialDistanceWalked += movement;
 
             if (partialDistanceWalked >= 1.0f) {
                 partialDistanceWalked = 0.0f;
@@ -396,7 +397,7 @@ if (!active) {
         return "Player";
     }
 
-    private float getMaxHealth(){
+    public float getMaxHealth(){
         return 100f + progression.getSkillTree().getLevel(SkillType.MAX_HEALTH) * 20f;
     }
 

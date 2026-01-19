@@ -72,7 +72,7 @@ public class Enemy extends Fighter {
 
     @Override
     public boolean wouldAttack(Fighter fighter) {
-        return fighter instanceof Player;
+        return (fighter instanceof Player p && p.getHealth()>0);
     }
 
     @Override

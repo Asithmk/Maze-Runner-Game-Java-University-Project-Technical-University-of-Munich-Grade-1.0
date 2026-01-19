@@ -350,6 +350,9 @@ public class GameScreen implements Screen {
 
         for (StaticGameObject obj : grid.values()) {
             obj.draw(batch);
+            if (obj instanceof IronManShieldTrap trap) {
+                trap.update(delta);
+            }
         }
 
 
@@ -502,11 +505,10 @@ public class GameScreen implements Screen {
 
         // Trigger Death
         if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
-            game.levelDone();
-            gameOver = true;
+
             deathEffect.setPosition(
-                    player.getInterpolatedX() + (Constants.CELL_SIZE / 2f),
-                    player.getInterpolatedY() + (Constants.CELL_SIZE * 0.8f)
+                    player.getInterpolatedX() + (FieldManager.CELL_SIZE / 2f),
+                    player.getInterpolatedY() + (FieldManager.CELL_SIZE * 0.8f)
             );
             deathEffect.start();
             deathEffectStarted = true;
@@ -517,7 +519,9 @@ public class GameScreen implements Screen {
         if (deathEffectStarted) {
             deathTimer -= delta;
             if (deathTimer <= 0) {
-                game.setScreen(new GameOverScreen(game, this));
+                game.levelDone();
+                gameOver = true;
+                //game.setScreen(new GameOverScreen(game, this));
                 return;
             }
         }
@@ -644,6 +648,7 @@ public class GameScreen implements Screen {
      * Called when exiting the maze i.e. after collecting the key and walking to the exit
      */
     public void exitMaze() {
+        won = true;
         if(!xpGranted){
             int earnedXP = calculateXP();
             progression.addXP(earnedXP);
@@ -652,7 +657,6 @@ public class GameScreen implements Screen {
 
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
         onPlayerWin();
-        won = true;
         Gdx.app.log("GAME","Exiting maze: Time: "+gameTime+", Score: "+getCurrentScore()+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
         gameOver = true;
         game.levelDone();
@@ -704,8 +708,8 @@ public class GameScreen implements Screen {
         com.badlogic.gdx.graphics.g2d.ParticleEffect effect = new com.badlogic.gdx.graphics.g2d.ParticleEffect(beamEffectTemplate);
 
         effect.setPosition(
-                x * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f),
-                y * Constants.CELL_SIZE + (Constants.CELL_SIZE / 2f)
+                x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f),
+                y * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f)
         );
 
         effect.start();

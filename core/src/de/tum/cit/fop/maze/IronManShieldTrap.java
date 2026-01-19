@@ -25,7 +25,7 @@ public class IronManShieldTrap extends Trap {
 
     @Override
     public void draw(SpriteBatch batch) {
-        batch.draw(texture, getIntX() * Constants.CELL_SIZE, getIntY() * Constants.CELL_SIZE, Constants.CELL_SIZE, Constants.CELL_SIZE);
+        batch.draw(texture, getIntX() * FieldManager.CELL_SIZE, getIntY() * FieldManager.CELL_SIZE, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
     }
 
     @Override

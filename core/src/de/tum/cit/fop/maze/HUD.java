@@ -217,7 +217,7 @@ public class HUD implements Disposable {
      * @param delta         The time in seconds since the last render call.
      * @param currentHealth The player's current health percentage (0.0 to 100.0).
      */
-    public void render(float delta, float currentHealth) {
+    public void render(float delta, float currentHealth,float maxHealth) {
 
 
         shield.setVisible(hasShield && shieldTimeRemaining > 0.1f);
@@ -246,7 +246,6 @@ public class HUD implements Disposable {
             achievementLabel.getColor().a = alpha;
         }
 
-        updateHealthBar(currentHealth);
         stage.act(delta);
         stage.draw();
     }
