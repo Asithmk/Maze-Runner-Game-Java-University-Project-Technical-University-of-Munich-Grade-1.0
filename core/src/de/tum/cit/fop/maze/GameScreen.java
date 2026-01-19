@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Interpolation;
@@ -32,7 +33,7 @@ public class GameScreen implements Screen {
     private float deathTimer = 3.0f; // 3 seconds delay
 
     private Texture whitePixelTexture;
-    private static final Texture backgroundTexture = new Texture(Gdx.files.internal("img.png"));
+    private static TextureRegion backgroundTexture;
     private final OrthographicCamera camera;
     private static final BitmapFont distanceFont = new BitmapFont();
     private static final BitmapFont pathFont= new BitmapFont();
@@ -98,6 +99,7 @@ public class GameScreen implements Screen {
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
         attackFont.setColor(0.3f,0.25f,0.18f,0.9f);
         attackFont.getData().setScale(1.5f);
+        backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("img_1.png")));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
