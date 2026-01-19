@@ -47,7 +47,7 @@ public class AchievementsScreen implements Screen {
         back.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener() {
             @Override
             public void changed(ChangeEvent event, com.badlogic.gdx.scenes.scene2d.Actor actor) {
-                game.goToMenu();
+                game.goToLobby();
             }
         });
 
