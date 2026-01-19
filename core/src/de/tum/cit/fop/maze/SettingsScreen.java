@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
@@ -21,10 +22,10 @@ public class SettingsScreen implements Screen {
     private Skin volumeskin;
     private Skin skin;
     private Lobby lobby;
-    private String waitingForKey = null;
+    private KeyBindings.KeyBind waitingForKey = null;
+
     private Texture backgroundTexture;
     private Texture overlayTexture;
-
     public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
@@ -67,67 +68,66 @@ public class SettingsScreen implements Screen {
                 new Label.LabelStyle(font, Color.WHITE));
         keyBindingLabel.setFontScale(1.5f);
 
-
-        TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get("UP")), skin);
+        TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.UP)), skin);
         upButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "UP";
+                waitingForKey = KeyBindings.KeyBind.UP;
                 upButton.setText("Press a key");
             }
         });
 
-        TextButton downButton = new TextButton("DOWN - " + Input.Keys.toString(KeyBindings.get("DOWN")), skin);
+        TextButton downButton = new TextButton("DOWN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.DOWN)), skin);
         downButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "DOWN";
+                waitingForKey = KeyBindings.KeyBind.DOWN;
                 downButton.setText("Press a key");
             }
         });
 
-        TextButton leftButton = new TextButton("LEFT - " + Input.Keys.toString(KeyBindings.get("LEFT")), skin);
+        TextButton leftButton = new TextButton("LEFT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.LEFT)), skin);
         leftButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "LEFT";
+                waitingForKey = KeyBindings.KeyBind.LEFT;
                 leftButton.setText("Press a key");
             }
         });
 
-        TextButton rightButton = new TextButton("RIGHT - " + Input.Keys.toString(KeyBindings.get("RIGHT")), skin);
+        TextButton rightButton = new TextButton("RIGHT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.RIGHT)), skin);
         rightButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "RIGHT";
+                waitingForKey = KeyBindings.KeyBind.RIGHT;
                 rightButton.setText("Press a key");
             }
         });
 
-        TextButton runButton = new TextButton("RUN - " + Input.Keys.toString(KeyBindings.get("RUN")), skin);
+        TextButton runButton = new TextButton("RUN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.RUN)), skin);
         runButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "RUN";
+                waitingForKey = KeyBindings.KeyBind.RUN;
                 runButton.setText("Press a key");
             }
         });
 
-        TextButton consoleButton = new TextButton("CONSOLE - " + Input.Keys.toString(KeyBindings.get("CONSOLE")), skin);
+        TextButton consoleButton = new TextButton("CONSOLE - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)), skin);
         consoleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "CONSOLE";
+                waitingForKey = KeyBindings.KeyBind.CONSOLE;
                 consoleButton.setText("Press a key");
             }
         });
 
-        TextButton zoomInButton = new TextButton("ZOOM IN - " + Input.Keys.toString(KeyBindings.get("ZOOMIN")), skin);
+        TextButton zoomInButton = new TextButton("ZOOM IN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN)), skin);
         zoomInButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "ZOOMIN";
+                waitingForKey = KeyBindings.KeyBind.ZOOM_IN;
                 zoomInButton.setText("Press a key");
             }
         });
 
-        TextButton zoomOutButton = new TextButton("ZOOM OUT - " + Input.Keys.toString(KeyBindings.get("ZOOMOUT")), skin);
+        TextButton zoomOutButton = new TextButton("ZOOM OUT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT)), skin);
         zoomOutButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
-                waitingForKey = "ZOOMOUT";
+                waitingForKey = KeyBindings.KeyBind.ZOOM_OUT;
                 zoomOutButton.setText("Press a key");
             }
         });
@@ -167,11 +167,11 @@ public class SettingsScreen implements Screen {
         });
 
         Slider soundSlider = new Slider(0.01f, 1.0f, 0.01f, false, volumeskin);
-        soundSlider.setValue(0.5f);
+        soundSlider.setValue(FieldManager.game.soundVolume);
         soundSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent changeEvent, Actor actor) {
-                float volume = soundSlider.getValue();
+                game.soundVolume = soundSlider.getValue();
             }
         });
 
@@ -180,7 +180,6 @@ public class SettingsScreen implements Screen {
 
         Label soundLabel = new Label("Sound: ", new Label.LabelStyle(font, Color.WHITE));
         soundLabel.setFontScale(1.5f);
-
 
         Table bindingsTable = new Table();
         bindingsTable.add(upButton).width(150).height(75).padRight(20).padBottom(10);
@@ -191,7 +190,6 @@ public class SettingsScreen implements Screen {
         bindingsTable.add(consoleButton).width(150).height(75).padRight(20);
         bindingsTable.add(zoomInButton).width(150).height(75).padRight(20);
         bindingsTable.add(zoomOutButton).width(150).height(75).row();
-
 
         table.add(settingsLabel).top().padBottom(50).row();
         table.add(musicLabel).padBottom(20).row();

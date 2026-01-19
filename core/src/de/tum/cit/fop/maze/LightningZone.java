@@ -48,7 +48,7 @@ public class LightningZone {
             active = true;
             stateTimer = 0f;
             if(warningSound != null){
-                warningSound.play(0.5f);
+                warningSound.play(FieldManager.game.soundVolume);
             }
         }
     }
@@ -74,10 +74,10 @@ public class LightningZone {
             return;
         }
         TextureRegion texture = Animations.getBlueCircle();
-        float radiusPixels = RADIUS_TILES * Constants.CELL_SIZE;
+        float radiusPixels = RADIUS_TILES * FieldManager.CELL_SIZE;
         float diameter = radiusPixels * 2;
-        float drawX = center.x * Constants.CELL_SIZE - radiusPixels;
-        float drawY = center.y * Constants.CELL_SIZE - radiusPixels;
+        float drawX = center.x * FieldManager.CELL_SIZE - radiusPixels;
+        float drawY = center.y * FieldManager.CELL_SIZE - radiusPixels;
 
         batch.setColor(1f, 1f, 1f, 0.35f);
         batch.draw(texture, drawX, drawY, diameter, diameter);

@@ -3,7 +3,7 @@
     "id": "SURVIVOR_1",
     "name": "Hard to Kill",
     "description": "Survive 2 minutes in the maze.",
-    "requirement": 12,
+    "requirement": 2,
     "type": "SURVIVOR"
   },
   {
@@ -17,14 +17,7 @@
     "id": "COLLECTOR_1",
     "name": "Hoarder",
     "description": "Collect 5 keys across your runs.",
-    "requirement": 5,
+    "requirement": 1,
     "type": "COLLECTOR"
-  },
-  {
-    "id": "SPEEDRUNNER_1",
-    "name": "In a Hurry",
-    "description": "Complete a level in under 30 seconds.",
-    "requirement": 30,
-    "type": "SPEEDRUNNER"
   }
 ]

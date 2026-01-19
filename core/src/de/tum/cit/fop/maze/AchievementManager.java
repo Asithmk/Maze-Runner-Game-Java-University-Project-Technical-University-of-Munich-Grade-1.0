@@ -51,10 +51,21 @@ public class AchievementManager {
 
     private void announceUnlock(Achievement ach) {
         Gdx.app.log("ACHIEVEMENT", "UNLOCKED: " + ach.name + " - " + ach.description);
+        if (hud != null) {
+            hud.showAchievement(ach);
+        }
 
     }
 
     public Array<Achievement> getAchievements() {
         return achievements;
     }
+    private HUD hud;
+
+    public void setHUD(HUD hud) {
+        this.hud = hud;
+    }
+
+
+
 }

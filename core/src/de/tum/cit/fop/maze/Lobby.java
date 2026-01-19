@@ -134,6 +134,9 @@ public class Lobby implements Screen {
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
+        resumeButton.setDisabled(!game.hasRunningGame());
+        restartButton.setDisabled(!game.hasRunningGame());
+
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -152,7 +155,7 @@ public class Lobby implements Screen {
         restartButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.restartGame();
+                game.replay();
             }
         });
 

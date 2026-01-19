@@ -3,14 +3,22 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import com.badlogic.gdx.math.Rectangle;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -24,14 +32,16 @@ public class MazeRunnerGame extends Game {
         NONE
     }
 
-
+    NativeFileChooser fileChooser;
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
     private Lobby lobby;
     public Music backgroundMusic;
+    public float soundVolume = 0.5f;
     private LeaderboardManager leaderboardManager;
     private PlayerProgression playerProgression;
+    private DevConsole console;
 
     private GameMode currentGameMode = GameMode.NONE;
     private String currentLoadedPath;
@@ -40,6 +50,7 @@ public class MazeRunnerGame extends Game {
     private int endlessModeScore = 0;
 
     private final float DIFFICULTY_INCREASE = 0.05f;
+    private float zoom = 0.75f;
 
 
     // Sprite Batch for rendering
@@ -59,6 +70,8 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
+        this.fileChooser = fileChooser;
+
     }
 
     /**
@@ -66,6 +79,8 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
+
+
         this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
@@ -77,12 +92,29 @@ public class MazeRunnerGame extends Game {
 
         playerProgression = PlayerProgression.load();
 
+        Pixmap pixmap = new Pixmap(1,1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(new Color(0.21f,0.21f,0.2f,0.9f));
+        pixmap.fill();
+
+
+        Texture texture = new Texture(pixmap);
+        NinePatch patch = new NinePatch(texture,0,0,0,0);
+        Window.WindowStyle wStyle = new Window.WindowStyle();
+        wStyle.titleFont = skin.getFont("font");
+        wStyle.titleFontColor = new Color(1f,0,0,1f);
+        wStyle.background = new NinePatchDrawable(patch);
+
+        console = new DevConsole(this,"Console",wStyle,skin);
+
         // Play some background music
         // Background sound
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
-        backgroundMusic.setVolume(0.5f);
+        backgroundMusic.setVolume(0.0f);
         backgroundMusic.setLooping(true);
         backgroundMusic.play();
+
+        FieldManager.init(false);
+        FieldManager.game = this;
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -106,13 +138,17 @@ public class MazeRunnerGame extends Game {
      */
 
     public void startLevelFromFile(String path) {
+        zoom = getCurrentZoom();
         disposeAll();
         currentLoadedPath = path;
-        gameScreen = GameScreen.fromFilePath(this,path);
+        gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
         goToGame();
     }
     public void startEndlessMode() {
+        zoom = getCurrentZoom();
+        disposeAll();
+
         currentGameMode = GameMode.ENDLESS;
         difficulty = -DIFFICULTY_INCREASE;
         endlessModeScore = 0;
@@ -120,18 +156,26 @@ public class MazeRunnerGame extends Game {
         nextLevelEndlessMode();
     }
 
+    public float getCurrentZoom() {
+        if (gameScreen != null) {
+            return gameScreen.getCurrentZoom();
+        }
+        return 0.75f;
+    }
+
     public void nextLevelEndlessMode() {
         disposeAll();
         difficulty += DIFFICULTY_INCREASE;
-        gameScreen = GameScreen.fromMazeGen(this);
+        gameScreen = GameScreen.fromMazeGen(this,zoom);
         gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
         goToGame();
     }
-
+    public boolean hasRunningGame() {
+        return (gameScreen != null && !gameScreen.isGameOver());
+    }
     public void levelDone() {
+        zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {
-            int earnedXP = gameScreen.calculateXP();
-            playerProgression.addXP(earnedXP);
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
                 endlessModeScore = gameScreen.getCurrentScore();
@@ -202,10 +246,6 @@ public class MazeRunnerGame extends Game {
         }
     }
 
-    public void restartGame(){
-        GameScreen gameScreen = GameScreen.fromMazeGen(this);
-    }
-
     /**
      * Loads the character animation from the character.png file.
      */
@@ -270,5 +310,11 @@ public class MazeRunnerGame extends Game {
     public float getDifficulty() {
         return difficulty;
     }
+
+    public DevConsole getConsole() {
+        return console;
+    }
+
+
 
 }

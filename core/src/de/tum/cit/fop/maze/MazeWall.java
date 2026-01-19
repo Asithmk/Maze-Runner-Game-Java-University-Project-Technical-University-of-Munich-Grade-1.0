@@ -28,9 +28,6 @@ public class MazeWall extends StaticGameObject {
         return texture;
     }
 
-    @Override
-    public void draw(SpriteBatch batch) {
 
-    }
 
 }

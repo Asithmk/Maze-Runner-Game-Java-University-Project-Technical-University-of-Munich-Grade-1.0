@@ -34,4 +34,23 @@ public record GridPos(
         return new GridPos(gp.x+x,gp.y+y);
     }
 
+    /**
+     * Returns an adjacent gridPos
+     * @param i Chooses the direction. 0<=i<4: Direct neighbors, 4<=i<8: Diagonal neighbors
+     * @return New adjacent GridPos Object
+     */
+    public GridPos neighbor(int i) {
+        return switch (i) {
+            case 0 -> new GridPos(x()+1,y());
+            case 1 -> new GridPos(x()-1,y());
+            case 2 -> new GridPos(x(),y()+1);
+            case 3 -> new GridPos(x(),y()-1);
+            case 4 -> new GridPos(x()+1,y()+1);
+            case 5 -> new GridPos(x()+1,y()-1);
+            case 6 -> new GridPos(x()-1,y()+1);
+            case 7 -> new GridPos(x()-1,y()-1);
+            default->null;
+        };
+    }
+
 }

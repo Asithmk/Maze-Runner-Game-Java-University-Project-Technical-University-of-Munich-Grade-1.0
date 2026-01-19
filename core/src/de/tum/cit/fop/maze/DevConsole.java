@@ -1,0 +1,352 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Map;
+
+import static de.tum.cit.fop.maze.FieldManager.*;
+
+public class DevConsole extends Window {
+
+    private TextArea textOutput;
+    private TextField textInput;
+    private ScrollPane scrollPane;
+
+
+    private Stage stage;
+    private Skin childSkin;
+
+    private LinkedList<String> previousCommands = new LinkedList<>();
+    private int commandIndex = -1;
+    private MazeRunnerGame game;
+    private GameScreen gameScreen;
+    private String currentTypingCommand = "";
+
+    private final Map<String,String> aliases = new HashMap<>();
+
+
+    private final Map<String,String> helpMap = new HashMap<>();
+
+
+    /**
+     * The developer console used to enter commands
+     * @param game: MazeRunnerGame Object
+     * @param title: Passed to super
+     * @param wStyle: Passed to super
+     * @param skin: Skin for child ui elements
+     */
+    public DevConsole(MazeRunnerGame game, String title, WindowStyle wStyle,Skin skin) {
+        super(title, wStyle);
+        childSkin = skin;
+        setupLayout();
+        this.game = game;
+
+        setModal(true);
+        setVisible(false);
+        setMovable(true);
+        setResizable(true);
+        padTop(20);
+        this.setSize(Gdx.graphics.getWidth()*0.9f,Gdx.graphics.getHeight()*0.3f);
+        setupHelp();
+        setupAliases();
+    }
+
+    private void setupHelp() {
+        helpMap.put("var","""
+                                View and manipulate in-game variables:
+                                var set [path] [value]
+                                var ? [path]
+                                var get [path]
+                                var reset [path]""");
+        helpMap.put("sethealth","sethealth [Health]");
+        helpMap.put("tp","tp [X] [Y]");
+    }
+
+    /**
+     * Add some aliases to make selected commands easier to use
+     */
+    private void setupAliases() {
+        aliases.put("god","var set player.godmode 1");
+        aliases.put("human","var set player.godmode 0");
+        aliases.put("cheats","var set cheats 1");
+        aliases.put("nocheats","var set cheats 0");
+        aliases.put("stoptime","var set tickEntities 0");
+        aliases.put("starttime","var set tickEntities 1");
+    }
+
+
+    private void addCommandToPrevList(String command) {
+
+        if (!previousCommands.isEmpty() && previousCommands.getLast().equals(command)) {
+            return;
+        }
+        previousCommands.add(command);
+    }
+
+    public void setupLayout() {
+
+        textOutput = new TextArea("", childSkin);
+
+
+        textOutput.getStyle().font = new BitmapFont();
+
+
+        textOutput.setDisabled(true);
+        textOutput.setTouchable(Touchable.disabled);
+        textOutput.setPrefRows(1);
+        scrollPane = new ScrollPane(textOutput,childSkin);
+        scrollPane.setForceScroll(false,true);
+        scrollPane.setFadeScrollBars(false);
+
+        scrollPane.setScrollingDisabled(true,false);
+        scrollPane.setScrollbarsVisible(true);
+        scrollPane.setOverscroll(false,false);
+
+
+        textInput = new TextField("",childSkin);
+        textInput.setMessageText("Enter command ...");
+        textInput.getStyle().font = new BitmapFont();
+        textInput.setMaxLength(100);
+        textInput.setTextFieldListener((field,c)->{
+            if (field.getText().isBlank()) return;
+            if (c == '\n' || c == '\r') {
+                System.out.println("Hi");
+                String command = field.getText().strip().toLowerCase();
+                String ret = execCommand(command);
+                addCommandToPrevList(command);
+                textOutput.appendText("\n"+ret);
+                updateScrollbar();
+                field.setText("");
+            }
+        });
+
+        add(scrollPane).expand().fill().row();
+        add(textInput).expandX().fillX().height(35).padTop(5);
+
+        pack();
+
+
+        stage = new Stage(new ScreenViewport());
+
+
+        stage.addActor(this);
+
+
+        //setStyle(style);
+
+    }
+
+    /**
+     * Update the console visiblity
+     * @param isVisible: Should be visible from now on?
+     * @param gameScreen: The current GameScreen
+     */
+    public void setVisibility(boolean isVisible, GameScreen gameScreen) {
+        this.setVisible(isVisible);
+        this.gameScreen = gameScreen;
+        stage.setKeyboardFocus(null);
+        stage.setScrollFocus(null);
+        if (isVisible) {
+            textInput.setCursorPosition(textInput.getText().length());
+            stage.setKeyboardFocus(textInput);
+            Gdx.input.setInputProcessor(stage);
+            stage.setScrollFocus(scrollPane);
+        }
+    }
+
+    public void resize(int width, int height) {
+        //this.setSize(Gdx.graphics.getWidth()*0.9f,Gdx.graphics.getHeight()*0.3f);
+        setPosition(Gdx.graphics.getWidth()*0.05f, 0);
+        stage.getViewport().update(width,height);
+        super.sizeChanged();
+        invalidateHierarchy();
+    }
+
+    public void render() {
+        Gdx.gl.glClearColor(0, 0, 0, 0.2f);
+        //Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && !previousCommands.isEmpty() && isVisible()) {
+            if (commandIndex < 0) {
+                currentTypingCommand = textInput.getText();
+            }
+            commandIndex = ((commandIndex+1)%previousCommands.size());
+            textInput.setText(previousCommands.get(previousCommands.size()-1-commandIndex));
+            textInput.setCursorPosition(textInput.getText().length());
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN) && commandIndex>= 0 && isVisible()) {
+            if (--commandIndex < 0) {
+                textInput.setText(currentTypingCommand);
+            } else {
+                textInput.setText(previousCommands.get(previousCommands.size()-1-((commandIndex)%previousCommands.size())));
+            }
+            textInput.setCursorPosition(textInput.getText().length());
+        }
+        //updateScrollbar();
+
+        stage.act();
+        stage.draw();
+    }
+
+    private void updateScrollbar() {
+        if (textOutput == null) return;
+        textOutput.invalidateHierarchy();
+        scrollPane.invalidateHierarchy();
+        textOutput.setPrefRows(textOutput.getText().lines().count());
+        Gdx.app.postRunnable(() -> {
+            scrollPane.layout();
+            scrollPane.setScrollPercentY(1f);
+        });
+    }
+
+    @Override
+    protected void sizeChanged() {
+        super.sizeChanged();
+        updateScrollbar();
+        invalidateHierarchy();
+    }
+
+
+    /**
+     * Main method for executing typed commands from the console
+     *
+     * @param command: Command to parse / execute
+     * @return Return message / error
+     */
+    private String execCommand(String command) {
+        commandIndex = -1;
+        currentTypingCommand = "";
+
+        String[] words =  command.split("\\x20");
+        try {
+            if (words.length == 1) {
+                if (aliases.containsKey(command)) {
+                    return execCommand(aliases.get(command));
+                }
+            }
+            if (words.length >= 1) {
+
+                // var command for viewing and manipulating variables
+                if (words[0].equals("var")) { // var
+                    if (words.length <= 1) return helpMap.get("var");
+                    if (words[1].equals("set")) { // var set
+                        if (words.length == 4) {
+                            String path = words[2];
+                            if (setVariableValue_FromString(path, words[3])) {
+                                return "Success!";
+                            }
+                        }
+                        throw new CommandSyntaxException(command,"var set [path] [value]");
+                    } else if (words[1].equals("?")) { // var ?
+                        if (words.length <= 3) {
+                            String path = words.length == 2 ? "" : words[2];
+                            return getVariableDescription(path);
+                        }
+                        throw new CommandSyntaxException(command,"var ? [path]");
+                    } else if (words[1].equals("get")) { // var get
+                        if (words.length <= 3) {
+                            String path = words.length == 2 ? "" : words[2];
+                            return getValueAsStringFromPath(path);
+                        }
+                        throw new CommandSyntaxException(command,"var get [path]");
+                    } else if (words[1].equals("reset")) { // var reset
+                        if (words.length <= 3) {
+                            String path = words.length == 2 ? "" : words[2];
+                            resetValuesFromPath(path);
+                            return "Success!";
+                        }
+                        throw new CommandSyntaxException(command,"var reset [path]");
+                    } else {
+                        return helpMap.get("var");
+                    }
+                }
+
+                // Clear command for clearing the console
+                else if (words[0].equals("clear")) { // clear
+                    if (words.length == 1) {
+                        textOutput.setText("");
+                        updateScrollbar();
+                        return "Cleared console!";
+                    }
+                    throw new CommandSyntaxException(command,"clear");
+                }
+
+                // replay command (=restart in Esc-Menu)
+                else if (words[0].equals("replay")) { // replay
+                    if (words.length == 1) {
+                        game.replay();
+                        return "Restarted game!";
+                    }
+                    throw new CommandSyntaxException(command,"replay");
+                }
+
+                // instantly give the key to the player and remove it from the map
+                else if (words[0].equals("givekey")) {
+                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+                    if (words.length == 1) {
+                        gameScreen.giveKey();
+                        return "Got key";
+                    }
+                    throw new CommandSyntaxException(command,"givekey");
+                }
+
+                // teleport to the exit
+                else if (words[0].equals("tpexit")) {
+                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+                    if (words.length == 1) {
+                        gameScreen.tpExit();
+                        return "Successfully teleported!";
+                    }
+                    throw new CommandSyntaxException(command,"tpexit");
+                }
+
+                // teleport to given position
+                else if (words[0].equals("tp")) {
+                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+                    if (words.length == 3) {
+                        try {
+                            int x = Integer.parseInt(words[1]);
+                            int y = Integer.parseInt(words[2]);
+                            gameScreen.teleport(x,y);
+                            return "Successfully teleported!";
+                        } catch (NumberFormatException e) {
+                            throw new CommandSyntaxException(command,helpMap.get("tp"));
+                        }
+
+                    }
+                    throw new CommandSyntaxException(command,helpMap.get("tp"));
+                }
+
+                else if (words[0].equals("sethealth")) {
+                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+                    if (words.length == 2) {
+                        try {
+                            int h = Integer.parseInt(words[1]);
+                            gameScreen.setHealth(h);
+                            return "Set health!";
+                        } catch (NumberFormatException e) {
+                            throw new CommandSyntaxException(command,helpMap.get("sethealth"));
+                        }
+
+                    }
+                    throw new CommandSyntaxException(command,helpMap.get("sethealth"));
+                }
+
+
+
+            }
+        } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException e) {
+            return e.getMessage();
+        }
+        return "Unknown command: \""+command+"\"";
+    }
+
+
+
+}

@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
 
+import java.util.stream.Collectors;
+
 public class PlayerProgression {
 
     private int level = 1;
@@ -20,9 +22,10 @@ public class PlayerProgression {
     }
 
     public void addXP(int amount) {
+        Gdx.app.log("PlayerProgress","Adding "+amount+" XP after level accomplished!");
         xp += amount;
-        while (xp >= xpToNextLevel()) {
-            xp -= xpToNextLevel();
+        while (xp >= xpForLevel(level+1)) {
+            //xp -= xpToNextLevel();
             level++;
             skillPoints = skillPoints + 50;
         }
@@ -31,6 +34,10 @@ public class PlayerProgression {
 
     private int xpToNextLevel() {
         return 100 * level;
+    }
+
+    private static int xpForLevel(int level) {
+        return (level*(level+1)/2)*100;
     }
 
     public void buyUpgrade(SkillType type) {
@@ -65,6 +72,8 @@ public class PlayerProgression {
         Json json = new Json();
         PlayerProgression progression = json.fromJson(PlayerProgression.class, file);
         progression.skillTree.ensureAllSkillsExist();
+
+
         return progression;
     }
 
