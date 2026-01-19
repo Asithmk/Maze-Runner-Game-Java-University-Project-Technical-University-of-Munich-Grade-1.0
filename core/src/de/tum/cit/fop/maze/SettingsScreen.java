@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
@@ -23,8 +22,10 @@ public class SettingsScreen implements Screen {
     private Skin skin;
     private Lobby lobby;
     private String waitingForKey = null;
+    private Texture backgroundTexture;
+    private Texture overlayTexture;
 
-    public  SettingsScreen(MazeRunnerGame game) {
+    public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
     }
@@ -35,6 +36,24 @@ public class SettingsScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
         skin = lobby.getSkin();
 
+
+        backgroundTexture = new Texture(Gdx.files.internal("Settings.png"));
+        Image backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        stage.addActor(backgroundImage);
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0, 0, 0, 0.5f);
+        pixmap.fill();
+        overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        Image overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
+
+
         Table table = new Table();
         table.setFillParent(true);
 
@@ -43,8 +62,11 @@ public class SettingsScreen implements Screen {
 
         BitmapFont font = new BitmapFont();
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label keyBindingLabel = new Label("Select new key bindings by clicking the button and then clicking your desired new key to bind", new Label.LabelStyle(font, Color.WHITE));
+        Label keyBindingLabel = new Label(
+                "Select new key bindings by clicking the button and then clicking your desired new key to bind",
+                new Label.LabelStyle(font, Color.WHITE));
         keyBindingLabel.setFontScale(1.5f);
+
 
         TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get("UP")), skin);
         upButton.addListener(new ClickListener() {
@@ -111,18 +133,19 @@ public class SettingsScreen implements Screen {
         });
 
         TextButton backButton = new TextButton("Back", skin);
-        backButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
+        backButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
                 game.goToLobby();
             }
         });
 
+
         volumeskin = new Skin();
-        Pixmap pix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pix.setColor(Color.ORANGE);
-        pix.fill();
-        volumeskin.add("orange", new Texture(pix));
-        pix.dispose();
+        Pixmap sliderPix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        sliderPix.setColor(Color.ORANGE);
+        sliderPix.fill();
+        volumeskin.add("orange", new Texture(sliderPix));
+        sliderPix.dispose();
 
         Slider.SliderStyle sliderStyle = new Slider.SliderStyle();
         sliderStyle.background = volumeskin.newDrawable("orange", Color.ORANGE);
@@ -158,6 +181,7 @@ public class SettingsScreen implements Screen {
         Label soundLabel = new Label("Sound: ", new Label.LabelStyle(font, Color.WHITE));
         soundLabel.setFontScale(1.5f);
 
+
         Table bindingsTable = new Table();
         bindingsTable.add(upButton).width(150).height(75).padRight(20).padBottom(10);
         bindingsTable.add(leftButton).width(150).height(75).padRight(20).padBottom(10);
@@ -167,6 +191,7 @@ public class SettingsScreen implements Screen {
         bindingsTable.add(consoleButton).width(150).height(75).padRight(20);
         bindingsTable.add(zoomInButton).width(150).height(75).padRight(20);
         bindingsTable.add(zoomOutButton).width(150).height(75).row();
+
 
         table.add(settingsLabel).top().padBottom(50).row();
         table.add(musicLabel).padBottom(20).row();
@@ -180,7 +205,7 @@ public class SettingsScreen implements Screen {
         stage.addActor(table);
     }
 
-    private void rebuildSettings(){
+    private void rebuildSettings() {
         stage.clear();
         show();
     }
@@ -188,9 +213,9 @@ public class SettingsScreen implements Screen {
     @Override
     public void render(float delta) {
 
-        if(waitingForKey != null){
-            for(int i =0; i < 256; i++){
-                if(Gdx.input.isKeyJustPressed(i)){
+        if (waitingForKey != null) {
+            for (int i = 0; i < 256; i++) {
+                if (Gdx.input.isKeyJustPressed(i)) {
                     KeyBindings.set(waitingForKey, i);
                     waitingForKey = null;
                     rebuildSettings();
@@ -198,7 +223,8 @@ public class SettingsScreen implements Screen {
                 }
             }
         }
-        Gdx.gl.glClearColor(0.1f, 0.1f, 0.2f, 1);
+
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act(delta);
@@ -206,7 +232,7 @@ public class SettingsScreen implements Screen {
     }
 
     @Override
-    public void resize(int i, int i1) {
+    public void resize(int width, int height) {
 
     }
 
@@ -228,8 +254,14 @@ public class SettingsScreen implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
-        if(volumeskin != null){
+        if (volumeskin != null) {
             volumeskin.dispose();
+        }
+        if (backgroundTexture != null) {
+            backgroundTexture.dispose();
+        }
+        if (overlayTexture != null) {
+            overlayTexture.dispose();
         }
     }
 }

@@ -15,6 +15,16 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * The HUD (Heads-Up Display) class is responsible for rendering the user interface
+ * overlay during gameplay. It manages and displays critical game information such as
+ * health, time, player progression, and active power-ups.
+ * <p>
+ * This class uses the LibGDX {@code Scene2D} API to organize UI elements in a
+ * hierarchical stage. It implements {@link Disposable} to ensure that heavy
+ * graphical resources (textures) are properly cleared from memory.
+ * </p>
+ */
 public class HUD implements Disposable {
     private Stage stage;
     private Texture arrowTexture, whitePixel, shieldTexture, corvTexture, speedTexture;
@@ -48,6 +58,12 @@ public class HUD implements Disposable {
     private float achievementTimer = 0f;
     private final float achievementDuration = 1.5f;
 
+    /**
+     * Constructs a new HUD instance.
+     * Initializes the stage, loads UI textures from internal files, and sets up the layout tables.
+     *
+     * @param gm The {@link GameScreen} instance providing the game state and data.
+     */
     public HUD(GameScreen gm) {
         stage = new Stage(new ScreenViewport());
         this.gameScreen = gm;
@@ -70,6 +86,11 @@ public class HUD implements Disposable {
 
     }
 
+    /**
+     * Internal helper to set up the main UI layout, including the health bar,
+     * timer, keys, and power-up icons.
+     * * @param labelStyle The style to be applied to HUD labels.
+     */
     private void setupLayout(LabelStyle labelStyle) {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
@@ -133,6 +154,11 @@ public class HUD implements Disposable {
         stage.addActor(rootTable);
     }
 
+    /**
+     * Initializes the warning popup UI elements, including the message bubble
+     * and the character image (Corv).
+     * * @param labelStyle The style to be applied to the warning message text.
+     */
     private void setupWarningPopup(LabelStyle labelStyle) {
         warningGroup = new Table();
         warningGroup.setFillParent(true);
@@ -176,10 +202,21 @@ public class HUD implements Disposable {
         stage.addActor(box);
     }
 
+    /**
+     * Triggers the damage warning popup by setting the display timer.
+     */
     public void triggerDamageWarning() {
         this.corvTimer = 3.0f;
     }
 
+    /**
+     * Renders the HUD to the screen.
+     * This method handles the per-frame updates for timers, health bar transitions,
+     * and visibility of power-up icons.
+     *
+     * @param delta         The time in seconds since the last render call.
+     * @param currentHealth The player's current health percentage (0.0 to 100.0).
+     */
     public void render(float delta, float currentHealth) {
 
 
@@ -213,6 +250,10 @@ public class HUD implements Disposable {
         stage.draw();
     }
 
+    /**
+     * Updates the health bar's width and color based on the current health value.
+     * * @param health The current health percentage.
+     */
     private void updateHealthBar(float health) {
         healthLabel.setText((int) Math.max(0, health) + "%");
         healthBarFront.setSize((Math.max(0, health) / 100f) * BAR_MAX_WIDTH, BAR_HEIGHT);
@@ -221,39 +262,73 @@ public class HUD implements Disposable {
         else healthBarFront.setColor(Color.RED);
     }
 
+    /**
+     * Formats and updates the time label based on elapsed seconds.
+     */
     private void updateTimerLabel() {
         int minutes = secondsElapsed / 60;
         int seconds = secondsElapsed % 60;
         timeLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
 
+    /**
+     * Updates the shield status and its remaining duration.
+     * * @param hasShield     Whether the shield is active.
+     * @param timeRemaining The time remaining for the shield.
+     */
     public void setHasShield(boolean hasShield, float timeRemaining) {
         this.hasShield = hasShield;
         this.shieldTimeRemaining = timeRemaining;
     }
 
+    /**
+     * Updates the speed status and its remaining duration.
+     * * @param hasSpeed      Whether the speed boost is active.
+     * @param timeRemaining The time remaining for the speed boost.
+     */
     public void setHasSpeed(boolean hasSpeed, float timeRemaining) {
         this.hasSpeed = hasSpeed;
         this.speedTimeRemaining = timeRemaining;
     }
 
+    /**
+     * Resizes the HUD stage viewport.
+     * Should be called during the screen's resize event.
+     * * @param width  The new width of the screen.
+     * @param height The new height of the screen.
+     */
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Updates the text label displaying keys/gauntlets collected.
+     * * @param keysCollected Number of keys currently held.
+     * @param totalKeys     Total keys required.
+     */
     public void updateKeys(int keysCollected, int totalKeys) {
         keysLabel.setText(String.format("%s: %d / %d", currentKeyName, keysCollected, totalKeys));
     }
-
+    /**
+     * Rotates the exit direction arrow.
+     * * @param angleInDegrees The angle in degrees.
+     */
     public void updateExitDirection(float angle) {
         exitArrow.setRotation(angle);
     }
 
+    /**
+     * Updates the level and XP labels based on player progression.
+     * * @param prog The player progression data object.
+     */
     public void updateProgress(PlayerProgression prog) {
         levelLabel.setText("Level: " + prog.getLevel());
         xpLabel.setText("XP: " + prog.getXP());
     }
 
+    /**
+     * Releases all resources used by this HUD, including the stage and textures.
+     */
     @Override
     public void dispose() {
         stage.dispose();

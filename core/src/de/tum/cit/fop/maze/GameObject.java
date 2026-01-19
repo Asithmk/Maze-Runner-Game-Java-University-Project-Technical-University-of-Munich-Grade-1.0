@@ -50,7 +50,7 @@ public abstract class GameObject {
             case 2:
                 return new ExitPoint(gameScreen,initX,initY);
             case 3:
-                return new RatTrap(gameScreen,initX,initY);
+                return new IronManShieldTrap(gameScreen,initX,initY);
             case 4:
                 return new Enemy(gameScreen,initX,initY);
             case 5:

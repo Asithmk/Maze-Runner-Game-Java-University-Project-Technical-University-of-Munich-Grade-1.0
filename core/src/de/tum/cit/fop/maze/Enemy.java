@@ -18,7 +18,7 @@ public class Enemy extends DynamicGameObject implements Sufferable {
     private Direction facing = Direction.DOWN;
 
     private boolean dead = false;
-    private final int maxHealth = 20;
+    private final int maxHealth = 100;
     private int health = maxHealth;
     private final float moveInterval = 1.25f;    //speed
     private float moveTimer = 0f;
