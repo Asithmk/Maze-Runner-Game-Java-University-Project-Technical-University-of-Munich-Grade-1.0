@@ -434,6 +434,17 @@ private static Texture backgroundback;
 
         renderDebugDistances(batch);
 
+        for (BloodPuddle bP : activePuddles) {
+            batch.draw(bloodPuddleTexture,bP.x-32,bP.y-32);
+        }
+        batch.end();
+        batch.begin();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        for (ParticleEffect pE : activeBloodSplutters) {
+            pE.update(delta);
+            pE.draw(batch);
+        }
+
         for (StaticGameObject obj : grid.values()) {
             obj.draw(batch);
             if (obj instanceof IronManShieldTrap trap) {
@@ -845,20 +856,23 @@ private static Texture backgroundback;
         ParticleEffect bomb = new ParticleEffect(bloodEffectTemplate);
         bomb.setPosition(x, y);
 
-        for (ParticleEmitter emitter : bomb.getEmitters()) {
-            emitter.setContinuous(false);
-            emitter.getAngle().setHigh(0, 360);             // Radial explosion
-            emitter.getVelocity().setHigh(5000, 9000);       // "Bomb" shockwave speed
-            emitter.getEmission().setHigh(30000);           // Instant burst
-            emitter.getGravity().setActive(true);
-            emitter.getGravity().setHigh(-18000);           // Pull blood to floor
-            emitter.setAligned(true);                       // Stretch into streaks
-            emitter.reset();
-        }
+
+//        for (ParticleEmitter emitter : bomb.getEmitters()) {
+//            emitter.setContinuous(false);
+//            emitter.getAngle().setHigh(0, 360);             // Radial explosion
+//            emitter.getVelocity().setHigh(5000, 9000);       // "Bomb" shockwave speed
+//            emitter.getEmission().setHigh(30000);           // Instant burst
+//            emitter.getGravity().setActive(true);
+//            emitter.getGravity().setHigh(-18000);           // Pull blood to floor
+//            emitter.setAligned(true);                       // Stretch into streaks
+//            emitter.reset();
+//        }
 
         bomb.start();
+        System.out.println("Hi");
         activeBloodSplutters.add(bomb);
-            }
+    }
+
     private static class BloodPuddle {
         float x, y;
         BloodPuddle(float x, float y) {

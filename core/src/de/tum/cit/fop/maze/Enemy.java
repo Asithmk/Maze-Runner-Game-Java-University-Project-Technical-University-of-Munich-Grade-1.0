@@ -166,6 +166,7 @@ public class Enemy extends Fighter {
 
     private void die() {
         dead = true;
+        gameScreen.onEnemyKilled(this);
         setIntX(-999);
         setIntY(-999);
         dispose();
