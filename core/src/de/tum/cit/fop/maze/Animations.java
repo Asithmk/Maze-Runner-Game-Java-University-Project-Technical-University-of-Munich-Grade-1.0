@@ -18,9 +18,9 @@ public abstract class Animations {
     private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
     private static Animation<TextureRegion>[][] enemyAnimations;
     private static final HashMap<Direction, Animation<TextureRegion>> shieldedMoveAnimations = new HashMap<>();
+    private static final TextureRegion blueCircle = new TextureRegion(new Texture(Gdx.files.internal("assets/blueCircle.png")));
 
     private static boolean loaded = false;
-    private static TextureRegion blueCircle;
 
     public static void loadAnimations() {
         if (loaded) return;
@@ -126,9 +126,6 @@ public abstract class Animations {
     }
 
     public static TextureRegion getBlueCircle() {
-        if(blueCircle == null) {
-            blueCircle = new TextureRegion(new Texture(Gdx.files.internal("assets/blueCircle.png")));
-        }
         return blueCircle;
     }
 }

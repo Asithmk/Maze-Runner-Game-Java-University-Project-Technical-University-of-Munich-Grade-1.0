@@ -375,13 +375,13 @@ if (!active) {
             this.shieldTimer = 0;
         }
     }
-    public float getInterpolatedX() {
+    public float getVisualX() {
         GridPos oldPos = getOldPos();
 
         return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
 
-    public float getInterpolatedY() {
+    public float getVisualY() {
         GridPos oldPos = getOldPos();
 
         return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);

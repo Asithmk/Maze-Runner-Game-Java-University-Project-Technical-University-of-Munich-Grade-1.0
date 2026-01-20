@@ -228,4 +228,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
             return actualCombo;
         }
     }
+
+    public abstract float getVisualX();
+    public abstract float getVisualY();
 }

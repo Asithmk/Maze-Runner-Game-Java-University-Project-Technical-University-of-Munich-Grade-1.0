@@ -2,9 +2,13 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 
 
 /**
@@ -31,6 +35,9 @@ public class Attack {
     private final Fighter sender;
     private final Fighter receiver;
 
+    private static final TextureRegion thanosSword = new TextureRegion(new Texture(Gdx.files.internal("thanosSword.png")));
+    private static final TextureRegion throwable = new TextureRegion(new Texture(Gdx.files.internal("throwable.png")));
+
     private final static Color bgColor = new Color(0.2f,0.2f,0.2f,0.6f);
     private final static Color fgColor = new Color(0.7f,0.7f,0.7f,0.6f);
 
@@ -49,7 +56,7 @@ public class Attack {
     public Attack(AttackType attack, float reactTime, float damage, Fighter sender, Fighter receiver) {
         Gdx.app.debug("FightingSystem",sender.toString()+" starts attack on "+receiver.toString()+ " of type "+attack+" leaving "+reactTime+" seconds to react. "+sender.getComboDescription());
         this.attack = attack;
-        this.reactionTime = reactTime;
+        this.reactionTime = reactTime * getReactTimeModifier(attack);
         this.damage = damage;
         this.sender = sender;
         this.receiver = receiver;
@@ -71,6 +78,15 @@ public class Attack {
             }
         }
         return false;
+    }
+
+    public static float getReactTimeModifier(AttackType type) {
+        return switch(type) {
+            case Slay -> 2.2f;
+            case Stab -> 1.3f;
+            case Swing -> 1.0f;
+            case Throw -> 0.7f;
+        };
     }
 
     /**
@@ -151,15 +167,130 @@ public class Attack {
         };
     }
 
+    public Vector2 getDisplayPosVec() {
+        float x = sender.getVisualX()-receiver.getVisualX();
+        float y = sender.getVisualY()-receiver.getVisualY();
+        Vector2 dir = new Vector2(x,y).nor();
+        return new Vector2(sender.getVisualX(),sender.getVisualY()).mulAdd(dir,24f);
+    }
+
+    public Vector2 getDirection() {
+        float x = receiver.getVisualX()-sender.getVisualX();
+        float y = receiver.getVisualY()-sender.getVisualY() - 4f;
+        Vector2 dir = new Vector2(x,y);
+        return dir;
+    }
+
+    public void renderAttackSword(SpriteBatch batch) {
+        final float percentageDisplayed = 0.6f;
+        if (!isCancelled() && getProgress() > percentageDisplayed) {
+            Vector2 dir = getDirection().nor();
+            if (attack == AttackType.Swing) {
+
+                float time = (getProgress()-percentageDisplayed)/(1-percentageDisplayed);
+                float rot = (float) Math.PI/6 * ((time)-0.8f);
+                dir.rotateRad(rot);
+
+                batch.draw(thanosSword,
+                        sender.getVisualX() + dir.x * 4,
+                        sender.getVisualY()-4f + dir.y * 4,
+                        0f,
+                        0f,
+                        280,
+                        80,
+                        0.1f,
+                        0.1f,
+                        (float)(rot/Math.PI*180+dir.angleDeg())
+                );
+            } else if (attack == AttackType.Stab) {
+
+                float time = (getProgress()-percentageDisplayed+0.1f)/(1-percentageDisplayed+0.1f);
+                float rot;
+                if (time < 0.4) {
+                    rot = (float)(Math.PI/12 * (time/0.5-1f));
+                } else {
+                    float adjustedTime = (time-0.4f)/0.6f;
+                    rot = (float) (Math.PI/15 * Math.sin(adjustedTime*2*Math.PI)*Math.pow(2,-adjustedTime*3));
+                }
+                float offset = (float) (time < 0.6 ? -10f : (14f*(time-0.6)/0.4)-10f);
+                dir.rotateRad(rot);
+                batch.draw(thanosSword,
+                        sender.getVisualX() + dir.x * offset,
+                        sender.getVisualY()-4f + dir.y * offset,
+                        0f,
+                        0f,
+                        280,
+                        80,
+                        0.1f,
+                        0.1f,
+                        (float)(rot/Math.PI*180+dir.angleDeg())
+                );
+            } else if (attack == AttackType.Throw) {
+
+            }
+        }
+    }
+
+    public void renderSlay(SpriteBatch batch) {
+        final float percentageDisplayed = 0.3f;
+        if (!isCancelled() && getProgress() > percentageDisplayed) {
+            float time = (getProgress() - percentageDisplayed) / (1 - percentageDisplayed);
+            float rot = (float) Math.PI / 6 * ((time) - 0.8f);
+            Vector2 dir = getDirection().nor();
+            dir.rotateRad(-0.9f * 3.1415926f);
+            Vector2 axis = dir.cpy().rotateRad(-0.5f * 3.1415926f);
+            Vector3 dir3d = new Vector3(dir.x, dir.y, 2f);
+            dir3d.nor();
+            dir3d.rotateRad(new Vector3(axis, 0f), (float) (Math.PI * (time * time) * 0.6f));
+            Vector2 proj = new Vector2(dir3d.x, dir3d.y);
+            float len = proj.len();
+
+            batch.draw(thanosSword,
+                    sender.getVisualX(),
+                    sender.getVisualY() - 4f,
+                    0f,
+                    0f,
+                    280,
+                    80,
+                    0.1f * len,
+                    (1-time)*0.05f+0.02f,
+                    (float) (rot / Math.PI * 180 + proj.angleDeg() - 30)
+            );
+        }
+    }
+
+    public void renderThrow(SpriteBatch batch) {
+        final float percentageDisplayed = 0.35f;
+        if (!isCancelled() && getProgress() > percentageDisplayed) {
+            float time = (getProgress() - percentageDisplayed) / (1 - percentageDisplayed);
+            float scale = 0.4f*(1f-4*(time-1)*time*0.2f);
+            Vector2 dir = getDirection();
+            final float backwardStart = 0.2f;
+            float dist = (1+backwardStart)*time-backwardStart;
+            batch.draw(throwable,
+                    sender.getVisualX()+dir.x*dist-16,
+                    sender.getVisualY()+dir.y*dist-16,
+                    0f,
+                    0f,
+                    64,
+                    64,
+                    scale,
+                    scale,
+                    0
+            );
+        }
+    }
+
     public void drawFont(BitmapFont font, SpriteBatch batch) {
         if (!isCancelled()) {
             String text = sender instanceof Player ? getAttackDisplay() : getParryDisplay();
             Color c = sender instanceof Player ? Color.GREEN : Color.RED;
             font.setColor(c);
             GridPos gp = sender.getGridPos();
+            Vector2 pos = getDisplayPosVec();
             font.draw(batch, text,
-                    gp.x() * FieldManager.CELL_SIZE-6f,
-                    gp.y() * FieldManager.CELL_SIZE + font.getCapHeight() / 2f
+                    pos.x-6f,
+                    pos.y + font.getCapHeight() / 2f
             );
         }
     }
@@ -167,13 +298,17 @@ public class Attack {
     public void drawArc(ShapeRenderer shapeRenderer) {
         if (!isCancelled()) {
             GridPos gp = sender.getGridPos();
+            Vector2 pos = getDisplayPosVec();
             shapeRenderer.setColor(bgColor);
-            shapeRenderer.circle(gp.x()*FieldManager.CELL_SIZE,gp.y()* FieldManager.CELL_SIZE,18);
+            shapeRenderer.circle(pos.x,pos.y,18);
             shapeRenderer.setColor(fgColor);
-            shapeRenderer.arc(gp.x()*FieldManager.CELL_SIZE,gp.y()* FieldManager.CELL_SIZE,16,90,-getProgress()*360f,20);
+            shapeRenderer.arc(pos.x,pos.y,16,90,-getProgress()*360f,20);
 
         }
     }
+
+    public Fighter getSender() {return sender;}
+    public Fighter getReceiver() {return receiver;}
 
 
 }

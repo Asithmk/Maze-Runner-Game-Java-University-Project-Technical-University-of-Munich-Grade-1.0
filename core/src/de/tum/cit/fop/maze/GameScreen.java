@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 
@@ -129,6 +130,7 @@ public class GameScreen implements Screen {
         screen.generator = new ShapePlaceMazeGenerator(screen.rng.nextInt(100000),screen,game.getDifficulty());
         screen.maxX = screen.generator.maze_width-1;
         screen.maxY = screen.generator.maze_height-1;
+        screen.initializeCam();
         screen.placeGeneratorBatch();
         return screen;
     }
@@ -140,8 +142,13 @@ public class GameScreen implements Screen {
         screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
+        screen.initializeCam();
         screen.placeGeneratorBatch();
         return screen;
+    }
+
+    public void initializeCam() {
+        camera.position.add(maxX*0.5f,maxY*0.5f,0f);
     }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
@@ -194,8 +201,8 @@ public class GameScreen implements Screen {
         if (player == null) return;
 
         Vector3 playerPos = new Vector3(
-                player.getIntX() * FieldManager.CELL_SIZE,
-                player.getIntY() * FieldManager.CELL_SIZE,
+                (player.getIntX()+0.5f) * FieldManager.CELL_SIZE,
+                (player.getIntY()+0.5f) * FieldManager.CELL_SIZE,
                 0
         );
 
@@ -291,7 +298,7 @@ public class GameScreen implements Screen {
         }
         gameTime+=delta;
 
-        if (player != null) {
+        if (player != null && !playerHidden) {
             player.handleCombat();
             player.handleInputs();
             player.tick(delta);
@@ -311,7 +318,6 @@ public class GameScreen implements Screen {
         }
 
 
-        // Update enemies / other dynamic objects
         if (FieldManager.getIntValueFromPath(FieldManager.Field.TickEntities.path) == 1) {
             for (DynamicGameObject dynObj : dynamicObjects) {
                 dynObj.tick(delta);
@@ -325,14 +331,6 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-//        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
-//        batch.draw(
-//                whitePixelTexture,
-//                0,
-//                0,
-//                (maxX + 1) * FieldManager.CELL_SIZE,
-//                (maxY + 1) * FieldManager.CELL_SIZE
-//        );
 
         batch.setColor(1f, 1f, 1f, 0.5f);
         batch.draw(
@@ -345,8 +343,7 @@ public class GameScreen implements Screen {
         batch.setColor(1f, 1f, 1f, 1f);
 
 
-        // Draw background
-        //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
+
 
         renderDebugDistances(batch);
 
@@ -354,6 +351,18 @@ public class GameScreen implements Screen {
             obj.draw(batch);
             if (obj instanceof IronManShieldTrap trap) {
                 trap.update(delta);
+            }
+        }
+
+        List<Attack> attacksToDraw = new LinkedList<>();
+        if (player.getCurrentAttack() != null && player.getHealth()>0) {
+            attacksToDraw.add(player.getCurrentAttack());
+            player.getCurrentAttack().renderAttackSword(batch);
+        }
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            if (dynObj instanceof Fighter f && f.getCurrentAttack() != null) {
+                attacksToDraw.add(f.getCurrentAttack());
+                f.getCurrentAttack().renderAttackSword(batch);
             }
         }
 
@@ -387,7 +396,9 @@ public class GameScreen implements Screen {
             lightningZone.draw(batch);
         }
 
-        List<Attack> attacksToDraw = new LinkedList<>();
+
+
+
         for (int i = activeEffects.size() - 1; i >= 0; i--) {
             com.badlogic.gdx.graphics.g2d.ParticleEffect effect = activeEffects.get(i);
 
@@ -401,29 +412,34 @@ public class GameScreen implements Screen {
                 activeEffects.remove(i);
             }
         }
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+
+        for (Attack a : attacksToDraw) {
+            if (!a.isCancelled()) {
+                if (Attack.AttackType.Slay == a.getAttackType()) {
+                    a.renderSlay(batch);
+                } else if(Attack.AttackType.Throw == a.getAttackType()) {
+                    a.renderThrow(batch);
+                }
+            }
+        }
 
 
         batch.end();
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        if (player.getCurrentAttack() != null) {
-            attacksToDraw.add(player.getCurrentAttack());
-            player.getCurrentAttack().drawArc(shapeRenderer);
-        }
-        for (DynamicGameObject dyn : dynamicObjects) {
-            if (dyn instanceof Fighter f) {
-                if (f.getCurrentAttack() != null) {
-                    f.getCurrentAttack().drawArc(shapeRenderer);
-                    attacksToDraw.add(f.getCurrentAttack());
-                }
-            }
+
+        for (Attack a :attacksToDraw) {
+            a.drawArc(shapeRenderer);
         }
         shapeRenderer.end();
 
         batch.begin();
         Gdx.gl.glEnable(GL20.GL_BLEND);
         for (Attack a : attacksToDraw) {
-            a.drawFont(attackFont,batch);
+            if (!a.isCancelled()) {
+                a.drawFont(attackFont,batch);
+            }
         }
         batch.end();
 
@@ -464,8 +480,8 @@ public class GameScreen implements Screen {
                 float targetCenterX = targetPos.x() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
                 float targetCenterY = targetPos.y() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
 
-                float dx = targetCenterX - player.getInterpolatedX();
-                float dy = targetCenterY - player.getInterpolatedY();
+                float dx = targetCenterX - player.getVisualX();
+                float dy = targetCenterY - player.getVisualY();
 
                 float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
                 hud.updateExitDirection(angle);
@@ -509,8 +525,8 @@ public class GameScreen implements Screen {
         if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
 
             deathEffect.setPosition(
-                    player.getInterpolatedX() + (FieldManager.CELL_SIZE / 2f),
-                    player.getInterpolatedY() + (FieldManager.CELL_SIZE * 0.8f)
+                    player.getVisualX() + (FieldManager.CELL_SIZE / 2f),
+                    player.getVisualY() + (FieldManager.CELL_SIZE * 0.8f)
             );
             deathEffect.start();
             deathEffectStarted = true;
@@ -551,6 +567,8 @@ public class GameScreen implements Screen {
         previousScore = preScore;
     }
 
+
+
     @Override
     public void resize(int width, int height) {
         if (hud != null) hud.resize(width, height);
@@ -588,7 +606,7 @@ public class GameScreen implements Screen {
 
 
     public DynamicGameObject getObjAt(GridPos gp) {
-        if (player.getGridPos().equals(gp)) return player;
+        if (player != null && player.getGridPos().equals(gp)) return player;
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj.getGridPos().equals(gp)) {
                 return dynObj;

@@ -127,6 +127,13 @@ public class Enemy extends Fighter {
     }
 
 
+    public float getVisualX() {
+        return (visualPos.x+0.5f) * FieldManager.CELL_SIZE;
+    }
+    public float getVisualY() {
+        return (visualPos.y+0.5f) * FieldManager.CELL_SIZE;
+    }
+
     @Override
     public void draw(SpriteBatch batch) {
         if(dead) return;
@@ -166,6 +173,9 @@ public class Enemy extends Fighter {
 
     private void die() {
         dead = true;
+        if (getCurrentAttack()!=null) {
+            getCurrentAttack().cancelAttack();
+        }
         setIntX(-999);
         setIntY(-999);
         dispose();
