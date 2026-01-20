@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -54,7 +55,7 @@ public class MenuScreen implements Screen {
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
-        skin = lobby.getSkin();
+        skin = initializeSkin();
 
         float virtualWidth = 1920;
         float virtualHeight = 1080;
@@ -80,7 +81,7 @@ public class MenuScreen implements Screen {
         //font.getData().markupEnabled = true;
         //font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
-        storyLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+        storyLabel = new Label("", new Label.LabelStyle(lobby.getSkin().getFont("default"), Color.WHITE));
         storyLabel.setFontScale(1.5f);
         storyLabel.setWrap(true);
         storyLabel.setWidth(1400);
@@ -90,8 +91,8 @@ public class MenuScreen implements Screen {
         stage.addActor(storyLabel);
 
         // ===== BEGIN BUTTON =====
-        startButton = new TextButton("Begin the Hunt", game.getSkin());
-        startButton.setSize(320, 70);
+        startButton = new TextButton("Begin the Hunt", skin);
+        startButton.setSize(220, 60);
         startButton.setPosition(virtualWidth / 2f - 160, 140);
         startButton.getColor().a = 0f;
         stage.addActor(startButton);
@@ -103,7 +104,7 @@ public class MenuScreen implements Screen {
         });
 
         // ===== SKIP INTRO BUTTON =====
-        skipButton = new TextButton("Skip Intro", game.getSkin());
+        skipButton = new TextButton("Skip Intro", skin);
         skipButton.setSize(220, 60);
         skipButton.setPosition(virtualWidth / 2f - 110, startButton.getY() - 80);
         stage.addActor(skipButton);
@@ -134,6 +135,51 @@ public class MenuScreen implements Screen {
 
         // ===== START INTRO =====
         startIntroAnimation();
+    }
+
+    public Skin initializeSkin() {
+        skin = new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        skin.add("white", whiteTex);
+        pixmap.dispose();
+
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        parameter.size = 30;
+        parameter.color = Color.WHITE;
+        parameter.borderWidth = 1;
+        parameter.borderColor = Color.valueOf("2d2d2d");
+        BitmapFont font = generator.generateFont(parameter);
+        generator.dispose();
+        skin.add("default", font);
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = font;
+        buttonStyle.up = skin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = skin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = skin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        skin.add("default", buttonStyle);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = font;
+        skin.add("default", labelStyle);
+
+        return skin;
     }
 
     private void startIntroAnimation() {

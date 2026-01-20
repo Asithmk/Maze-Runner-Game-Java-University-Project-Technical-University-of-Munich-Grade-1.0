@@ -68,6 +68,9 @@ public class SettingsScreen implements Screen {
                 new Label.LabelStyle(font, Color.WHITE));
         keyBindingLabel.setFontScale(1.5f);
 
+        Label attackKeysLabel = new Label("Attack keys", new Label.LabelStyle(font, Color.WHITE));
+        attackKeysLabel.setFontScale(1.5f);
+
         TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.UP)), skin);
         upButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -132,6 +135,70 @@ public class SettingsScreen implements Screen {
             }
         });
 
+        TextButton swingButton = new TextButton("SWING - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.SWING)), skin);
+        swingButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.SWING;
+                swingButton.setText("Press a key");
+            }
+        });
+
+        TextButton counterSwingButton = new TextButton("COUNTER SWING- " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING)), skin);
+        counterSwingButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.COUNTER_SWING;
+                counterSwingButton.setText("Press a key");
+            }
+        });
+
+        TextButton stabButton = new TextButton("STAB - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.STAB)), skin);
+        stabButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.STAB;
+                stabButton.setText("Press a key");
+            }
+        });
+
+        TextButton counterStabButton = new TextButton("COUNTER STAB - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB)), skin);
+        counterStabButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.COUNTER_STAB;
+                counterStabButton.setText("Press a key");
+            }
+        });
+
+        TextButton slayButton = new TextButton("SLAY - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.SLAY)), skin);
+        slayButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.SLAY;
+                slayButton.setText("Press a key");
+            }
+        });
+
+        TextButton counterSlayButton = new TextButton("COUNTER SLAY - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY)), skin);
+        counterSlayButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.COUNTER_SLAY;
+                counterSlayButton.setText("Press a key");
+            }
+        });
+
+        TextButton throwButton = new TextButton("THROW - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.THROW)), skin);
+        throwButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.THROW;
+                throwButton.setText("Press a key");
+            }
+        });
+
+        TextButton counterThrowButton = new TextButton("COUNTER THROW - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW)), skin);
+        counterThrowButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                waitingForKey = KeyBindings.KeyBind.COUNTER_THROW;
+                counterThrowButton.setText("Press a key");
+            }
+        });
+
         TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -182,22 +249,34 @@ public class SettingsScreen implements Screen {
         soundLabel.setFontScale(1.5f);
 
         Table bindingsTable = new Table();
-        bindingsTable.add(upButton).width(150).height(75).padRight(20).padBottom(10);
-        bindingsTable.add(leftButton).width(150).height(75).padRight(20).padBottom(10);
-        bindingsTable.add(runButton).width(150).height(75).padRight(20).padBottom(10);
-        bindingsTable.add(rightButton).width(150).height(75).padRight(20);
-        bindingsTable.add(downButton).width(150).height(75).row();
-        bindingsTable.add(consoleButton).width(150).height(75).padRight(20);
-        bindingsTable.add(zoomInButton).width(150).height(75).padRight(20);
-        bindingsTable.add(zoomOutButton).width(150).height(75).row();
+        bindingsTable.add(upButton).width(170).height(75).padRight(20).padBottom(10);
+        bindingsTable.add(leftButton).width(170).height(75).padRight(20).padBottom(10);
+        bindingsTable.add(runButton).width(170).height(75).padRight(20).padBottom(10);
+        bindingsTable.add(rightButton).width(170).height(75).padRight(20).row();
+        bindingsTable.add(downButton).width(170).height(75).padRight(20);
+        bindingsTable.add(consoleButton).width(170).height(75).padRight(20);
+        bindingsTable.add(zoomInButton).width(170).height(75).padRight(20);
+        bindingsTable.add(zoomOutButton).width(170).height(75).row();
 
-        table.add(settingsLabel).top().padBottom(50).row();
+        Table attacksTable = new Table();
+        attacksTable.add(swingButton).width(220).height(75).padRight(20).padBottom(10);
+        attacksTable.add(counterSwingButton).width(220).height(75).padRight(20).padBottom(10);
+        attacksTable.add(stabButton).width(220).height(75).padRight(20).padBottom(10);
+        attacksTable.add(counterStabButton).width(220).height(75).padRight(20).row();
+        attacksTable.add(slayButton).width(220).height(75).padRight(20);
+        attacksTable.add(counterSlayButton).width(220).height(75).padRight(20);
+        attacksTable.add(throwButton).width(220).height(75).padRight(20);
+        attacksTable.add(counterThrowButton).width(220).height(75).row();
+
+        table.add(settingsLabel).top().padBottom(20).row();
         table.add(musicLabel).padBottom(20).row();
-        table.add(musicSlider).padBottom(50).row();
+        table.add(musicSlider).padBottom(30).row();
         table.add(soundLabel).padBottom(20).row();
-        table.add(soundSlider).padBottom(50).row();
+        table.add(soundSlider).padBottom(30).row();
         table.add(keyBindingLabel).padBottom(30).row();
         table.add(bindingsTable).padBottom(50).row();
+        table.add(attackKeysLabel).padBottom(30).row();
+        table.add(attacksTable).padBottom(30).row();
         table.add(backButton).width(75).height(25);
 
         stage.addActor(table);
