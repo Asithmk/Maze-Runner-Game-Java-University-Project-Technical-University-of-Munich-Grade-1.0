@@ -4,12 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.*;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 
@@ -47,6 +44,10 @@ private static Texture backgroundback;
     private LeaderboardManager leaderboard;
     private boolean won = false;
     private boolean gameOver = false;
+    private Texture bloodPuddleTexture;
+    private ParticleEffect bloodEffectTemplate;
+    private final ArrayList<ParticleEffect> activeBloodSplutters = new ArrayList<>();
+    private final ArrayList<BloodPuddle> activePuddles = new ArrayList<>();
     private LightningZone lightningZone;
     private com.badlogic.gdx.graphics.g2d.ParticleEffect beamEffectTemplate;
     private final ArrayList<com.badlogic.gdx.graphics.g2d.ParticleEffect> activeEffects = new ArrayList<>();
@@ -104,6 +105,39 @@ private static Texture backgroundback;
         backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("img_1.png")));
         backgroundback=new Texture(Gdx.files.internal("unnamed.jpg"));
         backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
+
+
+
+        // --- 1. RED PUDDLE TEXTURE ---
+        Pixmap circlePixmap = new Pixmap(64, 64, Pixmap.Format.RGBA8888);
+        circlePixmap.setColor(0.7f, 0f, 0f, 1f); // Blood Red
+        circlePixmap.fillCircle(32, 32, 20);
+        for (int r = 20; r < 32; r++) {
+            float alpha = (32 - r) / 12f;
+            circlePixmap.setColor(0.7f, 0f, 0f, alpha);
+            circlePixmap.drawCircle(32, 32, r);
+        }
+        this.bloodPuddleTexture = new Texture(circlePixmap);
+        circlePixmap.dispose();
+
+// --- 2. RED SHRAPNEL SPRITE ---
+        Pixmap dotPixmap = new Pixmap(4, 4, Pixmap.Format.RGBA8888);
+        dotPixmap.setColor(0.9f, 0f, 0f, 1f); // Bright Red
+        dotPixmap.fill();
+        this.whitePixelTexture = new Texture(dotPixmap);
+        this.whitePixelSprite = new Sprite(whitePixelTexture);
+        dotPixmap.dispose();
+
+// --- 3. LOAD BLOOD TEMPLATE ---
+        this.bloodEffectTemplate = new ParticleEffect();
+        this.bloodEffectTemplate.load(Gdx.files.internal("blood.p"), Gdx.files.internal(""));
+
+// Bind the red sprite to the emitters
+        for (ParticleEmitter emitter : bloodEffectTemplate.getEmitters()) {
+            emitter.getSprites().clear();
+            emitter.getSprites().add(whitePixelSprite);
+        }
+
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -793,5 +827,43 @@ private static Texture backgroundback;
     public void triggerShake(float duration, float intensity) {
         this.shakeTimer = duration;
         this.shakeIntensity = intensity;
+    }
+    public void onEnemyKilled(Enemy enemy) {
+        // 1. Convert visualPos (grid coords) to world coords (pixels)
+        // and center the effect in the cell
+        float x = enemy.getVisualPos().x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
+        float y = enemy.getVisualPos().y * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
+
+        // Drop the red puddle
+        synchronized (activePuddles) {
+            activePuddles.add(new BloodPuddle(x, y));
+        }
+
+        // Spawn the Bomb Effect
+        if (bloodEffectTemplate == null) return; // Safety check
+
+        ParticleEffect bomb = new ParticleEffect(bloodEffectTemplate);
+        bomb.setPosition(x, y);
+
+        for (ParticleEmitter emitter : bomb.getEmitters()) {
+            emitter.setContinuous(false);
+            emitter.getAngle().setHigh(0, 360);             // Radial explosion
+            emitter.getVelocity().setHigh(5000, 9000);       // "Bomb" shockwave speed
+            emitter.getEmission().setHigh(30000);           // Instant burst
+            emitter.getGravity().setActive(true);
+            emitter.getGravity().setHigh(-18000);           // Pull blood to floor
+            emitter.setAligned(true);                       // Stretch into streaks
+            emitter.reset();
+        }
+
+        bomb.start();
+        activeBloodSplutters.add(bomb);
+            }
+    private static class BloodPuddle {
+        float x, y;
+        BloodPuddle(float x, float y) {
+            this.x = x;
+            this.y = y;
+        }
     }
 }
