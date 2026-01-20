@@ -30,6 +30,8 @@ public class GameScreen implements Screen {
     private com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
     private boolean deathEffectStarted = false;
     private boolean playerHidden = false;
+    private float shakeTimer = 0f;      // How much longer the camera will shake
+    private float shakeIntensity = 0f;
     private float deathTimer = 3.0f; // 3 seconds delay
 private static Texture backgroundback;
     private Texture whitePixelTexture;
@@ -210,6 +212,16 @@ private static Texture backgroundback;
         if (cameraTransition < 1f) {
             cameraTransition = Math.min(cameraTransition + delta * FieldManager.CAM_SPEED, 1f);
         }
+        if (shakeTimer > 0) {
+            float currentShake = shakeIntensity * (shakeTimer / 0.2f);
+            camera.position.add(
+                    (rng.nextFloat() - 0.5f) * 2 * currentShake,
+                    (rng.nextFloat() - 0.5f) * 2 * currentShake,
+                    0
+            );
+            shakeTimer -= delta;
+        }
+        camera.update();
 
         if (cameraTransition >= 1f) {
             camera.position.set(cameraDest);
@@ -777,5 +789,9 @@ private static Texture backgroundback;
 
     public PlayerProgression getPlayerProgression() {
         return progression;
+    }
+    public void triggerShake(float duration, float intensity) {
+        this.shakeTimer = duration;
+        this.shakeIntensity = intensity;
     }
 }
