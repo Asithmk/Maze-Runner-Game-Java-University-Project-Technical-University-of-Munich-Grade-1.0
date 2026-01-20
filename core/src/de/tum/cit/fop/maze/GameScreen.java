@@ -31,7 +31,7 @@ public class GameScreen implements Screen {
     private boolean deathEffectStarted = false;
     private boolean playerHidden = false;
     private float deathTimer = 3.0f; // 3 seconds delay
-
+private static Texture backgroundback;
     private Texture whitePixelTexture;
     private static TextureRegion backgroundTexture;
     private final OrthographicCamera camera;
@@ -100,6 +100,8 @@ public class GameScreen implements Screen {
         attackFont.setColor(0.3f,0.25f,0.18f,0.9f);
         attackFont.getData().setScale(1.5f);
         backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("img_1.png")));
+        backgroundback=new Texture(Gdx.files.internal("unnamed.jpg"));
+        backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -285,7 +287,7 @@ public class GameScreen implements Screen {
             camera.zoom+=.50f*delta;
         }if(Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
             camera.zoom-=.50f*delta;
-        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.5f);
+        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.0f);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.showGameMenu();
         }
@@ -324,6 +326,42 @@ public class GameScreen implements Screen {
         SpriteBatch batch = game.getSpriteBatch();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
+
+        float mazeWidth = (maxX + 1) * FieldManager.CELL_SIZE;
+        float mazeHeight = (maxY + 1) * FieldManager.CELL_SIZE;
+
+        // --- BOX 2: The Tiled Starry Background (unnamed.jpg) ---
+        float backgroundScale = 5.0f; // Total area size
+        float backgroundWidth = mazeWidth * backgroundScale;
+        float backgroundHeight = mazeHeight * backgroundScale;
+
+        // How many times should the image repeat?
+        // (Area Size / Image Pixel Size)
+        float repeatsX = backgroundWidth / backgroundback.getWidth();
+        float repeatsY = backgroundHeight / backgroundback.getHeight();
+
+        // Draw Box 2 Centered and Tiled
+        batch.draw(
+                backgroundback,
+                (mazeWidth / 2f) - (backgroundWidth / 2f), // X position
+                (mazeHeight / 2f) - (backgroundHeight / 2f), // Y position
+                backgroundWidth,
+                backgroundHeight,
+                0, 0,           // Starting U, V (0,0 is top-left)
+                repeatsX,       // Ending U (How many times to repeat horizontally)
+                repeatsY        // Ending V (How many times to repeat vertically)
+        );
+
+        // --- BOX 1: The Maze Floor (img_1.png) ---
+        batch.setColor(1f, 1f, 1f, 0.5f);
+        batch.draw(
+                backgroundTexture,
+                0,
+                0,
+                mazeWidth,
+                mazeHeight
+        );
+        batch.setColor(1f, 1f, 1f, 1f);
 
 //        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
 //        batch.draw(
