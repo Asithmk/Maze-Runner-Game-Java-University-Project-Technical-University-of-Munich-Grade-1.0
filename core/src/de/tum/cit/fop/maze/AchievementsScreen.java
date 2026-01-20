@@ -3,6 +3,10 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -13,19 +17,20 @@ public class AchievementsScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
     private final AchievementManager manager;
+    private Skin skin;
 
     public AchievementsScreen(MazeRunnerGame game, AchievementManager manager) {
         this.game = game;
         this.manager = manager;
         this.stage = new Stage(new ScreenViewport());
+        initializeSkin();
         // ToDO: Removed inputProcessor stage here
 
-        Skin skin = game.getSkin();
         Table root = new Table();
         root.setFillParent(true);
         stage.addActor(root);
 
-        Label title = new Label("HALL OF FAME", skin, "title");
+        Label title = new Label("HALL OF FAME", game.getSkin(), "title");
         root.add(title).padTop(20).padBottom(20).row();
 
 
@@ -36,7 +41,7 @@ public class AchievementsScreen implements Screen {
             addAchievementUI(listTable, ach, skin);
         }
 
-        ScrollPane scroll = new ScrollPane(listTable, skin);
+        ScrollPane scroll = new ScrollPane(listTable, game.getSkin());
         scroll.setFadeScrollBars(false);
         root.add(scroll).expand().fill().pad(10).row();
 
@@ -53,7 +58,7 @@ public class AchievementsScreen implements Screen {
     }
 
     private void addAchievementUI(Table container, Achievement ach, Skin skin) {
-        Table card = new Table(skin);
+        Table card = new Table(game.getSkin());
         card.background("window");
         Table info = new Table();
         Label name = new Label(ach.name, skin);
@@ -77,6 +82,52 @@ public class AchievementsScreen implements Screen {
 
         container.add(card).fillX().expandX().padBottom(10).row();
     }
+
+    public Skin initializeSkin() {
+        skin = new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        skin.add("white", whiteTex);
+        pixmap.dispose();
+
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        parameter.size = 20;
+        parameter.color = Color.BLACK;
+        parameter.borderWidth = 1;
+        parameter.borderColor = Color.valueOf("2d2d2d");
+        BitmapFont font = generator.generateFont(parameter);
+        generator.dispose();
+        skin.add("default", font);
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = font;
+        buttonStyle.up = skin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = skin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = skin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        skin.add("default", buttonStyle);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = font;
+        skin.add("default", labelStyle);
+
+        return skin;
+    }
+
 
     @Override public void render(float delta) {
         ScreenUtils.clear(0.05f, 0.05f, 0.1f, 1f);
