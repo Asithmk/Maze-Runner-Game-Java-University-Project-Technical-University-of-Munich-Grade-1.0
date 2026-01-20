@@ -336,6 +336,7 @@ public class Player extends Fighter {
 
         int finalDamage = Math.max(1, amount - reduction);
         health -= finalDamage;
+        gameScreen.triggerShake(0.2f,8f);
 
         if (health < 0) health = 0;
         if(hurtSound!=null){
