@@ -6,5 +6,4 @@ public enum SkillType {
     SHIELD_TIME,
     POWERUP_TIME,
     DAMAGE_REDUCTION
-
 }

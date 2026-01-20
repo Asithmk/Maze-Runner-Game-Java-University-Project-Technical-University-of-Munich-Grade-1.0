@@ -1,0 +1,30 @@
+[
+  {
+    "id": "root",
+    "type": "MAX_HEALTH",
+    "description": "Increase maximum health",
+    "cost": 5,
+    "prerequisites": []
+  },
+  {
+    "id": "speed",
+    "type": "SPEED",
+    "description": "Move faster",
+    "cost": 10,
+    "prerequisites": ["root"]
+  },
+  {
+    "id": "shield",
+    "type": "SHIELD_TIME",
+    "description": "Shield lasts longer",
+    "cost": 10,
+    "prerequisites": ["root"]
+  },
+  {
+    "id": "damage",
+    "type": "DAMAGE_REDUCTION",
+    "description": "Reduce incoming damage",
+    "cost": 15,
+    "prerequisites": ["speed", "shield"]
+  }
+]

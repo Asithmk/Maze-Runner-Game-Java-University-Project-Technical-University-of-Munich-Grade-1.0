@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class Lobby implements Screen {
+
     private MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
@@ -48,8 +49,10 @@ public class Lobby implements Screen {
         skin.add("white", whiteTex);
         pixmap.dispose();
 
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        FreeTypeFontGenerator generator =
+                new FreeTypeFontGenerator(Gdx.files.internal("craft/PlayfairDisplay.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter =
+                new FreeTypeFontGenerator.FreeTypeFontParameter();
         parameter.size = 20;
         parameter.color = Color.WHITE;
         parameter.borderWidth = 1;
@@ -88,6 +91,7 @@ public class Lobby implements Screen {
     private void createMenu() {
         skin = initializeSkin();
         Table table = new Table();
+        table.setFillParent(true);
 
         PlayerProgression progression = game.getPlayerProgression();
 
@@ -97,24 +101,22 @@ public class Lobby implements Screen {
                         + "   Skill Points: " + progression.getSkillPoints(),
                 skin
         );
-
         progressionLabel.setFontScale(1.5f);
         table.add(progressionLabel).padBottom(30).row();
-
-
-        table.setFillParent(true);
 
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
         table.add(title).padBottom(50).row();
 
+        // Inventory Button (Top Right)
         Texture circleTex = new Texture("assets/inventoryButton.png");
-        TextureRegionDrawable circleDrawable = new TextureRegionDrawable(new TextureRegion(circleTex));
+        TextureRegionDrawable circleDrawable =
+                new TextureRegionDrawable(new TextureRegion(circleTex));
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
         style.up = circleDrawable;
         style.down = circleDrawable.tint(Color.GRAY);
         style.over = circleDrawable.tint(Color.LIGHT_GRAY);
-        ImageButton circleButton = new ImageButton(style);
 
+        ImageButton circleButton = new ImageButton(style);
         circleButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -124,13 +126,21 @@ public class Lobby implements Screen {
 
         Table toprightTable = new Table();
         toprightTable.setFillParent(true);
-        toprightTable.add(circleButton).size(120,100).expand().padRight(40).padTop(40).top().right();
+        toprightTable.add(circleButton)
+                .size(120, 100)
+                .expand()
+                .padRight(40)
+                .padTop(40)
+                .top()
+                .right();
 
+        // Buttons
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
         TextButton restartButton = new TextButton("Restart Game", skin);
         TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton achievementsButton = new TextButton("Achievements", skin);
+        TextButton skillTreeButton = new TextButton("Skill Tree", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
@@ -147,18 +157,18 @@ public class Lobby implements Screen {
         resumeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if(game.hasActiveGame()) {
+                if (game.hasActiveGame()) {
                     game.goToGame();
                 }
             }
         });
+
         restartButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.replay();
             }
         });
-
 
         leaderboardButton.addListener(new ClickListener() {
             @Override
@@ -174,10 +184,10 @@ public class Lobby implements Screen {
             }
         });
 
-        exitButton.addListener(new ClickListener() {
+        skillTreeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.exit();
+                game.setScreen(new SkillTreeScreen(game));
             }
         });
 
@@ -188,7 +198,14 @@ public class Lobby implements Screen {
             }
         });
 
-        float buttonWidth = 200;
+        exitButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                Gdx.app.exit();
+            }
+        });
+
+        float buttonWidth = 220;
         float buttonHeight = 50;
 
         table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
@@ -196,13 +213,12 @@ public class Lobby implements Screen {
         table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(skillTreeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
         stage.addActor(table);
-
-
     }
 
     @Override
@@ -218,11 +234,8 @@ public class Lobby implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
 
     @Override
     public void hide() {
