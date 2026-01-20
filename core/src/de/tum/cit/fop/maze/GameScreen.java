@@ -31,6 +31,7 @@ public class GameScreen implements Screen {
     private float shakeIntensity = 0f;
     private float deathTimer = 3.0f; // 3 seconds delay
 private static Texture backgroundback;
+private static int puddletime=5;
     private Texture whitePixelTexture;
     private static TextureRegion backgroundTexture;
     private final OrthographicCamera camera;
@@ -126,6 +127,7 @@ private static Texture backgroundback;
         dotPixmap.fill();
         this.whitePixelTexture = new Texture(dotPixmap);
         this.whitePixelSprite = new Sprite(whitePixelTexture);
+        this.whitePixelSprite.setOrigin(16, 16);
         dotPixmap.dispose();
 
 // --- 3. LOAD BLOOD TEMPLATE ---
@@ -433,10 +435,15 @@ private static Texture backgroundback;
         //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
 
         renderDebugDistances(batch);
-
-        for (BloodPuddle bP : activePuddles) {
+        for(int i=activePuddles.size()-1;i>=0;i--) {
+            BloodPuddle bP=activePuddles.get(i);
             batch.draw(bloodPuddleTexture,bP.x-32,bP.y-32);
+            bP.lifetime-=delta;
+            if(bP.lifetime <= 0) {
+                activePuddles.remove(i);
+            }
         }
+
         batch.end();
         batch.begin();
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -875,9 +882,11 @@ private static Texture backgroundback;
 
     private static class BloodPuddle {
         float x, y;
+        float lifetime;
         BloodPuddle(float x, float y) {
             this.x = x;
             this.y = y;
+            this.lifetime = puddletime;
         }
     }
 }

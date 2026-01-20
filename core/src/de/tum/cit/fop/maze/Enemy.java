@@ -160,7 +160,7 @@ public class Enemy extends Fighter {
     }
 
     public void takeDamage(int amount) {
-        health -= amount;
+        health -= 100;
         if (health <= 0) die();
     }
 
