@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Key extends StaticGameObject implements Touchable {
-    private static final TextureRegion textureGau = new TextureRegion(new Texture(Gdx.files.internal("gaunle.png")));
+    private static final TextureRegion textureGau = new TextureRegion(new Texture(Gdx.files.internal("emptyGauntlet.png")));
     private static final TextureRegion textureRed=new TextureRegion(new Texture(Gdx.files.internal("red.png")));
     private static final TextureRegion textureYel=new TextureRegion(new Texture(Gdx.files.internal("yel3.png")));
     private static final TextureRegion texturePurp=new TextureRegion(new Texture(Gdx.files.internal("purp4.png")));

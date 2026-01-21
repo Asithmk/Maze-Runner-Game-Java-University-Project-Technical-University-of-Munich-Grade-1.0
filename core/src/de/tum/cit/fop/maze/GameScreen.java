@@ -41,7 +41,7 @@ public class GameScreen implements Screen {
     private static final BitmapFont attackFont = new BitmapFont();
     private HUD hud;
     private float gameTime = 0;
-    private int previousScore = 0;
+    private int enemiesScore = 0;
     private float previousGameTime = 0f;
     private LeaderboardManager leaderboard;
     private boolean won = false;
@@ -505,7 +505,7 @@ public class GameScreen implements Screen {
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
-            hud.render(delta, player.getHealth(), player.getMaxHealth());
+            hud.render(delta, player.getHealth(), player.getMaxHealth(),player.getStam(), player.getMaxStam(),player.getCombo());
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
@@ -533,14 +533,12 @@ public class GameScreen implements Screen {
             playerHidden = true;
         }
 
-// Handle 3-second delay
         if (deathEffectStarted) {
             deathTimer -= delta;
             if (deathTimer <= 0) {
                 game.levelDone();
                 gameOver = true;
-                //game.setScreen(new GameOverScreen(game, this));
-                return;
+
             }
         }
     }
@@ -553,18 +551,18 @@ public class GameScreen implements Screen {
         return (int)score;
     }
 
+
     public int getCurrentScore() {
-        if (!won) return previousScore;
+        if (!won) return enemiesScore;
         int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
 
-        return score + previousScore;
+        return score + enemiesScore;
     }
     public float getCurrentTime() {
         return gameTime+previousGameTime;
     }
-    public void configurePreviousStats(float preTime, int preScore) {
+    public void configurePreviousStats(float preTime) {
         previousGameTime = preTime;
-        previousScore = preScore;
     }
 
 
@@ -636,12 +634,6 @@ public class GameScreen implements Screen {
         return (getObjAt(gp) == null);
     }
 
-    public void onPlayerWin(){
-        long survivalTime = (long) gameTime;
-        int score = getCurrentScore();
-        score += 100;
-        leaderboard.addScore("Player", survivalTime, score);
-    }
 
     /**
      * Check whether given position is an ExitPoint
@@ -676,7 +668,6 @@ public class GameScreen implements Screen {
         }
 
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
-        onPlayerWin();
         Gdx.app.log("GAME","Exiting maze: Time: "+gameTime+", Score: "+getCurrentScore()+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
         gameOver = true;
         game.levelDone();
@@ -736,10 +727,9 @@ public class GameScreen implements Screen {
         activeEffects.add(effect);
     }
     public int calculateXP(){
-        int baseXP = 100;
-        int timeBonus = Math.max(0, (int)(300 - getCurrentTime()));
+        int baseXP = 0;
         int scoreBonus = getCurrentScore()/10;
-        return baseXP + timeBonus + scoreBonus;
+        return baseXP + scoreBonus;
     }
     public boolean consoleShown() {
         return showConsole;
@@ -757,5 +747,13 @@ public class GameScreen implements Screen {
 
     public PlayerProgression getPlayerProgression() {
         return progression;
+    }
+
+    public void countKill(Enemy e) {
+        int eNum = (1+Enemy.getIndexInOrder(e.getEnemyType()));
+        int score = (int)(eNum*eNum * 100 * (game.getDifficulty()*0.5+1));
+        enemiesScore += score;
+        progression.addXP(score/8);
+
     }
 }

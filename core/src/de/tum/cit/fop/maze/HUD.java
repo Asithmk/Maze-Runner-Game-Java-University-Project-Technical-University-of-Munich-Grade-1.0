@@ -28,8 +28,8 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class HUD implements Disposable {
     private Stage stage;
     private Texture arrowTexture, whitePixel, shieldTexture, corvTexture, speedTexture;
-    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel;
-    private Image healthBarFront, exitArrow, shield, speed;
+    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel, coolDownLabel, comboLabel;
+    private Image healthBarFront, exitArrow, shield, speed, coolDownBarFront;
 
     private Table warningGroup;
     private String currentKeyName="Gaunlet";
@@ -57,6 +57,8 @@ public class HUD implements Disposable {
     private Label achievementLabel;
     private float achievementTimer = 0f;
     private final float achievementDuration = 1.5f;
+
+    private static final Color[] comboColorTransition = {Color.GREEN,Color.CYAN,Color.YELLOW,Color.ORANGE,Color.SCARLET,Color.RED,Color.PINK,Color.PURPLE};
 
     /**
      * Constructs a new HUD instance.
@@ -100,13 +102,28 @@ public class HUD implements Disposable {
         timeLabel.setFontScale(2f);
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
+        coolDownLabel = new Label("10", labelStyle);
+        coolDownLabel.setFontScale(2f);
+        comboLabel = new Label("1x",labelStyle);
+        comboLabel.setFontScale(2.8f);
 
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
+        coolDownBarFront = new Image(whitePixel);
+        coolDownBarFront.setColor(Color.BLUE);
 
         Table healthTable = new Table();
+        healthTable.row();
         healthTable.add(healthLabel).padRight(10);
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
+        healthTable.row();
+        //Table coolDownTable = new Table();
+        healthTable.add(coolDownLabel).padRight(10);
+        healthTable.add(coolDownBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
+
+        healthTable.row();
+        healthTable.add(comboLabel).padRight(20).padTop(10);
+
 
         rootTable.add(timeLabel).left().padTop(32).padLeft(32);
         rootTable.add().expandX();
@@ -217,7 +234,7 @@ public class HUD implements Disposable {
      * @param delta         The time in seconds since the last render call.
      * @param currentHealth The player's current health percentage (0.0 to 100.0).
      */
-    public void render(float delta, float currentHealth,float maxHealth) {
+    public void render(float delta, float currentHealth,float maxHealth, int stam, int maxStam, int combo) {
 
 
         shield.setVisible(hasShield && shieldTimeRemaining > 0.1f);
@@ -239,6 +256,7 @@ public class HUD implements Disposable {
         }
 
         updateHealthBar(currentHealth,maxHealth);
+        updateStamina(stam, maxStam, combo);
 
         if (achievementTimer > 0) {
             achievementTimer -= delta;
@@ -253,14 +271,28 @@ public class HUD implements Disposable {
     /**
      * Updates the health bar's width and color based on the current health value.
      * @param health The current health percentage.
-     * @param max health the player can have to adjust the health bar
+     * @param maxHealth MaxHeath the player can have to adjust the health bar
      */
     private void updateHealthBar(float health, float maxHealth) {
         healthLabel.setText((int) Math.max(0, health) + "%");
-        healthBarFront.setSize((Math.max(0, health) / maxHealth) * BAR_MAX_WIDTH, BAR_HEIGHT);
+        healthBarFront.setScale((Math.max(0, health) / maxHealth) * 1, 1);
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);
+    }
+
+    private void updateStamina(int stam, int maxStam, int combo) {
+        Color c = new Color(0.2f,0.2f,1f*stam/maxStam,1f);
+        coolDownBarFront.setScale((Math.max(0f,stam) / maxStam)*1,1);
+        coolDownLabel.setText(stam);
+        coolDownBarFront.setColor(c);
+
+        int comboColorIdx = Math.min(combo/5,comboColorTransition.length-1);
+        Color combo1 = comboColorTransition[comboColorIdx];
+        comboLabel.setColor(combo1);
+        if (combo > 0) {
+            comboLabel.setText(combo+"x");
+        } else comboLabel.setText("");
     }
 
     /**

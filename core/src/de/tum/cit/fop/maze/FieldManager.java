@@ -28,6 +28,7 @@ public abstract class FieldManager {
         PlayerSprintSpeed("player.sprintSpeed"),
         Cheats("cheats"),
         TickEntities("tickEntities"),
+        DIFFICULTY_STEP("difficultyStep"),
         ;
         final String path;
         Field(String path) {this.path=path;}

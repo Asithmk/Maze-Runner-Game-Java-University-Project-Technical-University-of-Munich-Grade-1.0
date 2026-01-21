@@ -88,5 +88,13 @@
     "default": 1,
     "description": "Tick entities? 0 = false, 1 = true.",
     "type": "INT"
+  },
+  "difficultyStep": {
+    "value": 0.05,
+    "min": 0.001,
+    "max": 10.0,
+    "default": 0.05,
+    "description": "How much the difficulty will increase per level.",
+    "type": "FLOAT"
   }
 }

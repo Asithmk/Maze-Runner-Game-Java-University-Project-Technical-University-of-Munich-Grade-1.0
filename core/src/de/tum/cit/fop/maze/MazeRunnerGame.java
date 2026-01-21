@@ -3,7 +3,6 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -16,9 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Window;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
-import com.badlogic.gdx.math.Rectangle;
-import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
-import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -49,7 +45,6 @@ public class MazeRunnerGame extends Game {
     private float endlessModeTime = 0f;
     private int endlessModeScore = 0;
 
-    private final float DIFFICULTY_INCREASE = 0.05f;
     private float zoom = 0.75f;
 
 
@@ -143,14 +138,15 @@ public class MazeRunnerGame extends Game {
         currentLoadedPath = path;
         gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
-        goToGame();
+        this.setScreen(new LevelPreviewScreen(this,path));
+        //goToGame();
     }
     public void startEndlessMode() {
         zoom = getCurrentZoom();
         disposeAll();
 
         currentGameMode = GameMode.ENDLESS;
-        difficulty = -DIFFICULTY_INCREASE;
+        difficulty = -FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
         endlessModeScore = 0;
         endlessModeTime = 0f;
         nextLevelEndlessMode();
@@ -165,26 +161,34 @@ public class MazeRunnerGame extends Game {
 
     public void nextLevelEndlessMode() {
         disposeAll();
-        difficulty += DIFFICULTY_INCREASE;
+        difficulty += FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
         gameScreen = GameScreen.fromMazeGen(this,zoom);
-        gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
+        gameScreen.configurePreviousStats(endlessModeTime);
         goToGame();
     }
+
     public boolean hasRunningGame() {
         return (gameScreen != null && !gameScreen.isGameOver());
     }
+
     public void levelDone() {
         zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
-                endlessModeScore = gameScreen.getCurrentScore();
+                endlessModeScore += gameScreen.getCurrentScore();
                 nextLevelEndlessMode();
             } else {
                 setScreen(new VictoryScreen(this,gameScreen));
             }
         } else {
-            setScreen(new GameOverScreen(this, gameScreen));
+            if (currentGameMode == GameMode.ENDLESS) {
+                endlessModeScore += gameScreen.getCurrentScore();
+                setScreen(new GameOverScreen(this, gameScreen, endlessModeScore));
+                leaderboardManager.addScore("Player",(long)gameScreen.getCurrentTime(),endlessModeScore);
+            } else {
+                setScreen(new GameOverScreen(this, gameScreen, 0));
+            }
         }
 
     }

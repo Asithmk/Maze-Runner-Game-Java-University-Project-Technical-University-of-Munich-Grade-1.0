@@ -21,6 +21,10 @@ public class Attack {
 
     /**
      * The 4 types of attacks, need to be parried by their corresponding actions
+     * Swing: Basic attack, a swing from right to left to slice through the opponents stomach. Parried when you can react fast enough
+     * Slay: A strong attack, used to end the opponent with one single hit. Raise your sword to the maximum reach over your head and pull it down onto your enemies head. This attack takes a lot of time and cannot be performed when hit in the meantime.
+     * Stab: A very bloody attack. Draw your sword back to gain some velocity and then push it forward into or even through the opponents body. This can leave a lot of blood and might make the opponent stand still out of shock.
+     * Throw: When your opponent always is a step ahead on your sword attacks, throw at him with a stone, irritate him and use this surprise to your advantage ...
      */
     public enum AttackType {
         Swing,
@@ -49,15 +53,15 @@ public class Attack {
      * Creating a new attack
      * @param attack: The attack types which is used by the attacker
      * @param reactTime: The time the attack will take, i.e. the time in which the attacked can parry
-     * @param damage: The amount of damage this attack will deal
+     * @param damageMultiplier: The amount of damageMultiplier this attack will deal
      * @param sender: The attacker
      * @param receiver: The attacked
      */
-    public Attack(AttackType attack, float reactTime, float damage, Fighter sender, Fighter receiver) {
+    public Attack(AttackType attack, float reactTime, float damageMultiplier, Fighter sender, Fighter receiver) {
         Gdx.app.debug("FightingSystem",sender.toString()+" starts attack on "+receiver.toString()+ " of type "+attack+" leaving "+reactTime+" seconds to react. "+sender.getComboDescription());
         this.attack = attack;
         this.reactionTime = reactTime * getReactTimeModifier(attack);
-        this.damage = damage;
+        this.damage = damageMultiplier * getBaseDamage(attack);
         this.sender = sender;
         this.receiver = receiver;
     }
@@ -86,6 +90,30 @@ public class Attack {
             case Stab -> 1.3f;
             case Swing -> 1.0f;
             case Throw -> 0.7f;
+        };
+    }
+
+    /**
+     * Determines the stamina used by the attacker to perform this attack
+     * @param type: Attack type
+     * @param trainingFactor: A factor from 0 to 1 measuring how trained the attacker is and how much stamina he will consume
+     * @return The used amount of Stamina
+     */
+    public static float getStaminaUsage(AttackType type, float trainingFactor) {
+        return switch(type) {
+            case Swing -> (0.2f * (1.5f-trainingFactor));
+            case Stab -> ((2.5f-trainingFactor)*0.2f);
+            case Slay -> 1f;
+            case Throw -> 0.1f*(2f-trainingFactor);
+        };
+    }
+
+    public static float getBaseDamage(AttackType type) {
+        return switch(type) {
+            case Swing -> 15f;
+            case Stab -> 18f;
+            case Slay -> 30f;
+            case Throw -> 8f;
         };
     }
 
@@ -124,7 +152,7 @@ public class Attack {
             cancelled = true;
             Gdx.app.debug("FightingSystem",sender.toString()+" successfully hit "+receiver.toString()+ " with a "+attack+" dealing "+damage+" damage! "+sender.getComboDescription());
             receiver.hit(sender, this);
-            sender.notifySuccess(this);
+            sender.notifyHitSuccess(this);
             // damage and end
         }
     }

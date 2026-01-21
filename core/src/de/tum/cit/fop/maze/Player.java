@@ -40,12 +40,18 @@ public class Player extends Fighter {
 
     private boolean hasKey = false;
 
+    private int maxStam = 10;
+    private int stam = maxStam;
+
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
     private static final Sound keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
     private static final Sound Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
     private final PlayerProgression progression;
+
+    private float notAttackedTime = 0f;
+    private float staminaRecovery = 0f;
 
     private Attack.AttackType parryBuffer;
 
@@ -91,7 +97,23 @@ public class Player extends Fighter {
         return progression;
     }
 
+    public int getStam() {
+        return stam;
+    }
+    public int getMaxStam() {
+        return maxStam;
+    }
 
+    /**
+     * Called from the attack whenever a target was hit. This will reduce the stamina by a calculated amount w.r.t. the attack type
+     * @param attack
+     */
+    @Override
+    public void notifyHitSuccess(Attack attack) {
+        super.notifyHitSuccess(attack);
+        stam -= (int)  (Attack.getStaminaUsage(attack.getAttackType(),0f)*maxStam);
+        notAttackedTime = 0f;
+    }
 
     /**
      * Calculate the movement every tick
@@ -108,6 +130,17 @@ public class Player extends Fighter {
             speedBoostTimer -= delta;
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
         }
+
+        notAttackedTime += delta;
+        if (stam < maxStam) {
+            staminaRecovery += (notAttackedTime / 5f + 1f) * delta * maxStam / 10f;
+            int addStam = (int)staminaRecovery;
+            stam = Math.min(stam+addStam,maxStam);
+            staminaRecovery -= addStam;
+        } else {
+            staminaRecovery = 0f;
+        }
+
 
         if (shieldTimer > 0) {
             shieldTimer -= delta;
@@ -221,6 +254,21 @@ public class Player extends Fighter {
             case Swing -> Input.Keys.D;
             case Throw -> Input.Keys.F;
         };
+    }
+
+    @Override
+    public Fighter chooseAttacked(List<Fighter> options) {
+        for (Fighter f : options) {
+            if (f.getGridPos().equals(getNewPos())) {
+                return f;
+            }
+        }
+        return options.get(gameScreen.getRNG().nextInt(options.size()));
+    }
+
+    @Override
+    public boolean canAttackNow(Attack.AttackType type) {
+        return (int)(Attack.getStaminaUsage(type,0f)*maxStam) <= stam || getCombo() > 15; // Subtract combo afterwards
     }
 
 

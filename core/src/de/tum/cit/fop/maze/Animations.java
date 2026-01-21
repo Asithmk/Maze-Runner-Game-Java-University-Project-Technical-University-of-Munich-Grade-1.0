@@ -78,13 +78,13 @@ public abstract class Animations {
         TextureRegion[][] split = TextureRegion.split(sheet, 48, 48);
 
 
-        enemyAnimations = new Animation[3][4];
+        enemyAnimations = new Animation[6][4];
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 6; i++) {
 
-            int baseCol = i * 3;
+            int baseCol = i%3 * 3;
 
-            int baseRow = 0;
+            int baseRow = 4* (i/3);
 
             for (int dir = 0; dir < 4; dir++) {
                 Array<TextureRegion> frames = new Array<>(TextureRegion.class);
@@ -107,9 +107,7 @@ public abstract class Animations {
         return redZoneAnimation;
     }
 
-    public static Animation<TextureRegion> getEnemyAnimation(int enemyID, Direction facing) {
-        if (enemyID < 0 || enemyID >= 6) enemyID = 0;
-
+    public static Animation<TextureRegion> getEnemyAnimation(Enemy.EnemyType enemyType, Direction facing) {
         int dirIndex = switch (facing) {
             case DOWN -> 0;
             case LEFT -> 1;
@@ -117,8 +115,15 @@ public abstract class Animations {
             case UP -> 3;
             default -> 0;
         };
-
-        return enemyAnimations[enemyID][dirIndex];
+        int animIndex = switch(enemyType) {
+            case TonyStark -> 4;
+            case America1 -> 3;
+            case America2 -> 0;
+            case OldThor -> 2;
+            case IronMan -> 1;
+            case NewThor -> 5;
+        };
+        return enemyAnimations[animIndex][dirIndex];
     }
 
     public static Animation<TextureRegion> getShieldedPlayerAnimation(Direction facing) {
