@@ -160,8 +160,11 @@ public class Enemy extends Fighter {
     }
 
     public void takeDamage(int amount) {
-        health -= 100;
+        health -= amount;
         if (health <= 0) die();
+        else {
+            gameScreen.onEnemyHit(this);
+        }
     }
 
     private void die() {

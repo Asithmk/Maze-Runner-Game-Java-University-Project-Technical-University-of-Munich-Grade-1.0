@@ -889,4 +889,17 @@ private static int puddletime=5;
             this.lifetime = puddletime;
         }
     }
+    public void onEnemyHit(Enemy enemy) {
+         ParticleEffect hitEffect = new ParticleEffect(bloodEffectTemplate);
+
+        hitEffect.setPosition(
+                enemy.getVisualPos().x * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2,
+                enemy.getVisualPos().y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2
+        );
+
+        hitEffect.scaleEffect(0.3f);
+
+        hitEffect.start();
+        activeEffects.add(hitEffect);
+    }
 }
