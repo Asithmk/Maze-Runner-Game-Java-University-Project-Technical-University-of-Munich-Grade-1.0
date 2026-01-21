@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -18,6 +19,7 @@ public class SkillTreeScreen implements Screen {
     private final ShapeRenderer shapeRenderer;
     private Label pointsLabel;
     private Table tooltip;
+    private Label tipLabel;
 
     public SkillTreeScreen(MazeRunnerGame game) {
         this.game = game;
@@ -44,7 +46,7 @@ public class SkillTreeScreen implements Screen {
 
         tooltip = new Table();
         tooltip.setVisible(false);
-        Label tipLabel = new Label("", game.getSkin());
+        tipLabel = new Label("", game.getSkin());
         tooltip.add(tipLabel);
         stage.addActor(tooltip);
 
@@ -64,6 +66,7 @@ public class SkillTreeScreen implements Screen {
             actor.addListener(new InputListener() {
                 @Override
                 public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                    System.out.println("Hi");
                     tipLabel.setText(node.getDescription() + "\nCost: " + node.getCost());
                     tooltip.setVisible(true);
                     tooltip.setPosition(actor.getX() + 90, actor.getY());
@@ -93,10 +96,18 @@ public class SkillTreeScreen implements Screen {
         stage.addActor(main);
     }
 
+    public static float distanceSq(float x1, float y1, float x2, float y2) {
+        return (x1-x2)*(x1-x2) + (y1-y2)*(y1-y2);
+    }
+
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+
+        int curserX = (Gdx.input.getX());
+        int curserY = (Gdx.graphics.getHeight()-Gdx.input.getY());
 
         stage.act(delta);
 
@@ -104,8 +115,13 @@ public class SkillTreeScreen implements Screen {
         shapeRenderer.setProjectionMatrix(stage.getCamera().combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(1, 1, 1, 1);
-
+        boolean toolTipVisible = false;
         for (SkillTreeNode node : tree.getNodes()) {
+            if (distanceSq(node.getPosition().x+32,node.getPosition().y+32,curserX,curserY) < 32*32) {
+                toolTipVisible = true;
+                tipLabel.setText(node.getDescription());
+            }
+
             for (SkillTreeNode pre : node.getPrerequisites()) {
                 shapeRenderer.line(
                         pre.getPosition().x + 32, pre.getPosition().y + 32,
@@ -113,6 +129,7 @@ public class SkillTreeScreen implements Screen {
                 );
             }
         }
+        tooltip.setVisible(toolTipVisible);
 
         shapeRenderer.end();
 
