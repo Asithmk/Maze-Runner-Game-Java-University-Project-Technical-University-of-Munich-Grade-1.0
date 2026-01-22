@@ -16,6 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
  * It manages the screens and global resources like SpriteBatch and Skin.
@@ -32,6 +35,7 @@ public class MazeRunnerGame extends Game {
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
+    GameScreen oldGameScreen;
     private Lobby lobby;
     public Music backgroundMusic;
     public float soundVolume = 0.5f;
@@ -44,6 +48,8 @@ public class MazeRunnerGame extends Game {
     private float difficulty = 0f;
     private float endlessModeTime = 0f;
     private int endlessModeScore = 0;
+    private int levelEndless = 0;
+    private List<KeyType> collectedStones = new ArrayList<>();
 
     private float zoom = 0.75f;
 
@@ -136,6 +142,7 @@ public class MazeRunnerGame extends Game {
         zoom = getCurrentZoom();
         disposeAll();
         currentLoadedPath = path;
+        collectedStones.clear();
         gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
         this.setScreen(new LevelPreviewScreen(this,path));
@@ -149,7 +156,21 @@ public class MazeRunnerGame extends Game {
         difficulty = -FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
         endlessModeScore = 0;
         endlessModeTime = 0f;
+        levelEndless = 0;
+        collectedStones.clear();
         nextLevelEndlessMode();
+    }
+
+    public List<KeyType> getCollectedStones() {
+        return collectedStones;
+    }
+
+    public void snappingDone() {
+        nextLevelEndlessMode();
+    }
+
+    public void notifyCollectKey(KeyType type) {
+        collectedStones.add(type);
     }
 
     public float getCurrentZoom() {
@@ -159,12 +180,22 @@ public class MazeRunnerGame extends Game {
         return 0.75f;
     }
 
+    public void disposePreviousScreen() {
+        if (oldGameScreen != null) {
+            oldGameScreen.dispose();
+        }
+        oldGameScreen = null;
+    }
+
     public void nextLevelEndlessMode() {
         disposeAll();
         difficulty += FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
+
         gameScreen = GameScreen.fromMazeGen(this,zoom);
         gameScreen.configurePreviousStats(endlessModeTime);
         goToGame();
+
+
     }
 
     public boolean hasRunningGame() {
@@ -177,7 +208,13 @@ public class MazeRunnerGame extends Game {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
                 endlessModeScore += gameScreen.getCurrentScore();
-                nextLevelEndlessMode();
+                levelEndless ++;
+                if (levelEndless % 7 == 0) {
+                    collectedStones.clear();
+                    gameScreen.startDisintegration();
+                } else {
+                    nextLevelEndlessMode();
+                }
             } else {
                 setScreen(new VictoryScreen(this,gameScreen));
             }
@@ -210,15 +247,11 @@ public class MazeRunnerGame extends Game {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
-        if (gameScreen != null) {
-            gameScreen.dispose();
-            gameScreen = null;
-        }
+        oldGameScreen = gameScreen;
     }
 
-    public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
+    public void goToGame() {
         this.setScreen(gameScreen);
-        //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
 
     }
 

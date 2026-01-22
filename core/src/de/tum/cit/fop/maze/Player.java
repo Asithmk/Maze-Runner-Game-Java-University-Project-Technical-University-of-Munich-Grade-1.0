@@ -180,13 +180,17 @@ public class Player extends Fighter {
             x += (-(getIntX()-oldPos.x())*(1-partialDistanceWalked));
             y += (-(getIntY()-oldPos.y())*(1-partialDistanceWalked));
         }
+        TextureRegion tex = getTexture(0);
+
+
         batch.draw(
-            getTexture(0),
+            tex,
             x* FieldManager.CELL_SIZE,
             y* FieldManager.CELL_SIZE,
-            36f,
+            32f,
             32f
         );
+
     }
 
     /**
@@ -396,9 +400,12 @@ public class Player extends Fighter {
 
 
     public void pickupKey() {
-        gameScreen.getAchievementManager().onEvent("COLLECTOR", 1);
-        hasKey = true;
-        keys.play();
+        if (!hasKey) {
+            gameScreen.getAchievementManager().onEvent("COLLECTOR", 1);
+            hasKey = true;
+            FieldManager.game.notifyCollectKey(gameScreen.getCurrentKeyType());
+            keys.play();
+        }
     }
     public boolean hasKey() {
         return hasKey;

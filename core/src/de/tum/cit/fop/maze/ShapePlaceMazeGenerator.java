@@ -61,7 +61,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private DistanceMap optimalPathDistanceMap;
     private List<GridPos> exitPath;
 
-    private final float ENEMIES_FACTOR = 1f/(22f*22f);
+    private final float ENEMIES_FACTOR = 1f/(24f*24f);
     private final float POWERUPS_FACTOR = 1f/200f;
     private final float TRAPS_FACTOR = 1f/10f;
 
@@ -503,6 +503,16 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         for (int c = 0; c<num_traps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
             queuedObjects.add(new IronManShieldTrap(gameScreen,gp.x(),gp.y()));
+        }
+    }
+
+    public void populate() {
+        int numEn = (int)(ENEMIES_FACTOR * ((maze_width-2)*(maze_height-2)) * 5);
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,80,numEn);
+        for (int c = 0; c<numEn && !options.isEmpty(); c++) {
+            GridPos gp = options.remove(rng.nextInt(options.size()));
+            if (gameScreen.getObjAt(gp) == null)
+                queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y(),Enemy.order[rng.nextInt(Enemy.order.length)]));
         }
     }
 

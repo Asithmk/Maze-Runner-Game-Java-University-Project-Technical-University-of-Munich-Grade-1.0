@@ -4,7 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -14,6 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The HUD (Heads-Up Display) class is responsible for rendering the user interface
@@ -32,7 +37,6 @@ public class HUD implements Disposable {
     private Image healthBarFront, exitArrow, shield, speed, coolDownBarFront;
 
     private Table warningGroup;
-    private String currentKeyName="Gaunlet";
 
     private GameScreen gameScreen;
 
@@ -42,7 +46,6 @@ public class HUD implements Disposable {
     private float speedTimeRemaining = 0;
 
     private float corvTimer = 0;
-    //private float timeCount = 0;
     private int secondsElapsed = 0;
 
     private static final float BAR_MAX_WIDTH = 200f;
@@ -51,14 +54,19 @@ public class HUD implements Disposable {
     private Label xpLabel;
     private Label levelLabel;
 
-    private Key[] keyType;
-
-
     private Label achievementLabel;
     private float achievementTimer = 0f;
     private final float achievementDuration = 1.5f;
 
     private static final Color[] comboColorTransition = {Color.GREEN,Color.CYAN,Color.YELLOW,Color.ORANGE,Color.SCARLET,Color.RED,Color.PINK,Color.PURPLE};
+
+    private final TextureRegion hudGauntlet = new TextureRegion(new Texture(Gdx.files.internal("emptyGauntlet.png")));
+    private final TextureRegion hudSpace = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_spaceStone.png")));
+    private final TextureRegion hudTime = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_timeStone.png")));
+    private final TextureRegion hudPower = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_powerStone.png")));
+    private final TextureRegion hudMind = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_mindStone.png")));
+    private final TextureRegion hudSoul = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_soulStone.png")));
+    private final TextureRegion hudReality = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_realityStone.png")));
 
     /**
      * Constructs a new HUD instance.
@@ -266,6 +274,16 @@ public class HUD implements Disposable {
 
         stage.act(delta);
         stage.draw();
+        Batch batch = stage.getBatch();
+        batch.begin();
+
+        batch.setColor(1f,1f,1f,1f);
+        for (KeyType kType : FieldManager.game.getCollectedStones()) {
+            TextureRegion tex = getHudTexture(kType);
+            //System.out.println(tex + " "+this);
+            batch.draw(tex,32,32,128,128);
+        }
+        batch.end();
     }
 
     /**
@@ -340,7 +358,8 @@ public class HUD implements Disposable {
      * @param totalKeys     Total keys required.
      */
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("%s: %d / %d", currentKeyName, keysCollected, totalKeys));
+        String gauntletOrStone = gameScreen.getCurrentKeyType() == KeyType.Gauntlet ? "Gauntlet" : "Stone";
+        keysLabel.setText(String.format("%s: %d / %d", gauntletOrStone, keysCollected, totalKeys));
     }
     /**
      * Rotates the exit direction arrow.
@@ -383,11 +402,17 @@ public class HUD implements Disposable {
     public void setunlocked(boolean unlocked) {
 
     }
-    public void setKeyMode(int mode) {
-        if (mode == 1) {
-            this.currentKeyName = "Stone";
-        } else {
-            this.currentKeyName = "Gauntlet";
-        }
+
+    public TextureRegion getHudTexture(KeyType type) {
+        return switch(type) {
+            case Red -> hudReality;
+            case Blue -> hudSpace;
+            case Green -> hudTime;
+            case Orange -> hudSoul;
+            case Purple -> hudPower;
+            case Yellow -> hudMind;
+            case Gauntlet -> hudGauntlet;
+        };
     }
+
 }
