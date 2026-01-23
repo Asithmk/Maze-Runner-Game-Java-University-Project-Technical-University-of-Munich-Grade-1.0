@@ -38,7 +38,7 @@ public class SettingsScreen implements Screen {
         skin = lobby.getSkin();
 
 
-        backgroundTexture = new Texture(Gdx.files.internal("Settings.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("IMG_0162.png"));
         Image backgroundImage = new Image(backgroundTexture);
         backgroundImage.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         stage.addActor(backgroundImage);
