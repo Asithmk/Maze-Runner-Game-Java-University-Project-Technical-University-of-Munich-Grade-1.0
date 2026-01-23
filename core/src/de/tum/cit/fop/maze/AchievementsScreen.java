@@ -18,12 +18,15 @@ public class AchievementsScreen implements Screen {
     private final Stage stage;
     private final AchievementManager manager;
     private Skin skin;
+    private Table listTable;
 
     public AchievementsScreen(MazeRunnerGame game, AchievementManager manager) {
         this.game = game;
         this.manager = manager;
         this.stage = new Stage(new ScreenViewport());
         initializeSkin();
+        this.listTable = new Table();
+        this.listTable.top().pad(10);
         // ToDO: Removed inputProcessor stage here
 
         Table root = new Table();
@@ -34,14 +37,12 @@ public class AchievementsScreen implements Screen {
         root.add(title).padTop(20).padBottom(20).row();
 
 
-        Table listTable = new Table();
-        listTable.top().pad(10);
 
         for (Achievement ach : manager.getAchievements()) {
             addAchievementUI(listTable, ach, skin);
         }
 
-        ScrollPane scroll = new ScrollPane(listTable, game.getSkin());
+        ScrollPane scroll = new ScrollPane(this.listTable, game.getSkin());
         scroll.setFadeScrollBars(false);
         root.add(scroll).expand().fill().pad(10).row();
 
@@ -137,8 +138,17 @@ public class AchievementsScreen implements Screen {
 
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
-    @Override public void show() {Gdx.input.setInputProcessor(stage);}
-    @Override public void hide() {}
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
+
+        // Clear and rebuild the list so it reflects the newest JSON data
+        listTable.clearChildren();
+        for (Achievement ach : manager.getAchievements()) {
+            addAchievementUI(listTable, ach, skin);
+        }
+    }
+   @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
 }

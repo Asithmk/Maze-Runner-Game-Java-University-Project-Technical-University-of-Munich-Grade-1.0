@@ -3,21 +3,27 @@
     "id": "SURVIVOR_1",
     "name": "Hard to Kill",
     "description": "Survive 2 minutes in the maze.",
+    "type": "SURVIVOR",
     "requirement": 2,
-    "type": "SURVIVOR"
+    "progress": 0,
+    "unlocked": false
   },
   {
     "id": "HUNTER_1",
     "name": "Avenger Initiative",
     "description": "Defeat 10 enemies.",
+    "type": "HUNTER",
     "requirement": 10,
-    "type": "HUNTER"
+    "progress": 0,
+    "unlocked": false
   },
   {
     "id": "COLLECTOR_1",
     "name": "Hoarder",
     "description": "Collect 5 keys across your runs.",
-    "requirement": 1,
-    "type": "COLLECTOR"
+    "type": "COLLECTOR",
+    "requirement": 5,
+    "progress": 0,
+    "unlocked": false
   }
 ]

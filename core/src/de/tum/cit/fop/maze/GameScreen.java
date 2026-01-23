@@ -90,8 +90,8 @@ private static int puddletime=5;
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
         this.hud = new HUD(this);
-        this.achievementManager = new AchievementManager();
-        this.progression = game.getPlayerProgression();
+        this.achievementManager = game.getAchievementManager();
+         this.progression = game.getPlayerProgression();
 
         deathEffect = new com.badlogic.gdx.graphics.g2d.ParticleEffect();
         deathEffect.load(Gdx.files.internal("death.p"), Gdx.files.internal(""));
@@ -109,7 +109,7 @@ private static int puddletime=5;
 
 
 
-        // --- 1. RED PUDDLE TEXTURE ---
+
         Pixmap circlePixmap = new Pixmap(64, 64, Pixmap.Format.RGBA8888);
         circlePixmap.setColor(0.7f, 0f, 0f, 1f); // Blood Red
         circlePixmap.fillCircle(32, 32, 20);
