@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
@@ -29,6 +30,7 @@ public class MenuScreen implements Screen {
     private boolean startTyping = false;
     private int charIndex = 0;
     private float typeTimer = 0f;
+    private boolean introSkip = false;
 
     private final MazeRunnerGame game;
     private final Stage stage;
@@ -40,7 +42,7 @@ public class MenuScreen implements Screen {
     private Label storyLabel;
     private Label finalLineLabel;
     private TextButton startButton;
-    private TextButton skipButton;
+    private Label skipLabel;
     private Skin skin;
     private Lobby lobby;
 
@@ -93,7 +95,7 @@ public class MenuScreen implements Screen {
         // ===== BEGIN BUTTON =====
         startButton = new TextButton("Begin the Hunt", skin);
         startButton.setSize(220, 60);
-        startButton.setPosition(virtualWidth / 2f - 160, 140);
+        startButton.setPosition(860, 140);
         startButton.getColor().a = 0f;
         stage.addActor(startButton);
         startButton.addListener(new ChangeListener() {
@@ -104,17 +106,9 @@ public class MenuScreen implements Screen {
         });
 
         // ===== SKIP INTRO BUTTON =====
-        skipButton = new TextButton("Skip Intro", skin);
-        skipButton.setSize(220, 60);
-        skipButton.setPosition(virtualWidth / 2f - 110, startButton.getY() - 80);
-        stage.addActor(skipButton);
-        skipButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                skipIntro();
-                skipButton.remove();
-            }
-        });
+        skipLabel = new Label("Press Space to skip intro", skin);
+        skipLabel.setPosition(800, startButton.getY() - 80);
+        stage.addActor(skipLabel);
 
         // ===== FINAL LINE LABEL =====
         //BitmapFont finalFont = new BitmapFont();
@@ -255,8 +249,8 @@ public class MenuScreen implements Screen {
         ));
 
         // Fade out skip button if still visible
-        if (skipButton != null && skipButton.hasParent()) {
-            skipButton.addAction(Actions.sequence(
+        if (skipLabel != null && skipLabel.hasParent()) {
+            skipLabel.addAction(Actions.sequence(
                     Actions.delay(3f),
                     Actions.fadeOut(1f),
                     Actions.removeActor()
@@ -266,6 +260,11 @@ public class MenuScreen implements Screen {
 
 
     private void skipIntro() {
+
+        if(introSkip){
+            return;
+        }
+        introSkip = true;
         // Stop typewriter
         startTyping = false;
         charIndex = storyText.length();
@@ -279,8 +278,8 @@ public class MenuScreen implements Screen {
         titleLabel.setY(titleLabel.getY() + 250);
 
         // Remove skip button immediately
-        if (skipButton != null && skipButton.hasParent()) {
-            skipButton.remove();
+        if (skipLabel != null && skipLabel.hasParent()) {
+            skipLabel.remove();
         }
 
         // Stop any actions on final line
@@ -303,6 +302,10 @@ public class MenuScreen implements Screen {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        if(Gdx.input.isKeyJustPressed(Input.Keys.SPACE)){
+            skipIntro();
+        }
 
         updateTypewriter(delta);
         stage.act(delta);
