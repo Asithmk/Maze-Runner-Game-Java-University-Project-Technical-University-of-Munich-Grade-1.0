@@ -706,7 +706,7 @@ private static Texture backgroundback;
         long survivalTime = (long) gameTime;
         int score = getCurrentScore();
         score += 100;
-        leaderboard.addScore("Player", survivalTime, score);
+        //leaderboard.addScore("Player", survivalTime, score);
     }
 
     /**

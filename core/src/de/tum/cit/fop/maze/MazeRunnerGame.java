@@ -179,12 +179,18 @@ public class MazeRunnerGame extends Game {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
                 endlessModeScore = gameScreen.getCurrentScore();
+                setScreen(new VictoryScreen(this, gameScreen, true));
                 nextLevelEndlessMode();
             } else {
-                setScreen(new VictoryScreen(this,gameScreen));
+                setScreen(new VictoryScreen(this,gameScreen, false));
             }
         } else {
-            setScreen(new GameOverScreen(this, gameScreen));
+            if(currentGameMode == GameMode.ENDLESS) {
+                setScreen(new GameOverScreen(this, gameScreen, true));
+            }
+            else{
+                setScreen(new GameOverScreen(this,gameScreen, false));
+            }
         }
 
     }

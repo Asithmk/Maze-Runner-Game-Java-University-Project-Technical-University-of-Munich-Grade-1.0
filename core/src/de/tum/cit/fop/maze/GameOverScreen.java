@@ -19,6 +19,7 @@ public class GameOverScreen implements Screen {
     private final int survivalTime;
     private final int score;
     private Lobby lobby;
+    private final boolean isEndlessMode;
 
     private Stage stage;
 
@@ -28,11 +29,12 @@ public class GameOverScreen implements Screen {
     private Texture overlayTexture;
     private Image overlayImage;
 
-    public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen) {
+    public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode) {
         this.game = game;
         this.survivalTime = (int) gameScreen.getCurrentTime();
         this.score = gameScreen.getCurrentScore();
         this.lobby = new Lobby(game);
+        this.isEndlessMode = isEndlessMode;
     }
 
     @Override
@@ -65,7 +67,7 @@ public class GameOverScreen implements Screen {
         Skin skin = lobby.getSkin();
 
         Label title = new Label("GAME OVER", game.getSkin(), "title");
-        title.setFontScale(0.6f);
+        title.setFontScale(1f);
         title.setColor(Color.RED);
         mainTable.add(title).padBottom(50).row();
 
@@ -77,43 +79,48 @@ public class GameOverScreen implements Screen {
                 "Thanos died! The Infinity Stone was not retrieved",
                 new Label.LabelStyle(font, Color.WHITE)
         );
-        subtitle.setFontScale(1.5f);
+        subtitle.setFontScale(2f);
         mainTable.add(subtitle).padBottom(30).row();
 
         Label timeLabel = new Label(
                 "Survived Time: " + formatTime(survivalTime),
                 new Label.LabelStyle(font, Color.WHITE)
         );
-        timeLabel.setFontScale(1.5f);
+        timeLabel.setFontScale(2f);
         mainTable.add(timeLabel).padBottom(10).row();
 
         Label scoreLabel = new Label(
                 "Score: " + score,
                 new Label.LabelStyle(font, Color.WHITE)
         );
-        scoreLabel.setFontScale(1.5f);
+        scoreLabel.setFontScale(2f);
         mainTable.add(scoreLabel).padBottom(10).row();
 
-        TextField nameTextField = new TextField("", game.getSkin());
-        nameTextField.setMaxLength(10);
-        nameTextField.setMessageText("Enter name");
+        if(isEndlessMode) {
+            TextField nameTextField = new TextField("", game.getSkin());
+            nameTextField.setMaxLength(10);
+            nameTextField.setMessageText("Enter name");
 
-        TextButton submitButton = new TextButton("Submit", skin);
-        submitButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (submitButton.isDisabled()) return;
+            TextButton submitButton = new TextButton("Submit", skin);
+            submitButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    if (submitButton.isDisabled()) return;
 
-                String playerName = nameTextField.getText().trim();
-                if (playerName.isEmpty()) playerName = "Player";
+                    String playerName = nameTextField.getText().trim();
+                    if (playerName.isEmpty()) playerName = "Player";
 
-                game.getLeaderboardManager()
-                        .addScore(playerName, survivalTime, score);
-
-                submitButton.setDisabled(true);
-                nameTextField.setDisabled(true);
-            }
-        });
+                    game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                    submitButton.setDisabled(true);
+                    nameTextField.setDisabled(true);
+                }
+            });
+            mainTable.add(nameTextField).width(300).padBottom(10).row();
+            mainTable.add(submitButton).width(75).height(20).padBottom(50).row();
+        }
+        else{
+            mainTable.add().padBottom(50).row();
+        }
 
         TextButton playAgainButton = new TextButton("Retry", skin);
         playAgainButton.addListener(new ClickListener() {
@@ -142,8 +149,7 @@ public class GameOverScreen implements Screen {
         float buttonWidth = 150;
         float buttonHeight = 50;
 
-        mainTable.add(nameTextField).width(300).padBottom(10).row();
-        mainTable.add(submitButton).width(75).height(20).padBottom(50).row();
+
         mainTable.add(playAgainButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
         mainTable.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(15).row();
