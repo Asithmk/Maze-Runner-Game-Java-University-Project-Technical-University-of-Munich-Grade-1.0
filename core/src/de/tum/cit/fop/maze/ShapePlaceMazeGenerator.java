@@ -61,7 +61,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private DistanceMap optimalPathDistanceMap;
     private List<GridPos> exitPath;
 
-    private final float ENEMIES_FACTOR = 1f/(24f*24f);
+    private final float ENEMIES_FACTOR = 1f/(26f*26f);
     private final float POWERUPS_FACTOR = 1f/200f;
     private final float TRAPS_FACTOR = 1f/10f;
 
@@ -480,7 +480,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * Places some power-ups along the optimal path
      */
     private void placePowerUps() {
-        int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR) * rng.nextDouble(0.9f,1.1f) );
+        int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR * (1+0.5f*Math.sqrt(gameScreen.getBoosterValue(BoosterCardPile.BoosterType.POWERUPS)))) * rng.nextDouble(0.9f,1.1f) );
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,4,12,num_powerUps);
         for (int c = 0; c<num_powerUps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));

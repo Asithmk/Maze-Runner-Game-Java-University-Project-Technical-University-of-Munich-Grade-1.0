@@ -106,6 +106,11 @@ public class Boosters implements Screen {
 
     public void updateStats() {
         unlockedSelected = game.getPlayerProgression().getLevel()/15 +1;
+        int numUnlockedBoxes = game.getPlayerProgression().getLevel()/10 +1;
+        int i = 0;
+        for (Lootbox l : lootboxes) {
+            l.setUnlocked(i++<numUnlockedBoxes);
+        }
     }
 
 
@@ -204,7 +209,7 @@ public class Boosters implements Screen {
     }
 
     public int lootBoxEssenceCost(int i) {
-        return 1<<2*i;
+        return 3<<i;
     }
 
     public void buyLootbox_resource() {
@@ -767,6 +772,20 @@ public class Boosters implements Screen {
         }
         invTable.invalidateHierarchy();
 
+    }
+
+    public Map<BoosterCardPile.BoosterType,Integer> getBoosterValues() {
+        Map<BoosterCardPile.BoosterType,Integer> map = new HashMap<>();
+        for (BoosterCardPile card :selectedBoosters) {
+            if (card != null) {
+                int prevVal = map.getOrDefault(card.getType(), 0);
+                map.put(card.getType(),prevVal+(int)Math.pow(3,BoosterCardPile.qualIndex(card.getQuality())));
+            }
+        }
+        for (BoosterCardPile.BoosterType type : BoosterCardPile.BoosterType.values()) {
+            map.putIfAbsent(type,0);
+        }
+        return map;
     }
 
 

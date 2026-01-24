@@ -75,9 +75,9 @@ public class Player extends Fighter {
     }
 
     private void recalculateStats() {
-        int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
-        maxHealth = 100f + healthLevel * 20f;
-        health = Math.min(health, maxHealth);
+        //int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
+
+        maxHealth = 100f + gameScreen.getBoosterValue(BoosterCardPile.BoosterType.HEALTH) * 20f;
     }
 
     /**
@@ -131,6 +131,7 @@ public class Player extends Fighter {
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
         }
 
+
         notAttackedTime += delta;
         if (stam < maxStam) {
             staminaRecovery += (notAttackedTime / 5f + 1f) * delta * maxStam / 10f;
@@ -147,13 +148,13 @@ public class Player extends Fighter {
         }
 
         if (isMoving()) {
-            float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
+            float speedBooster = (1f+gameScreen.getBoosterValue(BoosterCardPile.BoosterType.SPEED)/10f);
             float movement = delta *
                     (FieldManager.getFloatValueFromPath(isSprinting ?
                             FieldManager.Field.PlayerSprintSpeed.path :
                             FieldManager.Field.PlayerWalkSpeed.path)) *
                     speedMultiplier*
-                    speedBonus;
+                    speedBooster;
             partialDistanceWalked += movement;
 
             if (partialDistanceWalked >= 1.0f) {
@@ -317,6 +318,11 @@ public class Player extends Fighter {
         }
      }
 
+     @Override
+     public float getFighterBaseDamage() {
+         return 1f+ gameScreen.getBoosterValue(BoosterCardPile.BoosterType.DAMAGE)/2f;
+     }
+
 
     /**
      * Should be called once per frame, to update the movement direction and status.
@@ -383,10 +389,12 @@ public class Player extends Fighter {
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
-        int reduction = progression.getSkillTree()
-                .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
+        int resistance = gameScreen.getBoosterValue(BoosterCardPile.BoosterType.RESISTANCE);
 
-        int finalDamage = Math.max(1, amount - reduction);
+        int finalDamage = (int)Math.ceil(amount *
+            (1f/
+                (1f+ (resistance/4f * Math.log(1+resistance) ))
+        ));
         health -= finalDamage;
 
         if (health < 0) health = 0;

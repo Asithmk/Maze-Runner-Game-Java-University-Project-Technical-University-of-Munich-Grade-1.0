@@ -23,7 +23,7 @@ public class PlayerProgression {
     }
 
     public void addXP(int amount) {
-        Gdx.app.log("PlayerProgress","Adding "+amount+" XP after level accomplished!");
+        Gdx.app.log("PlayerProgress","Adding "+amount);
         xp += amount;
         while (xp >= xpForLevel(level+1)) {
             //xp -= xpToNextLevel();

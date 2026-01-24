@@ -14,7 +14,6 @@ import java.util.Map;
  */
 public abstract class Fighter extends DynamicGameObject implements Sufferable {
 
-    // ToDO: Make based on inventory and player progress / enemy level / difficulty
 
     public static final float emptyAttackPenalty = 0.8f;
     public static final float standardAttackCoolDown = 0.5f;

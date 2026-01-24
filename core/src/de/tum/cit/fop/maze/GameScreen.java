@@ -162,6 +162,7 @@ public class GameScreen implements Screen {
 
     private ShaderProgram disintegrationShaderProgram = new ShaderProgram(disintegrationVertexShader, disintegrationFragmentShader);
 
+    private Map<BoosterCardPile.BoosterType,Integer> boosterValues;
 
 
     /**
@@ -199,6 +200,11 @@ public class GameScreen implements Screen {
             emitter.getSprites().add(whitePixelSprite);
         }
         pixmap.dispose();
+        createBoosterValues();
+    }
+
+    public void createBoosterValues() {
+        boosterValues = game.getBoosters().getBoosterValues();
     }
 
     public KeyType getCurrentKeyType() {
@@ -997,5 +1003,9 @@ public class GameScreen implements Screen {
         progression.addXP(score/8);
         progression.addEssence((int)Math.pow(3,eNum-1));
 
+    }
+
+    public int getBoosterValue(BoosterCardPile.BoosterType type) {
+        return boosterValues.get(type);
     }
 }

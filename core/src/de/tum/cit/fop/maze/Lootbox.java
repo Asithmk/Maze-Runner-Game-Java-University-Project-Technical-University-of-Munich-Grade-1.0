@@ -57,6 +57,9 @@ public class Lootbox {
     public BoosterCardPile.BoosterQuality getQuality(){
         return quality;
     }
+    public void setUnlocked(boolean u) {
+        unlocked = u;
+    }
 
 
 

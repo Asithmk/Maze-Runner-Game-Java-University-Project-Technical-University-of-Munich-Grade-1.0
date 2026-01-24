@@ -57,18 +57,18 @@
       "type": "INT"
     },
     "walkSpeed": {
-      "value": 2.0,
+      "value": 1.8,
       "min": 0.001,
       "max": 10.0,
-      "default": 2.0,
+      "default": 1.8,
       "description": "Walking speed of player in cells per second.",
       "type": "FLOAT"
     },
     "sprintSpeed": {
-      "value": 3.0,
+      "value": 2.6,
       "min": 0.001,
       "max": 10.0,
-      "default": 3.0,
+      "default": 2.6,
       "description": "Sprinting speed of player in cells per second.",
       "type": "FLOAT"
     }
