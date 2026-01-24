@@ -45,7 +45,7 @@ public class LeaderboardScreen implements Screen {
         skin = lobby.getSkin();
 
 
-        backgroundTexture = new Texture(Gdx.files.internal("IMG_0162.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
 
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
