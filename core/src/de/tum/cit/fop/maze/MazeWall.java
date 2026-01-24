@@ -10,7 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
  */
 public class MazeWall extends StaticGameObject {
 
-    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")),16,0,16,16);
+    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("img_2.png")));
 
 
     /**
