@@ -203,7 +203,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     @Override
     public float getMaxBaseScore() {
-        return 200*(1+DIFFICULTY*3)+getEstimatedTime()*10;
+        return 200*(1+DIFFICULTY)*(1+DIFFICULTY/5f)+getEstimatedTime()*10;
     }
 
     /**

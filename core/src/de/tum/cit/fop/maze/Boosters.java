@@ -104,6 +104,78 @@ public class Boosters implements Screen {
         setupLootboxes();
     }
 
+    public void updateStats() {
+        unlockedSelected = game.getPlayerProgression().getLevel()/15 +1;
+    }
+
+
+    public int[][] toBoosterArray() {
+        int[][] arr = new int[BoosterCardPile.BoosterType.values().length][BoosterCardPile.BoosterQuality.values().length];
+        for (int i = 0; i<arr.length; i++) {
+            int size = arr[i].length;
+            for (int j = 0; j<size; j++) {
+                arr[i][j] = 0;
+            }
+        }
+        for (BoosterCardPile card : allBoosters) {
+            arr[BoosterCardPile.typeIndex(card.getType())][BoosterCardPile.qualIndex(card.getQuality())] = card.getCount();
+        }
+        return arr;
+    }
+    public int[] toSelBoosterArray() {
+        int[] arr = new int[selectedBoosters.size()*2];
+        int i=0;
+        for (BoosterCardPile card : selectedBoosters) {
+            if (card == null) {
+                arr[i]=-1;
+                arr[i+1]=-1;
+            } else {
+                arr[i]=BoosterCardPile.typeIndex(card.getType());
+                arr[i+1]=BoosterCardPile.qualIndex(card.getQuality());
+            }
+            i+=2;
+        }
+        return arr;
+    }
+
+    public BoosterCardPile findBooster(BoosterCardPile.BoosterType type, BoosterCardPile.BoosterQuality qual) {
+        for (BoosterCardPile card : allBoosters) {
+            if (card.getType() == type && card.getQuality() == qual) {
+                return card;
+            }
+        }
+        return null;
+    }
+
+    public static Boosters fromArrays(MazeRunnerGame game, int[][] all, int[] selected) {
+        Boosters b = new Boosters(game);
+        if (all != null && selected != null) {
+            b.allBoosters.clear();
+            b.selectedBoosters.clear();
+            for (int i = 0; i<all.length; i++) {
+                int size = all[i].length;
+                for (int j = 0; j<size; j++) {
+                    int count = all[i][j];
+                    if (count > 0) {
+                        b.allBoosters.add(new BoosterCardPile(BoosterCardPile.BoosterType.fromIdx(i), BoosterCardPile.BoosterQuality.fromIdx(j),count));
+                    }
+                }
+            }
+            for (int x = 0; x<selected.length-1; x+=2) {
+                int i = selected[x];
+                int j = selected[x+1];
+                BoosterCardPile selCard = null;
+                if (i>=0 && j>=0 && i<all.length) {
+                    selCard = b.findBooster(BoosterCardPile.BoosterType.fromIdx(i),BoosterCardPile.BoosterQuality.fromIdx(j));
+                    b.setCardInSelectedArray(selCard,x/2);
+                }
+            }
+        }
+        b.layoutSelected();
+        b.layoutInventory();
+        return b;
+    }
+
     public void setupLootboxes(){
         lootboxes.add(new Lootbox(BoosterCardPile.BoosterQuality.COMMON));
         lootboxes.add(new Lootbox(BoosterCardPile.BoosterQuality.UNCOMMON));
@@ -176,6 +248,7 @@ public class Boosters implements Screen {
             }
         }
         allBoosters.add(card);
+        game.getPlayerProgression().save();
     }
 
     public boolean hasTwoCardsSelected_lootbox() {
@@ -304,11 +377,12 @@ public class Boosters implements Screen {
     }
 
     public void dragCard(BoosterCardPile card, float x, float y) {
-        if (draggedCard == null && currentMode == Mode.LOADOUT) {
+        if (draggedCard == null && currentMode == Mode.LOADOUT && !game.hasRunningGame()) {
             draggedCard = card;
             dragPos = new Vector2(x,y);
             claimed = -1;
             layoutInventory();
+
         }
     }
 
@@ -338,6 +412,7 @@ public class Boosters implements Screen {
         claimed = -1;
         draggedCard = null;
         layoutInventory();
+        game.getPlayerProgression().save();
     }
 
 
@@ -351,7 +426,7 @@ public class Boosters implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
-
+        updateStats();
     }
 
     public void claim(int idx) {
@@ -413,6 +488,13 @@ public class Boosters implements Screen {
         }
 
         Batch batch = stage.getBatch();
+        if (game.hasRunningGame()) {
+            batch.begin();
+            pressSpaceFont.setColor(1f,0f,0f,1f);
+            pressSpaceFont.draw(batch,"You cant change your boosters while the game is running!",stage.getCamera().position.x-200,stage.getCamera().viewportHeight-355);
+            pressSpaceFont.setColor(1f,1f,1f,1f);
+            batch.end();
+        }
         if (draggedCard != null) {
 
             batch.begin();
@@ -475,11 +557,12 @@ public class Boosters implements Screen {
     }
 
     private void placeCardBack(int idx) {
-        if (selectedBoosters.size() > idx && selectedBoosters.get(idx) != null) {
+        if (selectedBoosters.size() > idx && selectedBoosters.get(idx) != null && !game.hasRunningGame()) {
             selectedBoosters.get(idx).reduceSelected();
             selectedBoosters.set(idx,null);
             layoutSelected();
             layoutInventory();
+            game.getPlayerProgression().save();
         }
     }
 
@@ -497,6 +580,7 @@ public class Boosters implements Screen {
         };
     }
 
+
     public void clickedOnLootbox(int i) {
         if (currentAnimState != AnimationState.OFF) return;
         if (i != currentLootbox) {
@@ -507,6 +591,7 @@ public class Boosters implements Screen {
         clearAllSelected_lootbox();
         layoutSelected();
         layoutInventory();
+
     }
 
     public ClickListener getLootboxListener(int i) {
@@ -587,6 +672,7 @@ public class Boosters implements Screen {
             }
             layoutInventory();
             updateLootboxBuyGUI();
+
         }
     }
 

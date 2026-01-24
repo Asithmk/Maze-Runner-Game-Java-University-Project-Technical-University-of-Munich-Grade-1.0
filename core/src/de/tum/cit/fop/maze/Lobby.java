@@ -121,10 +121,28 @@ public class Lobby implements Screen {
                 game.setScreen(new Inventory(game));
             }
         });
+        Texture circleTex2 = new Texture("assets/boosterButton.png");
+        TextureRegionDrawable circleDrawable2 = new TextureRegionDrawable(new TextureRegion(circleTex2));
+        ImageButton.ImageButtonStyle style2 = new ImageButton.ImageButtonStyle();
+        style2.up = circleDrawable2;
+        style2.down = circleDrawable2.tint(Color.GRAY);
+        style2.over = circleDrawable2.tint(Color.LIGHT_GRAY);
+        ImageButton circleButton2 = new ImageButton(style2);
+
+        circleButton2.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(game.getBoosters());
+            }
+        });
 
         Table toprightTable = new Table();
         toprightTable.setFillParent(true);
         toprightTable.add(circleButton).size(120,100).expand().padRight(40).padTop(40).top().right();
+        Table t = new Table();
+        t.setFillParent(true);
+        t.add(circleButton2).size(120,100).expand().padRight(40).padTop(160).top().right();
+
 
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
@@ -200,6 +218,7 @@ public class Lobby implements Screen {
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
+        stage.addActor(t);
         stage.addActor(table);
 
 

@@ -47,6 +47,8 @@ public class MazeRunnerGame extends Game {
     private int levelEndless = 0;
     private List<KeyType> collectedStones = new ArrayList<>();
 
+    private Boosters boosters;
+
     private float zoom = 0.75f;
 
 
@@ -85,15 +87,16 @@ public class MazeRunnerGame extends Game {
         this.loadCharacterAnimation(); // Load character animation
         Animations.loadAnimations();
         KeyBindings.load();
+        initializeButtonSkin();
 
         leaderboardManager = new LeaderboardManager();
 
         playerProgression = PlayerProgression.load();
+        boosters = Boosters.fromArrays(this,playerProgression.getBoosterArray(),playerProgression.getBoosterSelArray());
 
         Pixmap pixmap = new Pixmap(1,1, Pixmap.Format.RGBA8888);
         pixmap.setColor(new Color(0.21f,0.21f,0.2f,0.9f));
         pixmap.fill();
-        initializeButtonSkin();
 
 
         Texture texture = new Texture(pixmap);
@@ -114,9 +117,7 @@ public class MazeRunnerGame extends Game {
 
         FieldManager.init(false);
         FieldManager.game = this;
-        //goToMenu(); // Navigate to the menu screen
-        Boosters b = new Boosters(this);
-        setScreen(b);
+        goToMenu(); // Navigate to the menu screen
     }
 
     public void initializeButtonSkin() {
@@ -403,6 +404,9 @@ public class MazeRunnerGame extends Game {
 
     public Skin getButtonSkin() {
         return buttonSkin;
+    }
+    public Boosters getBoosters() {
+        return boosters;
     }
 
 

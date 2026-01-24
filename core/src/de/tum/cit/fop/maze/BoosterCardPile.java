@@ -21,6 +21,16 @@ public class BoosterCardPile {
         DAMAGE,
         DIFFICULTY,
         POWERUPS;
+        static BoosterType fromIdx(int idx) {
+            return switch(idx) {
+                case 1->RESISTANCE;
+                case 2->HEALTH;
+                case 3->DAMAGE;
+                case 4->DIFFICULTY;
+                case 5->POWERUPS;
+                default->SPEED;
+            };
+        }
 
     }
 
@@ -53,6 +63,13 @@ public class BoosterCardPile {
 
     public static final int SIZE = 256;
 
+    public BoosterCardPile(BoosterType bType, BoosterQuality bQual, int count) {
+        this.bType = bType;
+        this.bQual = bQual;
+        texture = loadTexture(bType,bQual);
+        image = new Image(texture);
+        this.count = count;
+    }
     public BoosterCardPile(BoosterType bType, BoosterQuality bQual) {
         this.bType = bType;
         this.bQual = bQual;
@@ -61,9 +78,8 @@ public class BoosterCardPile {
     }
 
 
-    public static TextureRegion loadTexture(BoosterType bType, BoosterQuality quality) {
-
-        int column = switch (bType) {
+    public static int typeIndex(BoosterType bType) {
+        return switch (bType) {
             case SPEED -> 0;
             case RESISTANCE -> 1;
             case HEALTH -> 2;
@@ -72,13 +88,22 @@ public class BoosterCardPile {
             case POWERUPS -> 5;
             default -> 1;
         };
-        int row = switch (quality) {
+    }
+    public static int qualIndex(BoosterQuality quality) {
+        return switch (quality) {
             case COMMON -> 0;
             case UNCOMMON -> 1;
             case RARE -> 2;
             case EPIC -> 3;
             case LEGENDARY -> 4;
         };
+    }
+
+
+    public static TextureRegion loadTexture(BoosterType bType, BoosterQuality quality) {
+
+        int column = typeIndex(bType);
+        int row = qualIndex(quality);
         Texture tex = new Texture(Gdx.files.internal("boosters/atlasTest.png"));
         return new TextureRegion(tex,SIZE*column,SIZE*row,SIZE,SIZE);
     }
