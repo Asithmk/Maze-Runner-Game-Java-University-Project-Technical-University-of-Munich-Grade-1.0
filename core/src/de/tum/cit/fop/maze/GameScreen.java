@@ -39,6 +39,7 @@ private static int puddletime=5;
     private static final BitmapFont pathFont= new BitmapFont();
     private static final BitmapFont attackFont = new BitmapFont();
     private HUD hud;
+    private Texture blackCircleTexture;
     private float gameTime = 0;
     private int previousScore = 0;
     private float previousGameTime = 0f;
@@ -120,6 +121,16 @@ private static int puddletime=5;
         }
         this.bloodPuddleTexture = new Texture(circlePixmap);
         circlePixmap.dispose();
+
+
+        Pixmap circlePixmap1 = new Pixmap(128, 128, Pixmap.Format.RGBA8888);
+        circlePixmap1.setBlending(Pixmap.Blending.None);
+        circlePixmap1.setColor(0, 0, 0, 0);
+        circlePixmap1.fill();
+        circlePixmap1.setColor(Color.BLACK);
+        circlePixmap1.fillCircle(64,64,62);
+         blackCircleTexture = new Texture(circlePixmap1);
+        circlePixmap1.dispose();
 
 // --- 2. RED SHRAPNEL SPRITE ---
         Pixmap dotPixmap = new Pixmap(4, 4, Pixmap.Format.RGBA8888);
@@ -524,9 +535,28 @@ private static int puddletime=5;
 
         batch.begin();
         Gdx.gl.glEnable(GL20.GL_BLEND);
-        for (Attack a : attacksToDraw) {
-            a.drawFont(attackFont,batch);
+
+        for (StaticGameObject obj : grid.values()) {
+            obj.draw(batch);
+            if (obj instanceof IronManShieldTrap trap) trap.update(delta);
         }
+
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            if (dynObj instanceof Enemy) ((Enemy) dynObj).draw(batch);
+        }
+        if (player != null && !playerHidden) player.draw(batch);
+
+        for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof ExitPoint exit) {
+                exit.update(delta, player);
+                 exit.drawPortal(batch);
+
+                if (player.hasKey() && player.getGridPos().equals(exit.getGridPos())) {
+                    exitMaze();
+                }
+            }
+        }
+
         batch.end();
 
 
@@ -668,7 +698,14 @@ private static int puddletime=5;
 
     @Override
     public void dispose() {
-        if (hud != null) hud.dispose();
+        if (blackCircleTexture != null) blackCircleTexture.dispose();
+        for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof ExitPoint exit) {
+                exit.dispose();
+            }
+        }
+
+         if (hud != null) hud.dispose();
         whitePixelTexture.dispose();
         lightningZone.dispose();
 
@@ -901,5 +938,15 @@ private static int puddletime=5;
 
         hitEffect.start();
         activeEffects.add(hitEffect);
+    }
+    public Texture getWhitePixelTexture() {
+        return whitePixelTexture;
+    }
+    /**
+     * Getter for the circular void texture used by the ExitPoint.
+     * @return The circular black texture.
+     */
+    public Texture getBlackCircleTexture() {
+        return blackCircleTexture;
     }
 }
