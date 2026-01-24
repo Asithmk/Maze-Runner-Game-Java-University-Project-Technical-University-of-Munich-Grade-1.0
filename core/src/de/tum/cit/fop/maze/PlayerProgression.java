@@ -4,13 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
 
-import java.util.stream.Collectors;
-
 public class PlayerProgression {
 
     private int level = 1;
     private int xp = 0;
     private int skillPoints = 50;
+    private int essence = 32;
 
     private final SkillTree skillTree = new SkillTree();
     private static final String SAVE_FILE = "player_progress.json";
@@ -30,6 +29,18 @@ public class PlayerProgression {
             skillPoints = skillPoints + 50;
         }
         save();
+    }
+
+    public void addEssence(int amount) {
+        essence += amount;
+        save();
+    }
+    public void payEssence(int amount) {
+        essence -= amount;
+        save();
+    }
+    public int getEssenceAmount() {
+        return essence;
     }
 
     private int xpToNextLevel() {

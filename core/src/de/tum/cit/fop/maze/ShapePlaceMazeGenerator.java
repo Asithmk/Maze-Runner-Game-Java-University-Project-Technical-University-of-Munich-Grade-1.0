@@ -27,7 +27,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     /**
      * DistanceMap to store distances to a specific position (or even multiple)
      * @param order: Ordered List of positions in order of appearance in the generation algorithm (see {@link #getDistances(Queue) getDistance})
-     * @param table: Indexes for {@code order}, indicating the start of each next distance step (e.g. all positions with distance=2 will start at index {@code table.get(2)})
+     * @param table Indexes for {@code order}, indicating the start of each next distance step (e.g. all positions with distance=2 will start at index {@code table.get(2)})
      */
     public record DistanceMap(ArrayList<GridPos> order, ArrayList<Integer> table) {}
 
@@ -42,7 +42,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private final float DIFFICULTY;
 
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
-    private int MAX_SHAPES_TO_PLACE = 50;
+    private int MAX_SHAPES_TO_PLACE;
     private final int MAX_TRIES = 10;
     private final int MAX_INTERRUPTIONS = 20;
     private int shapesPlaced = 0;
@@ -71,7 +71,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * @param gameScreen: Passed on to super
      */
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen, float difficulty) {
-        super(25,25, seed, gameScreen);
+        super(30,30, seed, gameScreen);
         /**
          * Wall building
          */
@@ -441,7 +441,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     /**
      * Floating Value is converted to int, but randomly clipping to upper or lower int (chance depending on float value)
-     * @param f
+     * @param f: Value to clip
      * @return
      */
     private int randomClip(float f) {
@@ -473,7 +473,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         for (int i = 0; i<Enemy.order.length; i++) {
             map.put(Enemy.order[i], randomClip(applyFallOff(i,arr[i],mul,difficultyNumber) * ((maze_width-2)*(maze_height-2)*ENEMIES_FACTOR))); // Put remaining as TonyStark
         }
-        //map.put(Enemy.order[i], randomClip(applyFallOff(i,avg,mul,difficultyNumber)));
         return map;
     }
 
@@ -633,7 +632,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         };
     }
 
-
     /**
      * Progress with {@code GenState} and generate the maze step by step
      * @return whether to continue generating
@@ -674,6 +672,4 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
         return true;
     }
-
-
 }

@@ -6,12 +6,8 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.graphics.g2d.*;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
@@ -63,6 +59,7 @@ public class MazeRunnerGame extends Game {
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
     private AchievementManager  achievementManager;
+    private Skin buttonSkin;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -96,6 +93,7 @@ public class MazeRunnerGame extends Game {
         Pixmap pixmap = new Pixmap(1,1, Pixmap.Format.RGBA8888);
         pixmap.setColor(new Color(0.21f,0.21f,0.2f,0.9f));
         pixmap.fill();
+        initializeButtonSkin();
 
 
         Texture texture = new Texture(pixmap);
@@ -116,7 +114,58 @@ public class MazeRunnerGame extends Game {
 
         FieldManager.init(false);
         FieldManager.game = this;
-        goToMenu(); // Navigate to the menu screen
+        //goToMenu(); // Navigate to the menu screen
+        Boosters b = new Boosters(this);
+        setScreen(b);
+    }
+
+    public void initializeButtonSkin() {
+        buttonSkin =  new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        buttonSkin.add("white", whiteTex);
+        pixmap.dispose();
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = new BitmapFont();
+        buttonStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        buttonSkin.add("default", buttonStyle);
+
+        CheckBox.CheckBoxStyle checkBoxStyle = new CheckBox.CheckBoxStyle();
+        checkBoxStyle.font = new BitmapFont();
+        checkBoxStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        checkBoxStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        checkBoxStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonSkin.add("default", checkBoxStyle);
+
+        ImageButton.ImageButtonStyle imButtonStyle = new ImageButton.ImageButtonStyle();
+        imButtonStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        imButtonStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        imButtonStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        imButtonStyle.pressedOffsetY = -2f;
+        buttonSkin.add("default", imButtonStyle);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = new BitmapFont();
+        labelStyle.fontColor = Color.WHITE;
+        buttonSkin.add("default", labelStyle);
+
     }
 
     /**
@@ -350,6 +399,10 @@ public class MazeRunnerGame extends Game {
 
     public DevConsole getConsole() {
         return console;
+    }
+
+    public Skin getButtonSkin() {
+        return buttonSkin;
     }
 
 

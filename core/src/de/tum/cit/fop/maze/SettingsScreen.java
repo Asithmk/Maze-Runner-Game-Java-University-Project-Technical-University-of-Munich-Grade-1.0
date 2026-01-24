@@ -26,6 +26,10 @@ public class SettingsScreen implements Screen {
 
     private Texture backgroundTexture;
     private Texture overlayTexture;
+
+    private Table mainTable;
+
+
     public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
@@ -201,6 +205,7 @@ public class SettingsScreen implements Screen {
         table.add(backButton).width(75).height(25);
 
         stage.addActor(table);
+        mainTable = table;
     }
 
     private void rebuildSettings() {
@@ -231,7 +236,8 @@ public class SettingsScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-
+        stage.getViewport().update(width, height, true);
+        rebuildSettings();
     }
 
     @Override

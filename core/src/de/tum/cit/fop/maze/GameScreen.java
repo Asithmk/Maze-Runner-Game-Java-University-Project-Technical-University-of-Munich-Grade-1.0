@@ -94,7 +94,7 @@ public class GameScreen implements Screen {
     private final boolean ANIMATE_GENERATION = false;
     private Sprite whitePixelSprite;
 
-    private String shaderVertexTest = """
+    private String disintegrationVertexShader = """
             attribute vec4 a_position;
             attribute vec4 a_color;
             attribute vec2 a_texCoord0;
@@ -107,7 +107,6 @@ public class GameScreen implements Screen {
             
             void main()
             {
-                
                 v_color = a_color;
                 
                 v_texCoords = a_texCoord0;
@@ -115,7 +114,10 @@ public class GameScreen implements Screen {
             }
             """;
 
-    private String shaderFragmentTest = """
+    /**
+     * Shader for the disintegration
+     */
+    private String disintegrationFragmentShader = """
             #ifdef GL_ES
                 precision mediump float;
             #endif
@@ -137,7 +139,6 @@ public class GameScreen implements Screen {
                     if (progress<=0) {
                         gl_FragColor = tex;
                     } else {
-                    
                     float dist = distance(propagationPos.xy,real)/1.414;
                     float grayTone = 0.8-dist;
                     if (grayTone < 0.2) grayTone = 0.2; 
@@ -155,13 +156,11 @@ public class GameScreen implements Screen {
                         vec3 blend = (1.0-interpolate)*tex.rgb + (interpolate)*gray.rgb;
                         gl_FragColor=vec4(blend,tex.a);
                     }
-                    
-                    if (v_color.x > 1.0) gl_FragColor *= 0.5 * tex * u_regionUV.x*progress*real.x*propagationPos.x;
                     }}
             }
             """;
 
-    private ShaderProgram testShaderProgram = new ShaderProgram(shaderVertexTest,shaderFragmentTest);
+    private ShaderProgram disintegrationShaderProgram = new ShaderProgram(disintegrationVertexShader, disintegrationFragmentShader);
 
 
 
@@ -210,6 +209,10 @@ public class GameScreen implements Screen {
         return this.disintegration;
     }
 
+    /**
+     * Determines, using the already collected keys, which one should be collected next
+     * @return A random currently collected keyType
+     */
     private KeyType chooseKeyType() {
         int num_options = 7-game.getCollectedStones().size();
         if (num_options >= 7) return KeyType.Gauntlet;
@@ -226,6 +229,9 @@ public class GameScreen implements Screen {
         return KeyType.Gauntlet;
     }
 
+    /**
+     * Place as many objects the generator gives as it says you should
+     */
     public void placeGeneratorBatch() {
         int initRevealCount = generator.getBoringCount();
         for (int i = 0; i<initRevealCount;i++) {
@@ -233,6 +239,12 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Creates a new GameScreen using the {@link ShapePlaceMazeGenerator}
+     * @param game: Game instance
+     * @param zoom: Old zoom for consistency
+     * @return
+     */
     public static GameScreen fromMazeGen(MazeRunnerGame game, float zoom) {
         GameScreen screen = new GameScreen(game);
         screen.rng = new Random();
@@ -246,6 +258,13 @@ public class GameScreen implements Screen {
         return screen;
     }
 
+    /**
+     * Creates a new GameScreen using the SimpleFileMazeGenerator
+     * @param game: The game instance
+     * @param loadPath: properties file to load, passed to the generator
+     * @param zoom: Old zoom to make it consistent
+     * @return New instance of GameScreen as result from generation
+     */
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom) {
         GameScreen screen = new GameScreen(game);
         screen.rng = new Random();
@@ -287,7 +306,11 @@ public class GameScreen implements Screen {
     public void removeStaticObjectFromGrid(GridPos gp) {
         removeStaticObjectFromGrid(grid.get(gp));
     }
-    public void startDisintegration() { // ToDO: Make sure enough entities are there
+
+    /**
+     * Place some entities again, set camera and start disintegration process, come and watch ...
+     */
+    public void startDisintegration() {
         player = null;
         currentDisState = disintegrationState.BLACK;
         if (generator instanceof ShapePlaceMazeGenerator sPMG) sPMG.populate();
@@ -313,6 +336,10 @@ public class GameScreen implements Screen {
         return camera.zoom;
     }
 
+    /**
+     * API for the DevConsole
+     * Searches for the key and gives it to the player
+     */
     public void giveKey() {
         for (StaticGameObject obj : grid.values()) {
             if (obj instanceof Key) {
@@ -323,6 +350,11 @@ public class GameScreen implements Screen {
         player.pickupKey();
     }
 
+    /**
+     * API for DevConsole
+     * @param h: Health amount which will be tried to set
+     * @throws InvalidValueException if given value is out of bounds
+     */
     public void setHealth(float h) throws InvalidValueException {
         if (player.getMaxHealth() >= h && h >= 0) {
             player.setHealth(h);
@@ -331,6 +363,10 @@ public class GameScreen implements Screen {
         throw new InvalidValueException("Player health must be between maxHealth: "+player.getMaxHealth()+" and 0.");
     }
 
+    /**
+     * Update the camera position every frame
+     * @param delta: Time since last frame for smooth transitions
+     */
     public void updateCameraPos(float delta) {
         camera.update();
 
@@ -360,7 +396,10 @@ public class GameScreen implements Screen {
     }
 
 
-
+    /**
+     * Will place a given object in either the grid (if static) or add it to the dynamic objects / assign to player depending on its Class
+     * @param obj: Given object to place
+     */
     public void placeNewObject(GameObject obj) {
         if (obj instanceof StaticGameObject) {
             StaticGameObject staticObj = (StaticGameObject)obj;
@@ -376,8 +415,6 @@ public class GameScreen implements Screen {
             if (getObjAt(obj.getGridPos()) != null) {
                 return;
             }
-            if (currentDisState != disintegrationState.NOTHING) {
-            }
             dynamicObjects.add(((DynamicGameObject)obj));
             if (obj instanceof Enemy && player != null) {
                 ((Enemy) obj).initializePlayer(player);
@@ -385,6 +422,10 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * If the endless mode is active and corresponding settings enabled this method will draw the distanceMaps which directly come from the mazeGenerator
+     * @param batch: Used to draw
+     */
     public void renderDebugDistances(SpriteBatch batch) {
         if (generator instanceof ShapePlaceMazeGenerator) {
             int mapSetting = FieldManager.getIntValueFromPath(FieldManager.Field.DebugShowDistance.path);
@@ -547,7 +588,7 @@ public class GameScreen implements Screen {
         if (player != null && !playerHidden) player.draw(batch);
 
         batch.end();
-        batch.setShader(testShaderProgram);
+        batch.setShader(disintegrationShaderProgram);
         // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
@@ -632,8 +673,6 @@ public class GameScreen implements Screen {
             batch.draw(whitePixelTexture,x1,y1,camera.viewportWidth,camera.viewportHeight);
             batch.end();
         }
-
-
         game.getConsole().render();
 
 
@@ -956,6 +995,7 @@ public class GameScreen implements Screen {
         int score = (int)(eNum*eNum * 100 * (game.getDifficulty()*0.5+1));
         enemiesScore += score;
         progression.addXP(score/8);
+        progression.addEssence((int)Math.pow(3,eNum-1));
 
     }
 }
