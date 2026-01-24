@@ -9,7 +9,7 @@ public class PlayerProgression {
     private int level = 1;
     private int xp = 0;
     private int skillPoints = 50;
-    private int essence = 32;
+    private int essence = 0;
     private int[][] boosterArray;
     private int[] boosterSelArray;
 
