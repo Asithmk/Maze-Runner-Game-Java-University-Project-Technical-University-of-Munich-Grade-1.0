@@ -28,7 +28,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class HUD implements Disposable {
     private Stage stage;
     private Texture arrowTexture, whitePixel, shieldTexture, corvTexture, speedTexture;
-    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel;
+    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel, pauseLabel;
     private Image healthBarFront, exitArrow, shield, speed;
 
     private Table warningGroup;
@@ -100,6 +100,7 @@ public class HUD implements Disposable {
         timeLabel.setFontScale(2f);
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
+        pauseLabel = new Label("Press Esc to pause game", labelStyle);
 
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
@@ -109,6 +110,7 @@ public class HUD implements Disposable {
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
         rootTable.add(timeLabel).left().padTop(32).padLeft(32);
+        rootTable.add(pauseLabel).top().padTop(32).padLeft(32);
         rootTable.add().expandX();
         rootTable.add(healthTable).right().padTop(32).padRight(32).row();
 
@@ -253,7 +255,7 @@ public class HUD implements Disposable {
     /**
      * Updates the health bar's width and color based on the current health value.
      * @param health The current health percentage.
-     * @param max health the player can have to adjust the health bar
+     * @param maxHealth health the player can have to adjust the health bar
      */
     private void updateHealthBar(float health, float maxHealth) {
         healthLabel.setText((int) Math.max(0, health) + "%");
