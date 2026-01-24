@@ -47,7 +47,7 @@ public class MapSelection implements Screen {
         skin = lobby.getSkin();
 
 
-        backgroundTexture = new Texture(Gdx.files.internal("IMG_0162.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         backgroundImage = new Image(backgroundTexture);
         backgroundImage.setFillParent(true);
         //backgroundImage.setScaling(Scaling.fill);

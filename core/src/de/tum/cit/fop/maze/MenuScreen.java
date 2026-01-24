@@ -63,7 +63,7 @@ public class MenuScreen implements Screen {
         stage = new Stage(new StretchViewport(virtualWidth, virtualHeight), game.getSpriteBatch());
 
         // ===== BACKGROUND =====
-        backgroundTexture = new Texture(Gdx.files.internal("IMG_0162.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         background = new Image(backgroundTexture);
         background.setSize(virtualWidth, virtualHeight);
         background.setScaling(Scaling.stretch);
