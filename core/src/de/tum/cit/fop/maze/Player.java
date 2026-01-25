@@ -76,8 +76,6 @@ public class Player extends Fighter {
     }
 
     private void recalculateStats() {
-        //int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
-
         maxHealth = 100f + gameScreen.getBoosterValue(BoosterCardPile.BoosterType.HEALTH) * 20f;
     }
 
@@ -367,21 +365,18 @@ public class Player extends Fighter {
     public void activateSpeedBoost(float multiplier, float duration) {
         if(!this.hasKey){
         if (Shieldsound!=null){Shieldsound.play(FieldManager.game.soundVolume);}}
-        int level = progression.getSkillTree().getLevel(SkillType.POWERUP_TIME);
         speedMultiplier = multiplier;
-        speedBoostTimer = duration + level * 1.5f;
+        speedBoostTimer = duration;
 
     }
 
-    public void activateShield(float baseDuration) {
+    public void activateShield(float duration) {
         if (!this.hasShield) {
             if (Shieldsound != null) {
                 Shieldsound.play(FieldManager.game.soundVolume);
                 Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
             }
         }
-        int level = progression.getSkillTree().getLevel(SkillType.SHIELD_TIME);
-        float duration = baseDuration + level * 2f;
         this.shieldTimer = duration;
         this.hasShield = true;
     }
@@ -466,7 +461,7 @@ if (!active) {
     }
 
     public float getMaxHealth(){
-        return 100f + progression.getSkillTree().getLevel(SkillType.MAX_HEALTH) * 20f;
+        return maxHealth;
     }
 
 }

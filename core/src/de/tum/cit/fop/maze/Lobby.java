@@ -107,7 +107,8 @@ public class Lobby implements Screen {
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
         table.add(title).padBottom(50).row();
 
-        Texture circleTex = new Texture("assets/inventoryButton.png");
+        // Inventory Button (Top Right)
+        Texture circleTex = new Texture("assets/skillTreeButton.png");
         TextureRegionDrawable circleDrawable =
                 new TextureRegionDrawable(new TextureRegion(circleTex));
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
@@ -119,7 +120,7 @@ public class Lobby implements Screen {
         circleButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new Inventory(game));
+                game.setScreen(new SkillTreeScreen(game));
             }
         });
         Texture circleTex2 = new Texture("assets/boosterButton.png");
@@ -193,17 +194,17 @@ public class Lobby implements Screen {
             }
         });
 
-        exitButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.exit();
-            }
-        });
-
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToSettings();
+            }
+        });
+
+        exitButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                Gdx.app.exit();
             }
         });
 
@@ -236,11 +237,8 @@ public class Lobby implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
 
     @Override
     public void hide() {

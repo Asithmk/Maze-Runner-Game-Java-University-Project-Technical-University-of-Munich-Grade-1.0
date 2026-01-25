@@ -66,7 +66,6 @@ public class Inventory extends ScreenAdapter {
     private void createInventoryUI() {
         Table root = new Table();
         root.setFillParent(true);
-        root.center();
         stage.addActor(root);
 
         Label inventoryLabel = new Label("Inventory", game.getSkin(), "title");
@@ -92,7 +91,7 @@ public class Inventory extends ScreenAdapter {
         root.add(backButton).padTop(40);
     }
 
-    private TextButton createUpgradeButton(String text, SkillType type) {
+    private TextButton createUpgradeButton(String text, SkillType type){
         int cost = progression.getUpgradeCost(type);
         TextButton button = new TextButton(text + " (" + cost + " SkillPoints)", skin);
 
@@ -100,7 +99,7 @@ public class Inventory extends ScreenAdapter {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if (progression.canAfford(cost)) {
-                    progression.buyUpgrade(type);
+                    progression.buyUpgrade(type,0);
                     updateSkillPointsLabel();
                     button.setText(text + " (" + progression.getUpgradeCost(type) + " SkillPoints)");
                 }
@@ -118,16 +117,6 @@ public class Inventory extends ScreenAdapter {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-
-        batch.begin();
-        batch.draw(
-                backgroundTexture,
-                0,
-                0,
-                Gdx.graphics.getWidth(),
-                Gdx.graphics.getHeight()
-        );
-        batch.end();
 
         stage.act(delta);
         stage.draw();

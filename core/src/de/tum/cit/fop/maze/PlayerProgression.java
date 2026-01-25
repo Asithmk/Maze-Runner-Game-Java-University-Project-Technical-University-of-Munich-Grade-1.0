@@ -53,8 +53,7 @@ public class PlayerProgression {
         return (level*(level+1)/2)*100;
     }
 
-    public void buyUpgrade(SkillType type) {
-        int cost = getUpgradeCost(type);
+    public void buyUpgrade(SkillType type, int cost) {
         if (skillPoints < cost){
             return;
         }

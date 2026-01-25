@@ -1,6 +1,22 @@
 {
-level: 5
-xp: 1604
-skillPoints: 250
-skillTree: {}
+level: 2
+xp: 408
+skillPoints: 0
+skillTree: {
+	skills: {
+		SWING_AOE_PLUS: 1
+		MORE_STAM: 3
+		THROW_DOUBLE: 1
+		SLAY_TERRIFY: 1
+		START_COMBO: 1
+		SPEED: 1
+		STAB_BLEED: 1
+		THROW_BACK: 1
+		SLAY_CRITICAL: 1
+		POWERUP_TIME: 0
+		STAB_IMMOBILIZE: 1
+		SWING_AOE: 1
+		STUN: 1
+	}
+}
 }
