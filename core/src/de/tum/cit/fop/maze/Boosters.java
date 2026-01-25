@@ -106,7 +106,7 @@ public class Boosters implements Screen {
     }
 
     public void updateStats() {
-        unlockedSelected = game.getPlayerProgression().getLevel()/15 +1;
+        unlockedSelected = game.getPlayerProgression().getLevel()/15 +2;
         int numUnlockedBoxes = game.getPlayerProgression().getLevel()/10 +1;
         int i = 0;
         for (Lootbox l : lootboxes) {

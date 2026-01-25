@@ -249,6 +249,7 @@ private static int puddletime=5;
             emitter.getSprites().clear();
             emitter.getSprites().add(whitePixelSprite);
         }
+
         pixmap.dispose();
         createBoosterValues();
     }
@@ -575,6 +576,7 @@ private static int puddletime=5;
             }
             camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);
             if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                lightningZone.pauseSound();
                 game.showGameMenu();
             }
             gameTime += delta;
@@ -695,6 +697,8 @@ private static int puddletime=5;
             obj.draw(batch);
             if (obj instanceof IronManShieldTrap trap) {
                 trap.update(delta);
+            } else if (obj instanceof ExitPoint p) {
+                p.update(delta, player);
             }
         }
 
@@ -957,8 +961,9 @@ private static int puddletime=5;
     @Override public void show() {
         leaderboard = game.getLeaderboardManager();
         updateConsole();
+        if (lightningZone != null) lightningZone.resumeSound();
+        else lightningZone = new LightningZone(this);
 
-        lightningZone = new LightningZone(this);
     }
 
 
@@ -1162,7 +1167,7 @@ private static int puddletime=5;
         int eNum = (1+Enemy.getIndexInOrder(e.getEnemyType()));
         int score = (int)(eNum*eNum * 100 * (game.getDifficulty()*0.5+1));
         enemiesScore += score;
-        progression.addXP(score/8);
+        progression.addXP(score/4);
         progression.addEssence((int)Math.pow(3,eNum-1));
 
     }

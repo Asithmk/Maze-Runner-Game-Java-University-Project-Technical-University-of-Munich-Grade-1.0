@@ -77,6 +77,7 @@ public class Player extends Fighter {
 
     private void recalculateStats() {
         maxHealth = 100f + gameScreen.getBoosterValue(BoosterCardPile.BoosterType.HEALTH) * 20f;
+        maxStam = 10 + gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.MORE_STAM)*2;
     }
 
     /**
@@ -110,7 +111,7 @@ public class Player extends Fighter {
     @Override
     public void notifyHitSuccess(Attack attack) {
         super.notifyHitSuccess(attack);
-        stam -= (int)  (Attack.getStaminaUsage(attack.getAttackType(),0f)*maxStam);
+        stam -= (int)  Math.min((Attack.getStaminaUsage(attack.getAttackType(),0f)*maxStam),15);
         notAttackedTime = 0f;
     }
 
@@ -278,7 +279,7 @@ public class Player extends Fighter {
 
 
     public void handleCombat() {
-        if (gameScreen.consoleShown()) return;
+        if (gameScreen.consoleShown() || FieldManager.game.getScreen() != gameScreen) return;
 
         if (getCurrentAttack() != null && !getCurrentAttack().isCancelled()) {
             int keycode = attackKeyCodeFromAttackType(getCurrentAttack().getAttackType());
@@ -462,6 +463,11 @@ if (!active) {
 
     public float getMaxHealth(){
         return maxHealth;
+    }
+    @Override
+    public int minCombo() {
+        boolean unlocked = gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.START_COMBO) >= 1;
+        return unlocked ? 5 : 0;
     }
 
 }

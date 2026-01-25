@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 
+import java.io.IOException;
 import java.text.ParseException;
 import java.util.Locale;
 
@@ -94,6 +95,11 @@ public abstract class FieldManager {
 
 
         writeFile = Gdx.files.local("variables.json");
+        try {
+            if (!writeFile.exists()) writeFile.file().createNewFile();
+        } catch (IOException e) {
+            Gdx.app.error("FieldManager","Could not create write file: "+e.getMessage());
+        }
 
         try {
             JsonValue jsonVal = reader.parse(readFile.readString());

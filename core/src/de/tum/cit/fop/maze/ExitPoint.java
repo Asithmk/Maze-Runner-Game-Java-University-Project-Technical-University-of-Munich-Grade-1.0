@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -31,7 +32,8 @@ public class ExitPoint extends StaticGameObject {
      * Call this from your GameScreen's render loop or update logic
      */
     public void update(float delta, Player player) {
-         if (portalOpened && player.getGridPos().equals(this.getGridPos())) {
+        if (player == null) return;
+        if (portalOpened && player.getGridPos().equals(this.getGridPos())) {
             gameScreen.exitMaze();    }
         if (!portalOpened && player.hasKey()) {
             portalOpened = true;
@@ -87,5 +89,11 @@ public class ExitPoint extends StaticGameObject {
 
     public void dispose() {
         portalEffect.dispose();
+    }
+
+    @Override
+    public void draw(SpriteBatch batch) {
+        super.draw(batch);
+        drawPortal(batch);
     }
 }

@@ -17,7 +17,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
 
     public static final float emptyAttackPenalty = 0.8f;
     public static final float standardAttackCoolDown = 0.5f;
-    public static final float parryStun = 1.8f;
+    public static final float parryStun = 1.2f;
     public static final float standardReactionTime = 0.7f;
 
 
@@ -46,6 +46,10 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
     public Fighter(GameScreen gameScreen, int objId, boolean hasCollision, int x, int y) {
         super(gameScreen, objId, hasCollision, x, y);
 
+    }
+
+    protected int minCombo() {
+        return 0;
     }
 
     public Fighter chooseAttacked(List<Fighter> attackOptions) {
@@ -131,7 +135,10 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
      * Called from the current attack, when the attacked has successfully parried. This is unexpected for the fighter and therefor he is stunned, loses some combo and speed for the next attacks
      */
     public void notifyParried() {
-        attackCooldown = Math.max(attackCooldown,parryStun);
+        boolean stunActivated = gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.STUN) >= 1;
+        boolean rethrow = gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.THROW_BACK)>=1 && outgoingAttack.getAttackType()== Attack.AttackType.Throw;
+        if (rethrow) takeDamage((int)(outgoingAttack.getDamage()*0.75f));
+        attackCooldown = Math.max(attackCooldown,parryStun * (stunActivated ? 2f: 1f));
         comboPenalty(0.4f);
         reactionTimeBonus *= 1.2f;
         reactionTimeBonus = Math.min(reactionTimeBonus,1f);
@@ -172,8 +179,46 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
             attackCooldown = Math.max(attackCooldown,parryStun/2f);
         }
         comboPenalty(Attack.getBaseDamage(attack.getAttackType())/15f/3f);
-        takeDamage((int)attack.getDamage());
-        if (this instanceof Enemy e && e.isDead()) gameScreen.countKill(e);
+        float damageScaler = 1f;
+        if (this instanceof Enemy e) {
+
+            if (fighter instanceof Player p) {
+                SkillTree skills = gameScreen.getPlayerProgression().getSkillTree();
+                if (skills.getLevel(SkillType.SLAY_TERRIFY)>=1 && attack.getAttackType()== Attack.AttackType.Slay) {
+                    e.terrify();
+                }
+                if (skills.getLevel(SkillType.SLAY_CRITICAL)>=1 && p.getCombo()>=20 && attack.getAttackType()== Attack.AttackType.Slay) {
+                    damageScaler = 10f;
+                }
+                if (skills.getLevel(SkillType.STAB_IMMOBILIZE)>=1 && attack.getAttackType() == Attack.AttackType.Stab) {
+                    e.immobilize();
+                }
+                if (skills.getLevel(SkillType.STAB_BLEED) >= 1 && attack.getAttackType() == Attack.AttackType.Stab) {
+                    e.bleed((int)Math.ceil(attack.getDamage()/15));
+                }
+                if (skills.getLevel(SkillType.THROW_DOUBLE) >= 1 && attack.getAttackType() == Attack.AttackType.Throw) {
+                    damageScaler = 1.5f;
+                }
+                if (skills.getLevel(SkillType.SWING_AOE) >= 1 && attack.getAttackType() == Attack.AttackType.Swing) {
+                    boolean useHigherDamage = skills.getLevel(SkillType.SWING_AOE_PLUS) >= 1;
+                    float damageFrac = Math.min(attack.getDamage()/e.getMaxHealth(),0.95f);
+                    for (int i =0;i<4;i++) {
+                        DynamicGameObject obj = gameScreen.getObjAt(p.getGridPos().neighbor(i));
+                        if (obj instanceof Enemy e2 && e2!=this) {
+                            float damage = attack.getDamage()*0.3f;
+                            if (useHigherDamage) damage = Math.max((e2.getMaxHealth()*damageFrac),damage);
+                            e2.takeDamage((int)damage);
+                            if (e2.isDead()) gameScreen.countKill(e2);
+                        }
+                    }
+                }
+            }
+
+
+        }
+        takeDamage((int)(attack.getDamage()*damageScaler));
+        if (this instanceof Enemy e && e.isDead())
+            gameScreen.countKill(e);
     }
 
     /**
@@ -234,7 +279,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
         float mod_comboDecay = comboDecay-DECAY_START;
 
         if (mod_comboDecay < 0) {
-            return combo;
+            return combo+minCombo();
         } else {
             int actualCombo = combo - (int)((mod_comboDecay)*(mod_comboDecay)/4f);
             if (actualCombo <= 0) {
@@ -243,7 +288,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
                 comboDecay = 0f;
                 reactionTimeBonus = 1f;
             }
-            return actualCombo;
+            return actualCombo+minCombo();
         }
     }
 

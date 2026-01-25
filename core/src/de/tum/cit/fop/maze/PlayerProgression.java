@@ -23,11 +23,11 @@ public class PlayerProgression {
     }
 
     public void addXP(int amount) {
-        Gdx.app.log("PlayerProgress","Adding "+amount);
+        Gdx.app.log("PlayerProgress","Adding XP: "+amount);
         xp += amount;
         while (xp >= xpForLevel(level+1)) {
             level++;
-            skillPoints = skillPoints + 50;
+            skillPoints = skillPoints + 25;
         }
         save();
     }
@@ -45,7 +45,7 @@ public class PlayerProgression {
     }
 
     private static int xpForLevel(int level) {
-        return (level*(level+1)/2)*100;
+        return (level*(level+1)/2)*10;
     }
 
     public void buyUpgrade(SkillType type, int cost) {
@@ -57,13 +57,7 @@ public class PlayerProgression {
         save();
     }
 
-    public int getUpgradeCost(SkillType type) {
-        return 100 + skillTree.getLevel(type) * 50;
-    }
 
-    public boolean canAfford(int cost){
-        return skillPoints >= cost;
-    }
 
     public void save(){
         Json json = new Json();

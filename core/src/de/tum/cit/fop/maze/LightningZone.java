@@ -40,6 +40,16 @@ public class LightningZone {
         }
     }
 
+    public void pauseSound() {
+        if (warningSound != null) warningSound.pause();
+    }
+    public void resumeSound() {
+        if (warningSound != null) warningSound.resume();
+    }
+    public void stopSound() {
+        if (warningSound != null) warningSound.stop();
+    }
+
 
     public void tick(float delta) {
         stateTimer += delta;

@@ -18,56 +18,56 @@
     "id": "throwBack",
     "type": "THROW_BACK",
     "description": "When you catch a throw, just throw it back!",
-    "cost": 75,
+    "cost": 100,
     "prerequisites": ["startCombo"]
   },
   {
     "id": "throwDouble",
     "type": "THROW_DOUBLE",
     "description": "Doppelt haelt besser!",
-    "cost": 100,
+    "cost": 150,
     "prerequisites": ["throwBack"]
   },
   {
     "id": "swingAOE",
     "type": "SWING_AOE",
     "description": "Deal damage to nearby opponents on a swing!",
-    "cost": 75,
+    "cost": 100,
     "prerequisites": ["startCombo"]
   },
   {
     "id": "swingAOEPlus",
     "type": "SWING_AOE_PLUS",
     "description": "Make the strong suffer just as much as the weak!",
-    "cost": 100,
+    "cost": 150,
     "prerequisites": ["swingAOE"]
   },
   {
     "id": "slayTerrify",
     "type": "SLAY_TERRIFY",
     "description": "When hitting a slay, others will run in fear!",
-    "cost": 75,
+    "cost": 100,
     "prerequisites": ["stun"]
   },
   {
     "id": "slayCritical",
     "type": "SLAY_CRITICAL",
-    "description": "Deal insane damage on a slay!",
-    "cost": 100,
+    "description": "Deal insane damage on a slay with a high combo!",
+    "cost": 150,
     "prerequisites": ["slayTerrify"]
   },
   {
     "id": "stabImmobilize",
     "type": "STAB_IMMOBILIZE",
     "description": "They wont move!",
-    "cost": 75,
+    "cost": 100,
     "prerequisites": ["stun"]
   },
   {
     "id": "stabBleed",
     "type": "STAB_BLEED",
     "description": "Just let them bleed to death!",
-    "cost": 100,
+    "cost": 150,
     "prerequisites": ["stabImmobilize"]
   },
   {

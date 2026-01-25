@@ -37,15 +37,13 @@ public class Enemy extends Fighter {
     private final float moveInterval = 0.9f;    //speed
     private float moveTimer = 0f;
 
-    private final float attackCooldown = 1.2f;
     private final int detectionRadius = 6;
 
     private final Texture pixel;
     private Vector2 visualPos = new Vector2();
     private Vector2 oldPos = new Vector2();
-    private final int characterRow;
     private float animTime = 0f;
-    private final int enemyID;
+
     private Direction currentDirection = Direction.DOWN;
 
     private ParticleEffect dustEffect = new ParticleEffect();
@@ -54,6 +52,11 @@ public class Enemy extends Fighter {
     private float disintegrationOffset;
     private boolean willDisintegrate = false;
     private boolean startedDisintegrating = false;
+
+    private float terrifyTimer = 0;
+    private int bleedTicksLeft = 0;
+    private float bleedTimer = 0f;
+    private int bleedDamage = 0;
 
     private final EnemyType type;
 
@@ -67,12 +70,10 @@ public class Enemy extends Fighter {
         pixmap.fill();
         pixel = new Texture(pixmap);
         pixmap.dispose();
-        this.enemyID=gameScreen.getEnemyCount()%3;
         this.visualPos=new Vector2(x, y);
         this.oldPos=new Vector2(x,y);
         maxHealth = (int) (baseMaxHealth*Math.pow(healthScalingFactor,getIndexInOrder(type)));
         health = maxHealth;
-        this.characterRow=0;
         disintegrationPos = new Vector2(gameScreen.getRNG().nextFloat(0,0.6f)+0.2f,gameScreen.getRNG().nextFloat(0,0.8f));
         disintegrationOffset = gameScreen.getRNG().nextFloat(0,0.5f);
         willDisintegrate = (gameScreen.getRNG().nextInt(2)==1);
@@ -130,6 +131,24 @@ public class Enemy extends Fighter {
 
     public boolean isDead() {return dead;}
 
+    public GridPos findPosAwayFromPlayer() {
+        int currManhattan = calcManhattan(player.getGridPos(),getGridPos());
+        for (int i=0;i<4;i++) {
+            GridPos neighbor = this.getGridPos().neighbor(i);
+            if (calcManhattan(player.getGridPos(),neighbor) > currManhattan && gameScreen.isPosEmpty(neighbor)) {
+                return neighbor;
+            }
+        }
+        return null;
+    }
+
+    public int calcManhattan(GridPos gp1, GridPos gp2) {
+        int dx = gp1.x() - gp2.x();
+        int dy = gp1.y() - gp2.y();
+
+        return Math.abs(dx) + Math.abs(dy);
+    }
+
     @Override
     public void tick(float delta) {
         if (dead || player == null) return;
@@ -137,16 +156,24 @@ public class Enemy extends Fighter {
 
         animTime += delta;
         moveTimer += delta;
+        terrifyTimer -= delta;
         float alpha = Math.min(1.0f, moveTimer / (moveInterval ));
         visualPos.x = MathUtils.lerp(oldPos.x, getIntX(), alpha);
         visualPos.y = MathUtils.lerp(oldPos.y, getIntY(), alpha);
+        if (bleedTicksLeft>0) bleedTimer -= delta;
+        if (bleedTimer<0) {
+            bleedTimer = 0.5f;
+            bleedTicksLeft--;
+            takeDamage(bleedDamage);
+            if (dead) gameScreen.countKill(this);
+        }
 
         int dx = player.getIntX() - getIntX();
         int dy = player.getIntY() - getIntY();
 
-        int manhattan = Math.abs(dx) + Math.abs(dy);
+        int manhattan = calcManhattan(player.getGridPos(),getGridPos());
 
-        if (manhattan == 1) {
+        if (manhattan == 1 && terrifyTimer <= 0) {
             facePlayer(dx, dy);
             startAttack(Attack.AttackType.values()[gameScreen.getRNG().nextInt(4)]);
         }
@@ -158,7 +185,7 @@ public class Enemy extends Fighter {
             if (Math.abs(dx) <= detectionRadius && Math.abs(dy) <= detectionRadius) {
                 state = EnemyState.WALK;
 
-                GridPos next = nextStep(player.getGridPos());
+                GridPos next = nextStep(terrifyTimer > 0 ? findPosAwayFromPlayer() : player.getGridPos());
                 if (next != null && manhattan > 1) {
                     updateDirection(next);
                     setIntX(next.x());
@@ -173,6 +200,19 @@ public class Enemy extends Fighter {
                 state = EnemyState.IDLE;
             }
         }
+    }
+
+    public void terrify() {
+        this.terrifyTimer = 12f;
+    }
+
+    public void immobilize() {
+        this.moveTimer -= 8f;
+    }
+    public void bleed(int damage) {
+        this.bleedTicksLeft = 10;
+        this.bleedTimer = 0.5f;
+        bleedDamage = damage;
     }
 
     private void facePlayer(int dx, int dy) {
@@ -309,9 +349,9 @@ public class Enemy extends Fighter {
         return parent.containsKey(step) ? step : null;
     }
 
-
-
-
+    public int getMaxHealth() {
+        return maxHealth;
+    }
 
 
     public void dispose() {
