@@ -389,6 +389,7 @@ public class Player extends Fighter {
 
     @Override
     public void takeDamage(int amount) {
+        if (health <= 0) return;
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
