@@ -108,7 +108,7 @@ public class Lobby implements Screen {
         table.add(title).padBottom(50).row();
 
         // Inventory Button (Top Right)
-        Texture circleTex = new Texture("assets/inventoryButton.png");
+        Texture circleTex = new Texture("assets/skillTreeButton.png");
         TextureRegionDrawable circleDrawable =
                 new TextureRegionDrawable(new TextureRegion(circleTex));
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
@@ -120,7 +120,7 @@ public class Lobby implements Screen {
         circleButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new Inventory(game));
+                game.setScreen(new SkillTreeScreen(game));
             }
         });
 
@@ -140,7 +140,7 @@ public class Lobby implements Screen {
         TextButton restartButton = new TextButton("Restart Game", skin);
         TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton achievementsButton = new TextButton("Achievements", skin);
-        TextButton skillTreeButton = new TextButton("Skill Tree", skin);
+        //TextButton skillTreeButton = new TextButton("Skill Tree", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
@@ -184,12 +184,12 @@ public class Lobby implements Screen {
             }
         });
 
-        skillTreeButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SkillTreeScreen(game));
-            }
-        });
+//        skillTreeButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                game.setScreen(new SkillTreeScreen(game));
+//            }
+//        });
 
         settingsButton.addListener(new ClickListener() {
             @Override
@@ -213,7 +213,7 @@ public class Lobby implements Screen {
         table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(skillTreeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        //table.add(skillTreeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 

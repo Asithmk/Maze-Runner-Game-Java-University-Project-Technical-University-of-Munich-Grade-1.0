@@ -46,10 +46,6 @@ public class Inventory extends ScreenAdapter {
         updateSkillPointsLabel();
         root.add(skillPointLabel).padBottom(20).row();
 
-        root.add(createUpgradeButton("Increase Max Health",SkillType.MAX_HEALTH)).pad(10).row();
-        root.add(createUpgradeButton("Increase Speed", SkillType.SPEED)).pad(10).row();
-        root.add(createUpgradeButton("Increase Shield Time", SkillType.SHIELD_TIME)).pad(10).row();
-
 
         TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener() {
@@ -69,7 +65,7 @@ public class Inventory extends ScreenAdapter {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if (progression.canAfford(cost)) {
-                    progression.buyUpgrade(type);
+                    progression.buyUpgrade(type,0);
                     updateSkillPointsLabel();
                     button.setText(text + " (" + progression.getUpgradeCost(type) + " SkillPoints)");
                 }

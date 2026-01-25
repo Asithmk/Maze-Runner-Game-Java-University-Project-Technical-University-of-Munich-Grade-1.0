@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -19,7 +20,7 @@ public class VisualSkillTree {
     }
 
     private void loadFromJson() {
-        Texture placeholder = new Texture("blueCircle.png");
+        //TextureRegion placeholder = new TextureRegion(new Texture(Gdx.files.internal("SkillIconAtlas.png")),0,0,128,128);
 
         JsonReader reader = new JsonReader();
         JsonValue root = reader.parse(Gdx.files.internal("skill_tree.json"));
@@ -29,14 +30,14 @@ public class VisualSkillTree {
                     nodeJson.getString("id"),
                     SkillType.valueOf(nodeJson.getString("type")),
                     nodeJson.getString("description"),
-                    nodeJson.getInt("cost"),
-                    placeholder
+                    nodeJson.getInt("cost")
             );
+            node.setUnlocked(FieldManager.game.getPlayerProgression().getSkillTree().getLevel(node.getType()) >= 1);
+
             nodes.add(node);
             nodeMap.put(node.getId(), node);
         }
 
-        // Set prerequisites
         for (JsonValue nodeJson : root) {
             SkillTreeNode node = nodeMap.get(nodeJson.getString("id"));
             JsonValue prereqArray = nodeJson.get("prerequisites");
@@ -44,6 +45,7 @@ public class VisualSkillTree {
                 node.addPrerequisite(nodeMap.get(pre.asString()));
             }
         }
+
     }
 
     private void autoLayout() {

@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -33,6 +34,7 @@ public class SkillTreeScreen implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
 
+
         Table main = new Table();
         main.setFillParent(true);
 
@@ -48,36 +50,14 @@ public class SkillTreeScreen implements Screen {
         tooltip.setVisible(false);
         tipLabel = new Label("", game.getSkin());
         tooltip.add(tipLabel);
+        tooltip.setFillParent(true);
+        tooltip.bottom();
         stage.addActor(tooltip);
 
         for (SkillTreeNode node : tree.getNodes()) {
             SkillTreeNodeActor actor = new SkillTreeNodeActor(node);
-
-            actor.setClickRunnable(() -> {
-                if (progression.getSkillPoints() >= node.getCost() && node.canUnlock()) {
-                    progression.getSkillTree().upgrade(node.getType());
-                    progression.addXP(0); // trigger save/refresh
-                    node.setUnlocked(true);
-                    actor.animateUnlock();
-                    pointsLabel.setText("Skill Points: " + progression.getSkillPoints());
-                }
-            });
-
-            actor.addListener(new InputListener() {
-                @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    System.out.println("Hi");
-                    tipLabel.setText(node.getDescription() + "\nCost: " + node.getCost());
-                    tooltip.setVisible(true);
-                    tooltip.setPosition(actor.getX() + 90, actor.getY());
-                }
-
-                @Override
-                public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                    tooltip.setVisible(false);
-                }
-            });
-
+            actor.setWidth(128);
+            actor.setHeight(128);
             stage.addActor(actor);
         }
 
@@ -102,12 +82,13 @@ public class SkillTreeScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClearColor(0.01f, 0.01f, 0.01f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 
         int curserX = (Gdx.input.getX());
         int curserY = (Gdx.graphics.getHeight()-Gdx.input.getY());
+
 
         stage.act(delta);
 
@@ -117,15 +98,24 @@ public class SkillTreeScreen implements Screen {
         shapeRenderer.setColor(1, 1, 1, 1);
         boolean toolTipVisible = false;
         for (SkillTreeNode node : tree.getNodes()) {
-            if (distanceSq(node.getPosition().x+32,node.getPosition().y+32,curserX,curserY) < 32*32) {
+            if (distanceSq(node.getPosition().x+64,node.getPosition().y+64,curserX,curserY) < 64*64) {
                 toolTipVisible = true;
-                tipLabel.setText(node.getDescription());
+                tipLabel.setText(node.getDescription() + " Cost: "+node.getCost());
+                if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                    if (progression.getSkillPoints() >= node.getCost() && node.canUnlock()) {
+                        System.out.println("Unlocking node");
+                        progression.buyUpgrade(node.getType(),node.getCost());
+                        node.setUnlocked(true);
+                        pointsLabel.setText("Skill Points: " + progression.getSkillPoints());
+                        pointsLabel.invalidate();
+                    }
+                }
             }
 
             for (SkillTreeNode pre : node.getPrerequisites()) {
                 shapeRenderer.line(
-                        pre.getPosition().x + 32, pre.getPosition().y + 32,
-                        node.getPosition().x + 32, node.getPosition().y + 32
+                        pre.getPosition().x + 64, pre.getPosition().y + 64,
+                        node.getPosition().x + 64, node.getPosition().y + 64
                 );
             }
         }

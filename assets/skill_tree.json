@@ -1,30 +1,80 @@
 [
   {
-    "id": "root",
-    "type": "MAX_HEALTH",
-    "description": "Increase maximum health",
-    "cost": 5,
+    "id": "startCombo",
+    "type": "START_COMBO",
+    "description": "Start your fight with a combo of 5!",
+    "cost": 50,
     "prerequisites": []
   },
   {
-    "id": "speed",
-    "type": "SPEED",
-    "description": "Move faster",
-    "cost": 10,
-    "prerequisites": ["root"]
+    "id": "stun",
+    "type": "STUN",
+    "description": "Stun your opponent when parrying!",
+    "cost": 50,
+    "prerequisites": []
+  },
+
+  {
+    "id": "throwBack",
+    "type": "THROW_BACK",
+    "description": "When you catch a throw, just throw it back!",
+    "cost": 75,
+    "prerequisites": ["startCombo"]
   },
   {
-    "id": "shield",
-    "type": "SHIELD_TIME",
-    "description": "Shield lasts longer",
-    "cost": 10,
-    "prerequisites": ["root"]
+    "id": "throwDouble",
+    "type": "THROW_DOUBLE",
+    "description": "Doppelt haelt besser!",
+    "cost": 100,
+    "prerequisites": ["throwBack"]
   },
   {
-    "id": "damage",
-    "type": "DAMAGE_REDUCTION",
-    "description": "Reduce incoming damage",
-    "cost": 15,
-    "prerequisites": ["speed", "shield"]
+    "id": "swingAOE",
+    "type": "SWING_AOE",
+    "description": "Deal damage to nearby opponents on a swing!",
+    "cost": 75,
+    "prerequisites": ["startCombo"]
+  },
+  {
+    "id": "swingAOEPlus",
+    "type": "SWING_AOE_PLUS",
+    "description": "Make the strong suffer just as much as the weak!",
+    "cost": 100,
+    "prerequisites": ["swingAOE"]
+  },
+  {
+    "id": "slayTerrify",
+    "type": "SLAY_TERRIFY",
+    "description": "When hitting a slay, others will run in fear!",
+    "cost": 75,
+    "prerequisites": ["stun"]
+  },
+  {
+    "id": "slayCritical",
+    "type": "SLAY_CRITICAL",
+    "description": "Deal insane damage on a slay!",
+    "cost": 100,
+    "prerequisites": ["slayTerrify"]
+  },
+  {
+    "id": "stabImmobilize",
+    "type": "STAB_IMMOBILIZE",
+    "description": "They wont move!",
+    "cost": 75,
+    "prerequisites": ["stun"]
+  },
+  {
+    "id": "stabBleed",
+    "type": "STAB_BLEED",
+    "description": "Just let them bleed to death!",
+    "cost": 100,
+    "prerequisites": ["stabImmobilize"]
+  },
+  {
+    "id": "stam",
+    "type": "MORE_STAM",
+    "description": "Train to increase your stamina!",
+    "cost": 50,
+    "prerequisites": ["stabBleed","slayCritical","swingAOEPlus","throwDouble"]
   }
 ]

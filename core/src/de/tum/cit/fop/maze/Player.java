@@ -69,8 +69,7 @@ public class Player extends Fighter {
     }
 
     private void recalculateStats() {
-        int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
-        maxHealth = 100f + healthLevel * 20f;
+        maxHealth = 100f;
         health = Math.min(health, maxHealth);
     }
 
@@ -114,13 +113,11 @@ public class Player extends Fighter {
         }
 
         if (isMoving()) {
-            float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
             float movement = delta *
                     (FieldManager.getFloatValueFromPath(isSprinting ?
                             FieldManager.Field.PlayerSprintSpeed.path :
                             FieldManager.Field.PlayerWalkSpeed.path)) *
-                    speedMultiplier*
-                    speedBonus;
+                    speedMultiplier;
             partialDistanceWalked += movement;
 
             if (partialDistanceWalked >= 1.0f) {
@@ -306,9 +303,8 @@ public class Player extends Fighter {
     }
 
     public void activateSpeedBoost(float multiplier, float duration) {
-        int level = progression.getSkillTree().getLevel(SkillType.POWERUP_TIME);
         speedMultiplier = multiplier;
-        speedBoostTimer = duration + level * 1.5f;
+        speedBoostTimer = duration;
 
     }
 
@@ -319,8 +315,7 @@ public class Player extends Fighter {
                 Gdx.app.log("SOUND", "Shield Activated via PowerUp!");
             }
         }
-        int level = progression.getSkillTree().getLevel(SkillType.SHIELD_TIME);
-        float duration = baseDuration + level * 2f;
+        float duration = baseDuration;
         this.shieldTimer = duration;
         this.hasShield = true;
     }
@@ -331,10 +326,8 @@ public class Player extends Fighter {
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
-        int reduction = progression.getSkillTree()
-                .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
 
-        int finalDamage = Math.max(1, amount - reduction);
+        int finalDamage = Math.max(1, amount);
         health -= finalDamage;
 
         if (health < 0) health = 0;
@@ -398,7 +391,7 @@ if (!active) {
     }
 
     public float getMaxHealth(){
-        return 100f + progression.getSkillTree().getLevel(SkillType.MAX_HEALTH) * 20f;
+        return 100f;
     }
 
 }
