@@ -195,7 +195,7 @@ public class Boosters implements Screen {
         clearAllSelected_lootbox();
         layoutInventory();
         layoutSelected();
-        lootboxButton.setDrawable(new TextureRegionDrawable(new Texture(Gdx.files.internal(currentMode == Mode.LOOTBOX ? "boosters/LoadoutIcon.png" : "boosters/lootboxIcon.png"))));
+        lootboxButton.setDrawable(new TextureRegionDrawable(new Texture(Gdx.files.internal(currentMode == Mode.LOOTBOX ? "LoadoutIcon.png" : "lootboxIcon.png"))));
         lootboxButton.layout();
     }
 
@@ -285,7 +285,7 @@ public class Boosters implements Screen {
             }
         });
 
-        lootboxButton = new Image(new TextureRegionDrawable(new Texture(Gdx.files.internal("boosters/lootboxIcon.png"))));
+        lootboxButton = new Image(new TextureRegionDrawable(new Texture(Gdx.files.internal("lootboxIcon.png"))));
         lootboxButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

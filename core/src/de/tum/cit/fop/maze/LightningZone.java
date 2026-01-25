@@ -33,7 +33,7 @@ public class LightningZone {
         smog.load(Gdx.files.internal("smog.p"), Gdx.files.internal(""));
         relocate();
         try {
-            warningSound = Gdx.audio.newSound(Gdx.files.internal("assets/lightning and thunder sound effect.mp3"));
+            warningSound = Gdx.audio.newSound(Gdx.files.internal("lightning and thunder sound effect.mp3"));
         } catch (Exception e) {
             Gdx.app.error("LightningZone", "Sound file redzone.wav not found!", e);
             warningSound = null; // Prevent crash if missing

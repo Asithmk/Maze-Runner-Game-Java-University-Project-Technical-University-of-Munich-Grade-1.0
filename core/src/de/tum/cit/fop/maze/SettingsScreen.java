@@ -229,11 +229,12 @@ public class SettingsScreen implements Screen {
         sliderStyle.background.setMinHeight(10);
 
         Slider musicSlider = new Slider(0.0f, 1.0f, 0.01f, false, volumeskin);
-        musicSlider.setValue(game.backgroundMusic.getVolume());
+        musicSlider.setValue(game.musicVolumne);
         musicSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent changeEvent, Actor actor) {
-                game.backgroundMusic.setVolume(musicSlider.getValue());
+                game.musicVolumne = (musicSlider.getValue());
+                game.updateMusicVolume();
             }
         });
 

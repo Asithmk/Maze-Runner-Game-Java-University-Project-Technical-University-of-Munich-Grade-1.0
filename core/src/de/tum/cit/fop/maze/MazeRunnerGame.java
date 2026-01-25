@@ -15,6 +15,7 @@ import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -36,6 +37,7 @@ public class MazeRunnerGame extends Game {
     private Lobby lobby;
     public Music backgroundMusic;
     public float soundVolume = 0.5f;
+    public float musicVolumne = 0.5f;
     private LeaderboardManager leaderboardManager;
     private PlayerProgression playerProgression;
     private DevConsole console;
@@ -63,6 +65,11 @@ public class MazeRunnerGame extends Game {
     private Animation<TextureRegion> characterDownAnimation;
     private AchievementManager  achievementManager;
     private Skin buttonSkin;
+
+    private static Music menuMusic;
+    private static Music[] ingameMusic;
+    private int currIngameMusicIndex = -1;
+
 
     /**
      * Constructor for MazeRunnerGame.
@@ -111,15 +118,53 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("GitarrenQuartett.mp3"));
-        backgroundMusic.setVolume(0.0f);
-        backgroundMusic.setLooping(true);
-        backgroundMusic.play();
+        ingameMusic = new Music[]{
+                Gdx.audio.newMusic(Gdx.files.internal("music/agressive-304198.mp3")),
+                Gdx.audio.newMusic(Gdx.files.internal("music/fighting-warrior-defense-music-354629.mp3")),
+                Gdx.audio.newMusic(Gdx.files.internal("music/power-of-action-177292.mp3"))
+        };
+        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("music/GitarrenQuartett.mp3"));
+
 
         FieldManager.init(false);
         FieldManager.game = this;
         goToMenu(); // Navigate to the menu screen
     }
+
+    public void playMusic(Music music) {
+        if (music == backgroundMusic && backgroundMusic.isPlaying()) return;
+        if (backgroundMusic != null) {
+            if (backgroundMusic == menuMusic)  backgroundMusic.stop(); else backgroundMusic.pause();
+        }
+        backgroundMusic = music;
+        backgroundMusic.setVolume(musicVolumne);
+        backgroundMusic.setLooping(false);
+        backgroundMusic.play();
+        backgroundMusic.setOnCompletionListener(music1 -> musicDone());
+    }
+
+    public void updateMusicVolume() {
+        if (backgroundMusic!=null) backgroundMusic.setVolume(musicVolumne);
+    }
+
+    public void playIngameMusic() {
+        if ((backgroundMusic != menuMusic && backgroundMusic!= null && !backgroundMusic.isPlaying()) || currIngameMusicIndex == -1) {
+            currIngameMusicIndex = new Random().nextInt(ingameMusic.length);
+        }
+        playMusic(ingameMusic[currIngameMusicIndex]);
+    }
+
+    public void musicDone() {
+        if (backgroundMusic == menuMusic) {
+            playMusic(menuMusic);
+        }
+        else {
+            currIngameMusicIndex = -1;
+            playIngameMusic();
+        }
+    }
+
+
 
     public void initializeButtonSkin() {
         buttonSkin =  new Skin();
@@ -175,6 +220,7 @@ public class MazeRunnerGame extends Game {
      */
     public void goToMenu() {
         this.setScreen(new MenuScreen(this)); // Set the current screen to MenuScreen
+        playMusic(menuMusic);
         if (gameScreen != null) {
             gameScreen.dispose(); // Dispose the game screen if it exists
             gameScreen = null;
@@ -210,6 +256,10 @@ public class MazeRunnerGame extends Game {
         endlessModeTime = 0f;
         levelEndless = 0;
         collectedStones.clear();
+        if (currIngameMusicIndex >= 0) {
+            ingameMusic[currIngameMusicIndex].stop();
+        }
+        currIngameMusicIndex = -1;
         nextLevelEndlessMode();
     }
 
@@ -269,6 +319,7 @@ public class MazeRunnerGame extends Game {
                 }
             } else {
                 setScreen(new VictoryScreen(this,gameScreen,false));
+                playMusic(menuMusic);
             }
         } else {
             if (currentGameMode == GameMode.ENDLESS) {
@@ -278,6 +329,7 @@ public class MazeRunnerGame extends Game {
             } else {
                 setScreen(new GameOverScreen(this, gameScreen, false,0));
             }
+            playMusic(menuMusic);
         }
 
     }
@@ -292,6 +344,7 @@ public class MazeRunnerGame extends Game {
 
     public void showGameMenu(){
         setScreen(new GameMenu(this,gameScreen));
+        playMusic(menuMusic);
     }
 
     public void disposeAll() {
@@ -304,11 +357,12 @@ public class MazeRunnerGame extends Game {
 
     public void goToGame() {
         this.setScreen(gameScreen);
-
+        playIngameMusic();
     }
 
     public void goToLobby(){
         this.setScreen(new Lobby(this));
+        playMusic(menuMusic);
         if (menuScreen != null) {
             menuScreen.dispose();
             menuScreen = null;
@@ -321,6 +375,7 @@ public class MazeRunnerGame extends Game {
 
     public void goToSettings(){
         this.setScreen(new SettingsScreen(this));
+        playMusic(menuMusic);
         if(lobby != null){
             lobby.dispose();
             lobby = null;
@@ -329,6 +384,7 @@ public class MazeRunnerGame extends Game {
 
     public void goToLeaderboard(){
         this.setScreen(new LeaderboardScreen(this));
+        playMusic(menuMusic);
         if(lobby != null){
             lobby.dispose();
             lobby = null;

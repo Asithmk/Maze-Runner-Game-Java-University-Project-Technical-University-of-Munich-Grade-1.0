@@ -104,20 +104,20 @@ public class BoosterCardPile {
 
         int column = typeIndex(bType);
         int row = qualIndex(quality);
-        Texture tex = new Texture(Gdx.files.internal("boosters/atlasTest.png"));
+        Texture tex = new Texture(Gdx.files.internal("AtlasTest.png"));
         return new TextureRegion(tex,SIZE*column,SIZE*row,SIZE,SIZE);
     }
 
     public static TextureRegion getBlanc() {
-        Texture tex = new Texture(Gdx.files.internal("boosters/atlasTest.png"));
+        Texture tex = new Texture(Gdx.files.internal("AtlasTest.png"));
         return new TextureRegion(tex,2048-256,0,SIZE,SIZE);
     }
     public static TextureRegion getLocked() {
-        Texture tex = new Texture(Gdx.files.internal("boosters/atlasTest.png"));
+        Texture tex = new Texture(Gdx.files.internal("AtlasTest.png"));
         return new TextureRegion(tex,2048-256,SIZE,SIZE,SIZE);
     }
     public static TextureRegion getChosen(int i) {
-        Texture tex = new Texture(Gdx.files.internal("boosters/atlasTest.png"));
+        Texture tex = new Texture(Gdx.files.internal("AtlasTest.png"));
         return new TextureRegion(tex,2048-256,SIZE*2+(i==2 ? SIZE:0),SIZE,SIZE);
     }
 

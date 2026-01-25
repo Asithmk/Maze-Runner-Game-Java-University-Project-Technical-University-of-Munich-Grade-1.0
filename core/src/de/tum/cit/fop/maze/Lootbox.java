@@ -40,11 +40,11 @@ public class Lootbox {
             case EPIC -> 3;
             case LEGENDARY -> 4;
         };
-        return new TextureRegion(new Texture(Gdx.files.internal("boosters/LootboxAtlas.png")),0,row*BoosterCardPile.SIZE,BoosterCardPile.SIZE,BoosterCardPile.SIZE);
+        return new TextureRegion(new Texture(Gdx.files.internal("LootboxAtlas.png")),0,row*BoosterCardPile.SIZE,BoosterCardPile.SIZE,BoosterCardPile.SIZE);
     }
 
     public static TextureRegion getLocked() {
-        return new TextureRegion(new Texture(Gdx.files.internal("boosters/LootboxAtlas.png")),0,5*BoosterCardPile.SIZE,BoosterCardPile.SIZE,BoosterCardPile.SIZE);
+        return new TextureRegion(new Texture(Gdx.files.internal("LootboxAtlas.png")),0,5*BoosterCardPile.SIZE,BoosterCardPile.SIZE,BoosterCardPile.SIZE);
     }
 
     public TextureRegion getTexture() {

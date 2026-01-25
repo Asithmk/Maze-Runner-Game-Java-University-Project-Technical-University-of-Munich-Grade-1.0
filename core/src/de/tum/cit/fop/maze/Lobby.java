@@ -108,7 +108,7 @@ public class Lobby implements Screen {
         table.add(title).padBottom(50).row();
 
         // Inventory Button (Top Right)
-        Texture circleTex = new Texture("assets/skillTreeButton.png");
+        Texture circleTex = new Texture("skillTreeButton.png");
         TextureRegionDrawable circleDrawable =
                 new TextureRegionDrawable(new TextureRegion(circleTex));
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
@@ -123,7 +123,7 @@ public class Lobby implements Screen {
                 game.setScreen(new SkillTreeScreen(game));
             }
         });
-        Texture circleTex2 = new Texture("assets/boosterButton.png");
+        Texture circleTex2 = new Texture("boosterButton.png");
         TextureRegionDrawable circleDrawable2 = new TextureRegionDrawable(new TextureRegion(circleTex2));
         ImageButton.ImageButtonStyle style2 = new ImageButton.ImageButtonStyle();
         style2.up = circleDrawable2;
