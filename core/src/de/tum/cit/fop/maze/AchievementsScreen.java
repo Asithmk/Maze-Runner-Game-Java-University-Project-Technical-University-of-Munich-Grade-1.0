@@ -22,6 +22,7 @@ public class AchievementsScreen implements Screen {
     private final AchievementManager manager;
     private Stage stage;
     private Skin skin;
+    private Table listTable;
 
 
     private Texture backgroundTexture;
@@ -31,6 +32,11 @@ public class AchievementsScreen implements Screen {
     public AchievementsScreen(MazeRunnerGame game, AchievementManager manager) {
         this.game = game;
         this.manager = manager;
+        this.stage = new Stage(new ScreenViewport());
+        initializeSkin();
+        this.listTable = new Table();
+        this.listTable.top().pad(10);
+        // ToDO: Removed inputProcessor stage here
     }
 
     @Override
@@ -55,6 +61,11 @@ public class AchievementsScreen implements Screen {
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
 
+        listTable.clearChildren();
+        for (Achievement ach : manager.getAchievements()) {
+            addAchievementUI(listTable, ach, skin);
+        }
+
         createUI();
     }
 
@@ -66,14 +77,13 @@ public class AchievementsScreen implements Screen {
         Label title = new Label("HALL OF FAME", game.getSkin(), "title");
         root.add(title).padTop(20).padBottom(20).row();
 
-        Table listTable = new Table();
-        listTable.top().pad(10);
+
 
         for (Achievement ach : manager.getAchievements()) {
             addAchievementUI(listTable, ach, skin);
         }
 
-        ScrollPane scroll = new ScrollPane(listTable, game.getSkin());
+        ScrollPane scroll = new ScrollPane(this.listTable, game.getSkin());
         scroll.setFadeScrollBars(false);
         root.add(scroll).expand().fill().pad(10).row();
 

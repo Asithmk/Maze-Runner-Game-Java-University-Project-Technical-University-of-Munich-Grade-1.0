@@ -35,6 +35,7 @@ public class GameScreen implements Screen {
     private float shakeIntensity = 0f;
     private float deathTimer = 3.0f; // 3 seconds delay
 private static Texture backgroundback;
+private static int puddletime=5;
     private Texture whitePixelTexture;
     private static TextureRegion backgroundTexture;
     private final OrthographicCamera camera;
@@ -42,6 +43,7 @@ private static Texture backgroundback;
     private static final BitmapFont pathFont= new BitmapFont();
     private static final BitmapFont attackFont = new BitmapFont();
     private HUD hud;
+    private Texture blackCircleTexture;
     private float gameTime = 0;
     private int enemiesScore = 0;
     private float previousGameTime = 0f;
@@ -178,8 +180,8 @@ private static Texture backgroundback;
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
         this.hud = new HUD(this);
-        this.achievementManager = new AchievementManager();
-        this.progression = game.getPlayerProgression();
+        this.achievementManager = game.getAchievementManager();
+         this.progression = game.getPlayerProgression();
 
         deathEffect = new com.badlogic.gdx.graphics.g2d.ParticleEffect();
         deathEffect.load(Gdx.files.internal("death.p"), Gdx.files.internal(""));
@@ -196,6 +198,8 @@ private static Texture backgroundback;
         backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
 
+
+
         Pixmap circlePixmap = new Pixmap(64, 64, Pixmap.Format.RGBA8888);
         circlePixmap.setColor(0.7f, 0f, 0f, 1f); // Blood Red
         circlePixmap.fillCircle(32, 32, 20);
@@ -207,11 +211,22 @@ private static Texture backgroundback;
         this.bloodPuddleTexture = new Texture(circlePixmap);
         circlePixmap.dispose();
 
+
+        Pixmap circlePixmap1 = new Pixmap(128, 128, Pixmap.Format.RGBA8888);
+        circlePixmap1.setBlending(Pixmap.Blending.None);
+        circlePixmap1.setColor(0, 0, 0, 0);
+        circlePixmap1.fill();
+        circlePixmap1.setColor(Color.BLACK);
+        circlePixmap1.fillCircle(64,64,62);
+         blackCircleTexture = new Texture(circlePixmap1);
+        circlePixmap1.dispose();
+
         Pixmap dotPixmap = new Pixmap(4, 4, Pixmap.Format.RGBA8888);
         dotPixmap.setColor(0.9f, 0f, 0f, 1f); // Bright Red
         dotPixmap.fill();
         this.whitePixelTexture = new Texture(dotPixmap);
         this.whitePixelSprite = new Sprite(whitePixelTexture);
+        this.whitePixelSprite.setOrigin(16, 16);
         dotPixmap.dispose();
 
         this.bloodEffectTemplate = new ParticleEffect();
@@ -659,6 +674,22 @@ private static Texture backgroundback;
 
 
         renderDebugDistances(batch);
+        for(int i=activePuddles.size()-1;i>=0;i--) {
+            BloodPuddle bP=activePuddles.get(i);
+            batch.draw(bloodPuddleTexture,bP.x-32,bP.y-32);
+            bP.lifetime-=delta;
+            if(bP.lifetime <= 0) {
+                activePuddles.remove(i);
+            }
+        }
+
+        batch.end();
+        batch.begin();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        for (ParticleEffect pE : activeBloodSplutters) {
+            pE.update(delta);
+            pE.draw(batch);
+        }
 
         for (StaticGameObject obj : grid.values()) {
             obj.draw(batch);
@@ -904,7 +935,14 @@ private static Texture backgroundback;
 
     @Override
     public void dispose() {
-        if (hud != null) hud.dispose();
+        if (blackCircleTexture != null) blackCircleTexture.dispose();
+        for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof ExitPoint exit) {
+                exit.dispose();
+            }
+        }
+
+         if (hud != null) hud.dispose();
         whitePixelTexture.dispose();
         lightningZone.dispose();
 
@@ -1105,25 +1143,18 @@ private static Texture backgroundback;
         ParticleEffect bomb = new ParticleEffect(bloodEffectTemplate);
         bomb.setPosition(x, y);
 
-        for (ParticleEmitter emitter : bomb.getEmitters()) {
-            emitter.setContinuous(false);
-            emitter.getAngle().setHigh(0, 360);             // Radial explosion
-            emitter.getVelocity().setHigh(5000, 9000);       // "Bomb" shockwave speed
-            emitter.getEmission().setHigh(30000);           // Instant burst
-            emitter.getGravity().setActive(true);
-            emitter.getGravity().setHigh(-18000);           // Pull blood to floor
-            emitter.setAligned(true);                       // Stretch into streaks
-            emitter.reset();
-        }
 
         bomb.start();
         activeBloodSplutters.add(bomb);
-            }
+    }
+
     private static class BloodPuddle {
         float x, y;
+        float lifetime;
         BloodPuddle(float x, float y) {
             this.x = x;
             this.y = y;
+            this.lifetime = puddletime;
         }
     }
 
@@ -1138,5 +1169,28 @@ private static Texture backgroundback;
 
     public int getBoosterValue(BoosterCardPile.BoosterType type) {
         return boosterValues.get(type);
+    }
+    public void onEnemyHit(Enemy enemy) {
+         ParticleEffect hitEffect = new ParticleEffect(bloodEffectTemplate);
+
+        hitEffect.setPosition(
+                enemy.getVisualPos().x * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2,
+                enemy.getVisualPos().y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2
+        );
+
+        hitEffect.scaleEffect(0.3f);
+
+        hitEffect.start();
+        activeEffects.add(hitEffect);
+    }
+    public Texture getWhitePixelTexture() {
+        return whitePixelTexture;
+    }
+    /**
+     * Getter for the circular void texture used by the ExitPoint.
+     * @return The circular black texture.
+     */
+    public Texture getBlackCircleTexture() {
+        return blackCircleTexture;
     }
 }

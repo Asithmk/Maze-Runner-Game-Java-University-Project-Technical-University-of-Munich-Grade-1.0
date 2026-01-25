@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -15,6 +16,7 @@ public class LightningZone {
     private static final float ACTIVE_TIME = 12f;
     private static final float INACTIVE_TIME = 7f;
     private static final float RADIUS_TILES = 2.5f;
+    private ParticleEffect smog;
 
     private final GameScreen gameScreen;
     private final Random random = new Random();
@@ -25,7 +27,10 @@ public class LightningZone {
     private Sound warningSound;
 
     public LightningZone(GameScreen gameScreen) {
+
         this.gameScreen = gameScreen;
+        smog= new ParticleEffect();
+        smog.load(Gdx.files.internal("smog.p"), Gdx.files.internal(""));
         relocate();
         try {
             warningSound = Gdx.audio.newSound(Gdx.files.internal("assets/lightning and thunder sound effect.mp3"));
@@ -43,10 +48,14 @@ public class LightningZone {
             active = false;
             stateTimer = 0f;
         }
+        if(active){
+            smog.update(delta);
+        }
         else if(!active && stateTimer >= INACTIVE_TIME){
             relocate();
             active = true;
             stateTimer = 0f;
+            smog.start();
             if(warningSound != null){
                 warningSound.play(FieldManager.game.soundVolume);
             }
@@ -72,15 +81,13 @@ public class LightningZone {
     public void draw(SpriteBatch batch) {
         if(!active){
             return;
-        }
-        TextureRegion texture = Animations.getBlueCircle();
-        float radiusPixels = RADIUS_TILES * FieldManager.CELL_SIZE;
-        float diameter = radiusPixels * 2;
-        float drawX = center.x * FieldManager.CELL_SIZE - radiusPixels;
-        float drawY = center.y * FieldManager.CELL_SIZE - radiusPixels;
+        }batch.setColor(1f,1f,1f,1f);
+        smog.draw(batch);
+        //float radiusPixels = RADIUS_TILES * FieldManager.CELL_SIZE;
+        //float diameter = radiusPixels * 2;
+        //float drawX = center.x * FieldManager.CELL_SIZE - radiusPixels;
+        //float drawY = center.y * FieldManager.CELL_SIZE - radiusPixels;
 
-        batch.setColor(1f, 1f, 1f, 0.35f);
-        batch.draw(texture, drawX, drawY, diameter, diameter);
         batch.setColor(1f, 1f, 1f, 1f);
     }
 
@@ -90,11 +97,16 @@ public class LightningZone {
         float x = random.nextInt(maxX - 1);
         float y = random.nextInt(maxY - 1);
         center = new Vector2(x, y);
+        if (smog != null) {
+            smog.setPosition(center.x * FieldManager.CELL_SIZE, center.y * FieldManager.CELL_SIZE);
+        }
     }
 
     public void dispose(){
         if(warningSound != null){
             warningSound.dispose();
+        }if (smog != null) {
+            smog.dispose();
         }
     }
 }

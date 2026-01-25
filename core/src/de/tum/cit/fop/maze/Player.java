@@ -34,6 +34,7 @@ public class Player extends Fighter {
 
     private boolean isSprinting = false;
     private boolean hasShield=false;
+    private boolean hasspeed=false;
 
     private float health;
     private float maxHealth;
@@ -364,6 +365,8 @@ public class Player extends Fighter {
     }
 
     public void activateSpeedBoost(float multiplier, float duration) {
+        if(!this.hasKey){
+        if (Shieldsound!=null){Shieldsound.play(FieldManager.game.soundVolume);}}
         int level = progression.getSkillTree().getLevel(SkillType.POWERUP_TIME);
         speedMultiplier = multiplier;
         speedBoostTimer = duration + level * 1.5f;

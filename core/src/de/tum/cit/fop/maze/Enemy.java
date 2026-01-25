@@ -260,11 +260,12 @@ public class Enemy extends Fighter {
         return (anim != null) ? anim.getKeyFrame((state == EnemyState.IDLE) ? 0.2f : animTime, true) : null;
     }
 
-
-
     public void takeDamage(int amount) {
         health -= amount;
         if (health <= 0) die();
+        else {
+            gameScreen.onEnemyHit(this);
+        }
     }
 
     private void die() {
@@ -272,6 +273,7 @@ public class Enemy extends Fighter {
         if (getCurrentAttack()!=null) {
             getCurrentAttack().cancelAttack();
         }
+        gameScreen.onEnemyKilled(this);
         setIntX(-999);
         setIntY(-999);
         dispose();

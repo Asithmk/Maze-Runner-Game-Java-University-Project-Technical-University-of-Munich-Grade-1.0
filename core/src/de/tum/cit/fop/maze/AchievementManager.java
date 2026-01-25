@@ -4,27 +4,25 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
+import com.badlogic.gdx.utils.JsonWriter;
 
 public class AchievementManager {
     private final Array<Achievement> achievements;
-    private final Preferences prefs;
+    private final String SAVE_FILE = "achievements_save.json";
 
     public AchievementManager() {
 
 
-        this.prefs = Gdx.app.getPreferences("InfinityHuntAchievements");
-        prefs.clear();
-        prefs.flush();
 
 
         Json json = new Json();
-        this.achievements = json.fromJson(Array.class, Achievement.class, Gdx.files.internal("achievements.json"));
-
-
-        for (Achievement ach : achievements) {
-            ach.progress = prefs.getInteger(ach.id + "_progress", 0);
-            ach.unlocked = prefs.getBoolean(ach.id + "_unlocked", false);
+        if (Gdx.files.local(SAVE_FILE).exists()) {
+            this.achievements = json.fromJson(Array.class, Achievement.class, Gdx.files.local(SAVE_FILE));
+        } else {
+            this.achievements = json.fromJson(Array.class, Achievement.class, Gdx.files.internal("achievements.json"));
         }
+
+
     }
 
     /**
@@ -33,21 +31,32 @@ public class AchievementManager {
      * @param value The amount to increment or the finish time
      */
     public void onEvent(String type, int value) {
+        boolean changed = false;
+
         for (Achievement ach : achievements) {
             if (!ach.unlocked && ach.type.equalsIgnoreCase(type)) {
-                if (ach.updateProgress(value)) {
-                    saveAchievement(ach);
+                 boolean justUnlocked = ach.updateProgress(value);
+
+                 changed = true;
+
+                if (justUnlocked) {
                     announceUnlock(ach);
                 }
             }
         }
+
+         if (changed) {
+            saveAllToJson();
+        }
+    }
+    private void saveAllToJson() {
+        Json json = new Json();
+        json.setOutputType(JsonWriter.OutputType.json);
+
+        String data = json.prettyPrint(achievements);
+        Gdx.files.local(SAVE_FILE).writeString(data, false);
     }
 
-    private void saveAchievement(Achievement ach) {
-        prefs.putInteger(ach.id + "_progress", ach.progress);
-        prefs.putBoolean(ach.id + "_unlocked", ach.unlocked);
-        prefs.flush();
-    }
 
     private void announceUnlock(Achievement ach) {
         Gdx.app.log("ACHIEVEMENT", "UNLOCKED: " + ach.name + " - " + ach.description);
