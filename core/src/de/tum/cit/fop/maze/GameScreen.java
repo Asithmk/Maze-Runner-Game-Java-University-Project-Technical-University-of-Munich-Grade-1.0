@@ -672,7 +672,7 @@ private static Texture backgroundback;
 
 
     public DynamicGameObject getObjAt(GridPos gp) {
-        if (player.getGridPos().equals(gp)) return player;
+        if (player != null && player.getGridPos().equals(gp)) return player;
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj.getGridPos().equals(gp)) {
                 return dynObj;
