@@ -249,7 +249,7 @@ public class MazeRunnerGame extends Game {
         zoom = getCurrentZoom();
         disposeAll();
         int diffBoosterVal = boosters.getBoosterValues().get(BoosterCardPile.BoosterType.DIFFICULTY);
-        float difficultyOffset = diffBoosterVal > 0 ? (float) (Math.sqrt(diffBoosterVal)*20) : 0f;
+        float difficultyOffset = diffBoosterVal > 0 ? (float) (Math.sqrt(diffBoosterVal)) : 0f;
         currentGameMode = GameMode.ENDLESS;
         difficulty = -FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path)+difficultyOffset;
         endlessModeScore = 0;
