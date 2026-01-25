@@ -26,7 +26,6 @@ public class PlayerProgression {
         Gdx.app.log("PlayerProgress","Adding "+amount);
         xp += amount;
         while (xp >= xpForLevel(level+1)) {
-            //xp -= xpToNextLevel();
             level++;
             skillPoints = skillPoints + 50;
         }
@@ -43,10 +42,6 @@ public class PlayerProgression {
     }
     public int getEssenceAmount() {
         return essence;
-    }
-
-    private int xpToNextLevel() {
-        return 100 * level;
     }
 
     private static int xpForLevel(int level) {
