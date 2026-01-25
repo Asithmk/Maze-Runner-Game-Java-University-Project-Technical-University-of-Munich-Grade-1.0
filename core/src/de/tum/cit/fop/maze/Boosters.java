@@ -112,6 +112,7 @@ public class Boosters implements Screen {
         for (Lootbox l : lootboxes) {
             l.setUnlocked(i++<numUnlockedBoxes);
         }
+
     }
 
 
@@ -205,6 +206,7 @@ public class Boosters implements Screen {
         clearAllSelected_lootbox();
         currAnimLootbox = currentLootbox;
         currentLootbox = -1;
+        spawnCooldown = 0.2f;
         layoutSelected();
         layoutInventory();
     }
@@ -433,6 +435,7 @@ public class Boosters implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
         updateStats();
+        updateLootboxBuyGUI();
     }
 
     public void claim(int idx) {
@@ -519,6 +522,7 @@ public class Boosters implements Screen {
                         if (closest == null || distToMiddle(closest) > distToMiddle(card)) closest = card;
                     }
                     wonCard = closest;
+                    System.out.println("flying cardsnum: "+flyingCards.size()+" cooldown: "+spawnCooldown);
                     addCard(wonCard);
                 }
             }

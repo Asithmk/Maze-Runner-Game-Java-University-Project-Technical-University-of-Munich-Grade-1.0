@@ -17,7 +17,7 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
      * Reads given file and adds all objects to the loading queue
      */
     public void readFromFile() {
-        FileHandle file = Gdx.files.absolute(loadPath);
+        FileHandle file = Gdx.files.internal(loadPath);
         String text = file.readString();
 
         for (String line : text.split("\n")) {
