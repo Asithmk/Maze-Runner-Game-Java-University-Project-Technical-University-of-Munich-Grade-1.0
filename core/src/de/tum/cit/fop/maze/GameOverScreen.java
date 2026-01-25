@@ -29,10 +29,10 @@ public class GameOverScreen implements Screen {
     private Texture overlayTexture;
     private Image overlayImage;
 
-    public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode) {
+    public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode, int score) {
         this.game = game;
         this.survivalTime = (int) gameScreen.getCurrentTime();
-        this.score = gameScreen.getCurrentScore();
+        this.score = score;
         this.lobby = new Lobby(game);
         this.isEndlessMode = isEndlessMode;
     }

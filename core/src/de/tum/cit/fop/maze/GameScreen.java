@@ -3,10 +3,14 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.*;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
 
@@ -39,7 +43,7 @@ private static Texture backgroundback;
     private static final BitmapFont attackFont = new BitmapFont();
     private HUD hud;
     private float gameTime = 0;
-    private int previousScore = 0;
+    private int enemiesScore = 0;
     private float previousGameTime = 0f;
     private LeaderboardManager leaderboard;
     private boolean won = false;
@@ -53,6 +57,21 @@ private static Texture backgroundback;
     private final ArrayList<com.badlogic.gdx.graphics.g2d.ParticleEffect> activeEffects = new ArrayList<>();
     private final PlayerProgression progression;
     private boolean xpGranted = false;
+    private KeyType currentKey;
+
+    private static final Sound iAmInevitable = Gdx.audio.newSound(Gdx.files.internal("Thanos_I_am_inevitable.mp3"));
+    private static final Sound snapSound = Gdx.audio.newSound(Gdx.files.internal("snap.mp3"));
+
+    enum disintegrationState {
+        NOTHING,
+        BLACK,
+        FADE,
+        SNAP,
+        SAY,
+        WATCH
+    }
+    private float disintegration = -1.8f;
+    private disintegrationState currentDisState = disintegrationState.NOTHING;
 
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
@@ -79,6 +98,76 @@ private static Texture backgroundback;
     private Random rng;
     private final boolean ANIMATE_GENERATION = false;
     private Sprite whitePixelSprite;
+
+    private String disintegrationVertexShader = """
+            attribute vec4 a_position;
+            attribute vec4 a_color;
+            attribute vec2 a_texCoord0;
+            attribute vec2 a_texCoord;
+            
+            uniform mat4 u_projTrans;
+            
+            varying vec4 v_color;
+            varying vec2 v_texCoords;
+            
+            void main()
+            {
+                v_color = a_color;
+                
+                v_texCoords = a_texCoord0;
+                gl_Position =  u_projTrans * a_position;
+            }
+            """;
+
+    /**
+     * Shader for the disintegration
+     */
+    private String disintegrationFragmentShader = """
+            #ifdef GL_ES
+                precision mediump float;
+            #endif
+            
+            varying vec4 v_color;
+            varying vec2 v_texCoords;
+            uniform sampler2D u_texture;
+            uniform mat4 u_projTrans;
+            uniform vec4 u_regionUV;
+            uniform float progress;
+            uniform vec4 propagationPos;
+            
+            void main() {
+                    vec4 tex = texture2D(u_texture,v_texCoords);
+                    vec2 uvMin = min(u_regionUV.xy,u_regionUV.zw);
+                    vec2 uvMax = max(u_regionUV.xy,u_regionUV.zw);
+                    vec2 real = (v_texCoords-uvMin) / (uvMax-uvMin);
+                    vec2 scale = (uvMax-uvMin);
+                    if (progress<=0) {
+                        gl_FragColor = tex;
+                    } else {
+                    float dist = distance(propagationPos.xy,real)/1.414;
+                    float grayTone = 0.8-dist;
+                    if (grayTone < 0.2) grayTone = 0.2; 
+                    vec4 gray = vec4(grayTone,grayTone,grayTone,1.0);
+                    if (dist>progress) {
+                        gl_FragColor = tex;
+                    } else {
+                    if (dist<progress-0.4) {
+                        gl_FragColor=vec4(0.0,0.0,0.0,0.0);
+                    } else if (dist<progress-0.3) {
+                        float fade = (1.0-(progress-0.2-dist)*10.0);
+                        gl_FragColor=vec4(gray.rgb,fade*tex.a);
+                    } else {
+                        float interpolate = (progress-dist)*5;
+                        vec3 blend = (1.0-interpolate)*tex.rgb + (interpolate)*gray.rgb;
+                        gl_FragColor=vec4(blend,tex.a);
+                    }
+                    }}
+            }
+            """;
+
+    private ShaderProgram disintegrationShaderProgram = new ShaderProgram(disintegrationVertexShader, disintegrationFragmentShader);
+
+    private Map<BoosterCardPile.BoosterType,Integer> boosterValues;
 
 
     /**
@@ -107,8 +196,6 @@ private static Texture backgroundback;
         backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
 
-
-        // --- 1. RED PUDDLE TEXTURE ---
         Pixmap circlePixmap = new Pixmap(64, 64, Pixmap.Format.RGBA8888);
         circlePixmap.setColor(0.7f, 0f, 0f, 1f); // Blood Red
         circlePixmap.fillCircle(32, 32, 20);
@@ -120,7 +207,6 @@ private static Texture backgroundback;
         this.bloodPuddleTexture = new Texture(circlePixmap);
         circlePixmap.dispose();
 
-// --- 2. RED SHRAPNEL SPRITE ---
         Pixmap dotPixmap = new Pixmap(4, 4, Pixmap.Format.RGBA8888);
         dotPixmap.setColor(0.9f, 0f, 0f, 1f); // Bright Red
         dotPixmap.fill();
@@ -128,11 +214,9 @@ private static Texture backgroundback;
         this.whitePixelSprite = new Sprite(whitePixelTexture);
         dotPixmap.dispose();
 
-// --- 3. LOAD BLOOD TEMPLATE ---
         this.bloodEffectTemplate = new ParticleEffect();
         this.bloodEffectTemplate.load(Gdx.files.internal("blood.p"), Gdx.files.internal(""));
 
-// Bind the red sprite to the emitters
         for (ParticleEmitter emitter : bloodEffectTemplate.getEmitters()) {
             emitter.getSprites().clear();
             emitter.getSprites().add(whitePixelSprite);
@@ -151,8 +235,44 @@ private static Texture backgroundback;
             emitter.getSprites().add(whitePixelSprite);
         }
         pixmap.dispose();
+        createBoosterValues();
     }
 
+    public void createBoosterValues() {
+        boosterValues = game.getBoosters().getBoosterValues();
+    }
+
+    public KeyType getCurrentKeyType() {
+        return currentKey;
+    }
+
+    public float getDisintegration() {
+        return this.disintegration;
+    }
+
+    /**
+     * Determines, using the already collected keys, which one should be collected next
+     * @return A random currently collected keyType
+     */
+    private KeyType chooseKeyType() {
+        int num_options = 7-game.getCollectedStones().size();
+        if (num_options >= 7) return KeyType.Gauntlet;
+        int r = rng.nextInt(num_options);
+        for (KeyType type : KeyType.values()) {
+            if (!game.getCollectedStones().contains(type)) {
+                if (r <= 0) {
+                    return type;
+                } else {
+                    r--;
+                }
+            }
+        }
+        return KeyType.Gauntlet;
+    }
+
+    /**
+     * Place as many objects the generator gives as it says you should
+     */
     public void placeGeneratorBatch() {
         int initRevealCount = generator.getBoringCount();
         for (int i = 0; i<initRevealCount;i++) {
@@ -160,26 +280,63 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Creates a new GameScreen using the {@link ShapePlaceMazeGenerator}
+     * @param game: Game instance
+     * @param zoom: Old zoom for consistency
+     * @return
+     */
     public static GameScreen fromMazeGen(MazeRunnerGame game, float zoom) {
         GameScreen screen = new GameScreen(game);
-        screen.camera.zoom = zoom;
         screen.rng = new Random();
+        screen.currentKey = screen.chooseKeyType();
+        screen.camera.zoom = zoom;
         screen.generator = new ShapePlaceMazeGenerator(screen.rng.nextInt(100000),screen,game.getDifficulty());
         screen.maxX = screen.generator.maze_width-1;
         screen.maxY = screen.generator.maze_height-1;
+        screen.initializeCam();
         screen.placeGeneratorBatch();
         return screen;
     }
 
+    /**
+     * Creates a new GameScreen using the SimpleFileMazeGenerator
+     * @param game: The game instance
+     * @param loadPath: properties file to load, passed to the generator
+     * @param zoom: Old zoom to make it consistent
+     * @return New instance of GameScreen as result from generation
+     */
     public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom) {
         GameScreen screen = new GameScreen(game);
-        screen.camera.zoom = zoom;
         screen.rng = new Random();
+        if (loadPath.contains("1")) {
+            screen.currentKey = KeyType.Gauntlet;
+        } else if (loadPath.contains("2")) {
+            game.getCollectedStones().add(KeyType.Gauntlet);
+            screen.currentKey = KeyType.Purple;
+        } else if (loadPath.contains("3")) {
+            game.getCollectedStones().add(KeyType.Gauntlet);
+            screen.currentKey = KeyType.Blue;
+        } else if (loadPath.contains("4")) {
+            game.getCollectedStones().add(KeyType.Gauntlet);
+            screen.currentKey = KeyType.Red;
+        } else if (loadPath.contains("5")) {
+            game.getCollectedStones().add(KeyType.Gauntlet);
+            screen.currentKey = KeyType.Orange;
+        } else {
+            screen.currentKey = KeyType.Gauntlet;
+        }
+        screen.camera.zoom = zoom;
         screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen);
         screen.maxX = screen.generator.maze_width;
         screen.maxY = screen.generator.maze_height;
+        screen.initializeCam();
         screen.placeGeneratorBatch();
         return screen;
+    }
+
+    public void initializeCam() {
+        camera.position.add(maxX*0.5f,maxY*0.5f,0f);
     }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
@@ -189,6 +346,18 @@ private static Texture backgroundback;
     }
     public void removeStaticObjectFromGrid(GridPos gp) {
         removeStaticObjectFromGrid(grid.get(gp));
+    }
+
+    /**
+     * Place some entities again, set camera and start disintegration process, come and watch ...
+     */
+    public void startDisintegration() {
+        player = null;
+        currentDisState = disintegrationState.BLACK;
+        if (generator instanceof ShapePlaceMazeGenerator sPMG) sPMG.populate();
+        placeGeneratorBatch();
+        camera.position.set(maxX/2f*FieldManager.CELL_SIZE,maxY/2f*FieldManager.CELL_SIZE,0f);
+        camera.zoom =0.6f;
     }
 
     public void toggleConsole() {
@@ -208,6 +377,10 @@ private static Texture backgroundback;
         return camera.zoom;
     }
 
+    /**
+     * API for the DevConsole
+     * Searches for the key and gives it to the player
+     */
     public void giveKey() {
         for (StaticGameObject obj : grid.values()) {
             if (obj instanceof Key) {
@@ -218,6 +391,11 @@ private static Texture backgroundback;
         player.pickupKey();
     }
 
+    /**
+     * API for DevConsole
+     * @param h: Health amount which will be tried to set
+     * @throws InvalidValueException if given value is out of bounds
+     */
     public void setHealth(float h) throws InvalidValueException {
         if (player.getMaxHealth() >= h && h >= 0) {
             player.setHealth(h);
@@ -226,14 +404,18 @@ private static Texture backgroundback;
         throw new InvalidValueException("Player health must be between maxHealth: "+player.getMaxHealth()+" and 0.");
     }
 
+    /**
+     * Update the camera position every frame
+     * @param delta: Time since last frame for smooth transitions
+     */
     public void updateCameraPos(float delta) {
         camera.update();
 
         if (player == null) return;
 
         Vector3 playerPos = new Vector3(
-                player.getIntX() * FieldManager.CELL_SIZE,
-                player.getIntY() * FieldManager.CELL_SIZE,
+                (player.getIntX()+0.5f) * FieldManager.CELL_SIZE,
+                (player.getIntY()+0.5f) * FieldManager.CELL_SIZE,
                 0
         );
 
@@ -265,7 +447,10 @@ private static Texture backgroundback;
     }
 
 
-
+    /**
+     * Will place a given object in either the grid (if static) or add it to the dynamic objects / assign to player depending on its Class
+     * @param obj: Given object to place
+     */
     public void placeNewObject(GameObject obj) {
         if (obj instanceof StaticGameObject) {
             StaticGameObject staticObj = (StaticGameObject)obj;
@@ -288,6 +473,10 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * If the endless mode is active and corresponding settings enabled this method will draw the distanceMaps which directly come from the mazeGenerator
+     * @param batch: Used to draw
+     */
     public void renderDebugDistances(SpriteBatch batch) {
         if (generator instanceof ShapePlaceMazeGenerator) {
             int mapSetting = FieldManager.getIntValueFromPath(FieldManager.Field.DebugShowDistance.path);
@@ -318,35 +507,75 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Control the currentDisState whenever the snap-scene is played
+     * @param delta: Time since last frame
+     */
+    public void progressDisintegrationState(float delta) {
+        disintegration += delta*0.2f;
+        switch (currentDisState) {
+            case BLACK:
+                if (disintegration > -1.5f) currentDisState = disintegrationState.FADE;
+                break;
+            case FADE:
+                if (disintegration > -0.7f) {
+                    currentDisState = disintegrationState.SAY;
+                    iAmInevitable.play(game.soundVolume);
+                }
+                break;
+            case SAY:
+                if (disintegration > 0f) {
+                    currentDisState = disintegrationState.SNAP;
+                    snapSound.play(game.soundVolume);
+                }
+                break;
+            case SNAP:
 
-    // Screen interface methods with necessary functionality
+                if (disintegration > 0.3f) currentDisState = disintegrationState.WATCH;
+                break;
+            case WATCH:
+                if (disintegration > 1.5f) game.snappingDone();
+                break;
+        }
+    }
+
+
     @Override
     public void render(float delta) {
-        if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE))) {
-            toggleConsole();
+        if (currentDisState != disintegrationState.NOTHING)
+            progressDisintegrationState(delta);
+        else {
+            if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)) && player != null) {
+                toggleConsole();
+            }
+            //game.getConsole().setVisible(showConsole);
+            if (showConsole) {
+                delta = 0f;
+            }
+            if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
+                camera.zoom += .50f * delta;
+            }
+            if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
+                camera.zoom -= .50f * delta;
+            }
+            camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                game.showGameMenu();
+            }
+            gameTime += delta;
         }
-        //game.getConsole().setVisible(showConsole);
-        if (showConsole) {
-            delta = 0f;
-        }
-        if(Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
-            camera.zoom+=.50f*delta;
-        }if(Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
-            camera.zoom-=.50f*delta;
-        }camera.zoom=com.badlogic.gdx.math.MathUtils.clamp(camera.zoom,0.1f,1.0f);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.showGameMenu();
-        }
-        gameTime+=delta;
+        game.disposePreviousScreen();
 
-        if (player != null) {
+        if (player != null && !playerHidden) {
             player.handleCombat();
-            player.handleInputs();
+            player.handleInputs(); // Could walk into the exit and then the animation appears immediately
+            if (player == null) return;
             player.tick(delta);
-            survivalTimer+=delta;
-        }if(survivalTimer>=1.0f){
-            achievementManager.onEvent("SURVIVOR",1);
-            survivalTimer=0;
+            survivalTimer += delta;
+        }
+        if (survivalTimer >= 1.0f) {
+            achievementManager.onEvent("SURVIVOR", 1);
+            survivalTimer = 0;
         }
 
         if (generator != null && generator.hasNext()) {
@@ -359,7 +588,6 @@ private static Texture backgroundback;
         }
 
 
-        // Update enemies / other dynamic objects
         if (FieldManager.getIntValueFromPath(FieldManager.Field.TickEntities.path) == 1) {
             for (DynamicGameObject dynObj : dynamicObjects) {
                 dynObj.tick(delta);
@@ -370,6 +598,7 @@ private static Texture backgroundback;
         updateCameraPos(delta);
 
         SpriteBatch batch = game.getSpriteBatch();
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
@@ -429,9 +658,6 @@ private static Texture backgroundback;
         batch.setColor(1f, 1f, 1f, 1f);
 
 
-        // Draw background
-        //batch.draw(backgroundTexture, 0, 0, (maxX) * Constants.CELL_SIZE, (maxY) * Constants.CELL_SIZE);
-
         renderDebugDistances(batch);
 
         for (StaticGameObject obj : grid.values()) {
@@ -441,21 +667,43 @@ private static Texture backgroundback;
             }
         }
 
+        List<Attack> attacksToDraw = new LinkedList<>();
+        if (player != null && player.getCurrentAttack() != null && player.getHealth() > 0) {
+            attacksToDraw.add(player.getCurrentAttack());
+            player.getCurrentAttack().renderAttackSword(batch);
+        }
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            if (dynObj instanceof Fighter f && f.getCurrentAttack() != null) {
+                attacksToDraw.add(f.getCurrentAttack());
+                f.getCurrentAttack().renderAttackSword(batch);
+            }
+        }
+
 
         if (player != null && !playerHidden) player.draw(batch);
 
+        batch.end();
+        batch.setShader(disintegrationShaderProgram);
         // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
                 ((Enemy) dynObj).draw(batch);
             }
         }
+        batch.setShader(null);
+        batch.begin();
+        for (DynamicGameObject dynObj : dynamicObjects) {
+            if (dynObj instanceof Enemy) {
+                ((Enemy) dynObj).drawHealthBar(batch,delta);
+            }
+        }
+
         if (deathEffectStarted) {
             deathEffect.update(delta);
             deathEffect.draw(batch);
         }
 
-        if (lightningZone != null) {
+        if (lightningZone != null && currentDisState == disintegrationState.NOTHING) {
             lightningZone.tick(delta);
             if (player != null) {
                 lightningZone.affect(player, delta);
@@ -465,55 +713,109 @@ private static Texture backgroundback;
                     lightningZone.affect(dynObj, delta);
                 }
             }
-        }
-
-        if (lightningZone != null) {
             lightningZone.draw(batch);
         }
 
-        List<Attack> attacksToDraw = new LinkedList<>();
+
         for (int i = activeEffects.size() - 1; i >= 0; i--) {
             com.badlogic.gdx.graphics.g2d.ParticleEffect effect = activeEffects.get(i);
-
-
             effect.update(delta);
             effect.draw(batch);
-
 
             if (effect.isComplete()) {
                 effect.dispose();
                 activeEffects.remove(i);
             }
         }
+        Gdx.gl.glEnable(GL20.GL_BLEND);
 
+        for (Attack a : attacksToDraw) {
+            if (!a.isCancelled()) {
+                if (Attack.AttackType.Slay == a.getAttackType()) {
+                    a.renderSlay(batch);
+                } else if(Attack.AttackType.Throw == a.getAttackType()) {
+                    a.renderThrow(batch);
+                }
+            }
+        }
 
         batch.end();
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        if (player.getCurrentAttack() != null) {
-            attacksToDraw.add(player.getCurrentAttack());
-            player.getCurrentAttack().drawArc(shapeRenderer);
-        }
-        for (DynamicGameObject dyn : dynamicObjects) {
-            if (dyn instanceof Fighter f) {
-                if (f.getCurrentAttack() != null) {
-                    f.getCurrentAttack().drawArc(shapeRenderer);
-                    attacksToDraw.add(f.getCurrentAttack());
-                }
-            }
+
+        for (Attack a :attacksToDraw) {
+            a.drawArc(shapeRenderer);
         }
         shapeRenderer.end();
 
         batch.begin();
         Gdx.gl.glEnable(GL20.GL_BLEND);
         for (Attack a : attacksToDraw) {
-            a.drawFont(attackFont,batch);
+            if (!a.isCancelled()) {
+                a.drawFont(attackFont,batch);
+            }
         }
         batch.end();
 
+        updateHud(delta);
+
+        if (currentDisState == disintegrationState.BLACK ||currentDisState == disintegrationState.FADE) {
+            batch.begin();
+            float alpha = 1-(disintegration+1.5f)/0.8f;
+            batch.setColor(0f,0f,0f,alpha);
+            float x1 = camera.position.x - camera.viewportWidth/2;
+            float y1 = camera.position.y - camera.viewportHeight/2;
+            batch.draw(whitePixelTexture,x1,y1,camera.viewportWidth,camera.viewportHeight);
+            batch.end();
+        }
+        game.getConsole().render();
 
 
+        // Trigger Death
+        if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
 
+            deathEffect.setPosition(
+                    player.getVisualX() + (FieldManager.CELL_SIZE / 2f),
+                    player.getVisualY() + (FieldManager.CELL_SIZE * 0.8f)
+            );
+            deathEffect.start();
+            deathEffectStarted = true;
+            playerHidden = true;
+        }
+
+        if (deathEffectStarted) {
+            deathTimer -= delta;
+            if (deathTimer <= 0) {
+                game.levelDone();
+                gameOver = true;
+
+            }
+        }
+    }
+
+    private static int scoreByTime(float t, float base, float avgTime) {
+        float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
+        if (score>1) score = 1.1f;
+        score = ((score/2f) + 0.5f)*base;
+
+        return (int)score;
+    }
+
+
+    public int getCurrentScore() {
+        if (!won) return enemiesScore;
+        int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
+
+        return score + enemiesScore;
+    }
+    public float getCurrentTime() {
+        return gameTime+previousGameTime;
+    }
+    public void configurePreviousStats(float preTime) {
+        previousGameTime = preTime;
+    }
+
+    private void updateHud(float delta) {
         if (hud != null && player != null) {
 
             GridPos targetPos = null;
@@ -548,8 +850,8 @@ private static Texture backgroundback;
                 float targetCenterX = targetPos.x() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
                 float targetCenterY = targetPos.y() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
 
-                float dx = targetCenterX - player.getInterpolatedX();
-                float dy = targetCenterY - player.getInterpolatedY();
+                float dx = targetCenterX - player.getVisualX();
+                float dy = targetCenterY - player.getVisualY();
 
                 float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
                 hud.updateExitDirection(angle);
@@ -573,7 +875,7 @@ private static Texture backgroundback;
             hud.setHasShield(player.hasShield(),player.getShieldTimer());
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
-            hud.render(delta, player.getHealth(), player.getMaxHealth());
+            hud.render(delta, player.getHealth(), player.getMaxHealth(),player.getStam(), player.getMaxStam(),player.getCombo());
         }
         boolean survivorDone=false;
         for(Achievement ach:achievementManager.getAchievements()){
@@ -581,59 +883,11 @@ private static Texture backgroundback;
                 survivorDone=true;
                 break;
             }
-        }
         hud.setunlocked(survivorDone);
-
-
-
-        game.getConsole().render();
-
-
-        // Trigger Death
-        if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
-
-            deathEffect.setPosition(
-                    player.getInterpolatedX() + (FieldManager.CELL_SIZE / 2f),
-                    player.getInterpolatedY() + (FieldManager.CELL_SIZE * 0.8f)
-            );
-            deathEffect.start();
-            deathEffectStarted = true;
-            playerHidden = true;
-        }
-
-// Handle 3-second delay
-        if (deathEffectStarted) {
-            deathTimer -= delta;
-            if (deathTimer <= 0) {
-                game.levelDone();
-                gameOver = true;
-                //game.setScreen(new GameOverScreen(game, this));
-                return;
-            }
         }
     }
 
-    private static int scoreByTime(float t, float base, float avgTime) {
-        float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
-        if (score>1) score = 1.1f;
-        score = ((score/2f) + 0.5f)*base;
 
-        return (int)score;
-    }
-
-    public int getCurrentScore() {
-        if (!won) return previousScore;
-        int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
-
-        return score + previousScore;
-    }
-    public float getCurrentTime() {
-        return gameTime+previousGameTime;
-    }
-    public void configurePreviousStats(float preTime, int preScore) {
-        previousGameTime = preTime;
-        previousScore = preScore;
-    }
 
     @Override
     public void resize(int width, int height) {
@@ -702,12 +956,6 @@ private static Texture backgroundback;
         return (getObjAt(gp) == null);
     }
 
-    public void onPlayerWin(){
-        long survivalTime = (long) gameTime;
-        int score = getCurrentScore();
-        score += 100;
-        //leaderboard.addScore("Player", survivalTime, score);
-    }
 
     /**
      * Check whether given position is an ExitPoint
@@ -727,6 +975,20 @@ private static Texture backgroundback;
         if (generator instanceof ShapePlaceMazeGenerator spmGen) {
             GridPos dest = spmGen.getKeyPath(1).get(0);
             teleport(dest.x(),dest.y());
+        } else {
+            Queue<GridPos> border = new LinkedList<>();
+            generator.getBorderCoords(border);
+            for (GridPos gp : border) {
+                if (grid.get(gp) instanceof ExitPoint) {
+                    for (int i = 0; i<4; i++) {
+                        GridPos neighbor = gp.neighbor(i);
+                        if (isPosEmpty(neighbor)) {
+                            teleport(neighbor.x(),neighbor.y());
+                            return;
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -742,7 +1004,6 @@ private static Texture backgroundback;
         }
 
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
-        onPlayerWin();
         Gdx.app.log("GAME","Exiting maze: Time: "+gameTime+", Score: "+getCurrentScore()+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());
         gameOver = true;
         game.levelDone();
@@ -802,10 +1063,9 @@ private static Texture backgroundback;
         activeEffects.add(effect);
     }
     public int calculateXP(){
-        int baseXP = 100;
-        int timeBonus = Math.max(0, (int)(300 - getCurrentTime()));
+        int baseXP = 0;
         int scoreBonus = getCurrentScore()/10;
-        return baseXP + timeBonus + scoreBonus;
+        return baseXP + scoreBonus;
     }
     public boolean consoleShown() {
         return showConsole;
@@ -865,5 +1125,18 @@ private static Texture backgroundback;
             this.x = x;
             this.y = y;
         }
+    }
+
+    public void countKill(Enemy e) {
+        int eNum = (1+Enemy.getIndexInOrder(e.getEnemyType()));
+        int score = (int)(eNum*eNum * 100 * (game.getDifficulty()*0.5+1));
+        enemiesScore += score;
+        progression.addXP(score/8);
+        progression.addEssence((int)Math.pow(3,eNum-1));
+
+    }
+
+    public int getBoosterValue(BoosterCardPile.BoosterType type) {
+        return boosterValues.get(type);
     }
 }

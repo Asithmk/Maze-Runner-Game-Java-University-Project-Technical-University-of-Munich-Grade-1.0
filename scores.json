@@ -1,72 +1,66 @@
 [
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
-	playerName: Udan1
-	survivalTime: 29
-	score: 399
-	date: 08/01/2026
+	playerName: Player
+	survivalTime: 240
+	score: 3971
+	date: 22/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
-	survivalTime: 32
-	score: 385
-	date: 18/01/2026
+	survivalTime: 67
+	score: 658
+	date: 22/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
-	survivalTime: 44
-	score: 352
-	date: 18/01/2026
-}
-{
-	class: de.tum.cit.fop.maze.ScoreEntry
-	playerName: Player
-	survivalTime: 28
-	score: 339
-	date: 16/01/2026
-}
-{
-	class: de.tum.cit.fop.maze.ScoreEntry
-	playerName: Player
-	survivalTime: 20
-	score: 339
-	date: 17/01/2026
-}
-{
-	class: de.tum.cit.fop.maze.ScoreEntry
-	playerName: Player
-	survivalTime: 22
-	score: 339
-	date: 17/01/2026
+	survivalTime: 39
+	score: 407
+	date: 22/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
 	survivalTime: 21
-	score: 339
-	date: 17/01/2026
+	score: 100
+	date: 21/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
-	survivalTime: 15
-	score: 339
-	date: 17/01/2026
+	survivalTime: 20
+	date: 22/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
-	survivalTime: 22
-	score: 339
-	date: 18/01/2026
+	survivalTime: 31
+	date: 22/01/2026
 }
 {
 	class: de.tum.cit.fop.maze.ScoreEntry
 	playerName: Player
-	survivalTime: 22
-	score: 339
-	date: 18/01/2026
+	survivalTime: 31
+	date: 22/01/2026
+}
+{
+	class: de.tum.cit.fop.maze.ScoreEntry
+	playerName: Player
+	survivalTime: 28
+	date: 22/01/2026
+}
+{
+	class: de.tum.cit.fop.maze.ScoreEntry
+	playerName: Player
+	survivalTime: 41
+	date: 22/01/2026
+}
+{
+	class: de.tum.cit.fop.maze.ScoreEntry
+	playerName: Player
+	survivalTime: 17
+	date: 22/01/2026
 }
 ]

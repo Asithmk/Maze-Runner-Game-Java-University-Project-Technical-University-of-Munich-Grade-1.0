@@ -4,13 +4,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
 
-import java.util.stream.Collectors;
-
 public class PlayerProgression {
 
     private int level = 1;
     private int xp = 0;
     private int skillPoints = 50;
+    private int essence = 0;
+    private int[][] boosterArray;
+    private int[] boosterSelArray;
 
     private final SkillTree skillTree = new SkillTree();
     private static final String SAVE_FILE = "player_progress.json";
@@ -22,7 +23,7 @@ public class PlayerProgression {
     }
 
     public void addXP(int amount) {
-        Gdx.app.log("PlayerProgress","Adding "+amount+" XP after level accomplished!");
+        Gdx.app.log("PlayerProgress","Adding "+amount);
         xp += amount;
         while (xp >= xpForLevel(level+1)) {
             //xp -= xpToNextLevel();
@@ -30,6 +31,18 @@ public class PlayerProgression {
             skillPoints = skillPoints + 50;
         }
         save();
+    }
+
+    public void addEssence(int amount) {
+        essence += amount;
+        save();
+    }
+    public void payEssence(int amount) {
+        essence -= amount;
+        save();
+    }
+    public int getEssenceAmount() {
+        return essence;
     }
 
     private int xpToNextLevel() {
@@ -60,6 +73,8 @@ public class PlayerProgression {
 
     public void save(){
         Json json = new Json();
+        boosterArray = FieldManager.game.getBoosters().toBoosterArray();
+        boosterSelArray = FieldManager.game.getBoosters().toSelBoosterArray();
         FileHandle file = Gdx.files.local(SAVE_FILE);
         file.writeString(json.prettyPrint(this), false);
     }
@@ -80,4 +95,12 @@ public class PlayerProgression {
     public int getLevel() { return level; }
     public int getXP() { return xp; }
     public SkillTree getSkillTree() { return skillTree; }
+
+    public int[][] getBoosterArray() {
+        return boosterArray;
+    }
+
+    public int[] getBoosterSelArray() {
+        return boosterSelArray;
+    }
 }

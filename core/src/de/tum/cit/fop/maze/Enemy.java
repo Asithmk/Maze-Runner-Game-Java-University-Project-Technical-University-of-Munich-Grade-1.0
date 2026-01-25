@@ -1,16 +1,30 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 import java.util.*;
 
 public class Enemy extends Fighter {
+    private static final int baseMaxHealth = 50;
+    private static final float healthScalingFactor = 3.0f;
+    private static final float damageScalingFactor = 2.5f;
+    private static final float reactionTimeScalingFactor = 0.8f;
+    public enum EnemyType {
+        TonyStark,
+        America1,
+        America2,
+        OldThor,
+        IronMan,
+        NewThor
+    }
+
+
+    public static EnemyType[] order = {EnemyType.TonyStark,EnemyType.America1,EnemyType.America2,EnemyType.OldThor,EnemyType.IronMan,EnemyType.NewThor};
 
     private Player player;
 
@@ -18,11 +32,10 @@ public class Enemy extends Fighter {
     private Direction facing = Direction.DOWN;
 
     private boolean dead = false;
-    private final int maxHealth = 50;
-    private int health = maxHealth;
-    private final float moveInterval = 1.25f;    //speed
+    private int maxHealth;
+    private int health;
+    private final float moveInterval = 0.9f;    //speed
     private float moveTimer = 0f;
-    private float attackTimer = 0f;
 
     private final float attackCooldown = 1.2f;
     private final int detectionRadius = 6;
@@ -35,29 +48,64 @@ public class Enemy extends Fighter {
     private final int enemyID;
     private Direction currentDirection = Direction.DOWN;
 
+    private ParticleEffect dustEffect = new ParticleEffect();
+
+    private Vector2 disintegrationPos;
+    private float disintegrationOffset;
+    private boolean willDisintegrate = false;
+    private boolean startedDisintegrating = false;
+
+    private final EnemyType type;
 
 
 
-
-
-
-    public Enemy(GameScreen gameScreen, int x, int y) {
+    public Enemy(GameScreen gameScreen, int x, int y, EnemyType type) {
         super(gameScreen, 4, true, x, y);
+        this.type = type;
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(1f, 1f, 1f, 1f);
         pixmap.fill();
         pixel = new Texture(pixmap);
         pixmap.dispose();
-         this.enemyID=gameScreen.getEnemyCount()%3;
-         this.visualPos=new Vector2(x, y);
-         this.oldPos=new Vector2(x,y);
-
+        this.enemyID=gameScreen.getEnemyCount()%3;
+        this.visualPos=new Vector2(x, y);
+        this.oldPos=new Vector2(x,y);
+        maxHealth = (int) (baseMaxHealth*Math.pow(healthScalingFactor,getIndexInOrder(type)));
+        health = maxHealth;
         this.characterRow=0;
+        disintegrationPos = new Vector2(gameScreen.getRNG().nextFloat(0,0.6f)+0.2f,gameScreen.getRNG().nextFloat(0,0.8f));
+        disintegrationOffset = gameScreen.getRNG().nextFloat(0,0.5f);
+        willDisintegrate = (gameScreen.getRNG().nextInt(2)==1);
+        dustEffect.load(
+                Gdx.files.internal("dust.p"),
+                Gdx.files.internal("")
+        );
+
+    }
+
+    public static int getIndexInOrder(EnemyType type) {
+        for (int i = 0; i<order.length; i++) {
+            if (order[i] == type) {
+                return i;
+            }
+        }
+        return -1; // Will not happen
     }
 
     public void initializePlayer(Player p) {
         this.player = p;
     }
+    public EnemyType getEnemyType() {
+        return type;
+    }
+    @Override
+    public float getBaseFighterReactionTime() {
+        float levelFactor = FieldManager.game.getPlayerProgression().getLevel()*0.05f;
+        float difficultyFactor = reactionTimeScalingFactor*FieldManager.game.getDifficulty();
+        float factor = Math.max(0f,difficultyFactor-levelFactor)+1;
+        return super.getBaseFighterReactionTime()/(factor);
+    }
+
     private void updateDirection(GridPos next) {
         if (next.x() > getIntX()) {
             currentDirection = Direction.RIGHT;
@@ -71,9 +119,16 @@ public class Enemy extends Fighter {
     }
 
     @Override
+    public float getFighterBaseDamage() {
+        return (float)Math.pow(damageScalingFactor,getIndexInOrder(type));
+    }
+
+    @Override
     public boolean wouldAttack(Fighter fighter) {
         return (fighter instanceof Player p && p.getHealth()>0);
     }
+
+    public boolean isDead() {return dead;}
 
     @Override
     public void tick(float delta) {
@@ -82,7 +137,6 @@ public class Enemy extends Fighter {
 
         animTime += delta;
         moveTimer += delta;
-        //attackTimer += delta;
         float alpha = Math.min(1.0f, moveTimer / (moveInterval ));
         visualPos.x = MathUtils.lerp(oldPos.x, getIntX(), alpha);
         visualPos.y = MathUtils.lerp(oldPos.y, getIntY(), alpha);
@@ -94,9 +148,7 @@ public class Enemy extends Fighter {
 
         if (manhattan == 1) {
             facePlayer(dx, dy);
-            state = EnemyState.ATTACK;
             startAttack(Attack.AttackType.values()[gameScreen.getRNG().nextInt(4)]);
-            return;
         }
 
         if (moveTimer >= moveInterval) {
@@ -107,11 +159,15 @@ public class Enemy extends Fighter {
                 state = EnemyState.WALK;
 
                 GridPos next = nextStep(player.getGridPos());
-                if (next != null) {
+                if (next != null && manhattan > 1) {
                     updateDirection(next);
                     setIntX(next.x());
                     setIntY(next.y());
+                } else {
+                    state = EnemyState.IDLE;
+
                 }
+
 
             } else {
                 state = EnemyState.IDLE;
@@ -127,37 +183,84 @@ public class Enemy extends Fighter {
     }
 
 
+    public float getVisualX() {
+        return (visualPos.x+0.5f) * FieldManager.CELL_SIZE;
+    }
+    public float getVisualY() {
+        return (visualPos.y+0.5f) * FieldManager.CELL_SIZE;
+    }
+
+    private float getDisFactor() {
+        return willDisintegrate ? (gameScreen.getDisintegration() - disintegrationOffset) :0f;
+    }
+
     @Override
     public void draw(SpriteBatch batch) {
         if(dead) return;
         float x = visualPos.x * FieldManager.CELL_SIZE;
         float y = visualPos.y * FieldManager.CELL_SIZE;
         TextureRegion frame=getTexture(0);
+        float disFactor = getDisFactor();
+        batch.begin();
+        batch.getShader().setUniformf("u_regionUV",frame.getU(),frame.getV(),frame.getU2(),frame.getV2());
+        batch.getShader().setUniformf("progress",disFactor);
+        batch.getShader().setUniformf("propagationPos",disintegrationPos.x,disintegrationPos.y,0f,0f);
         if(frame!=null) {
             batch.setColor(1,1,1,1);
+            batch.draw(frame,x,y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
+        }
+        batch.end();
 
-        batch.draw(frame,x,y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);}
-       drawHealthBar(batch);
     }
 
-    private void drawHealthBar(SpriteBatch batch) {
-        float w = 24;
-        float h = 2;
-        float x = visualPos.x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE - w) / 2f;
-        float y = visualPos.y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE + 2;
-        float ratio = Math.max(0f, (float) health / maxHealth);
-        batch.setColor(0.3f, 0f, 0f, 1f);
-        batch.draw(pixel, x, y, w, h);
-        batch.setColor(0f, 1f, 0f, 1f);
-        batch.draw(pixel, x, y, w * ratio, h);
-        batch.setColor(1f, 1f, 1f, 1f);
+    public void startDust() {
+        float x = (visualPos.x+disintegrationPos.x) * FieldManager.CELL_SIZE;
+        float y = (visualPos.y+(1-disintegrationPos.y)) * FieldManager.CELL_SIZE;
+        dustEffect.start();
+        dustEffect.setPosition(x,y);
+        for (ParticleEmitter pE : dustEffect.getEmitters()) {
+            pE.setContinuous(false);
+        }
+    }
+
+    public void updateDust(SpriteBatch batch,float delta) {
+        dustEffect.update(delta);
+        dustEffect.draw(batch);
+    }
+
+
+    public void drawHealthBar(SpriteBatch batch, float delta) {
+        if(dead) return;
+        float disFactor = getDisFactor();
+        if (disFactor<=0) {
+            float w = 24;
+            float h = 2;
+            float x = visualPos.x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE - w) / 2f;
+            float y = visualPos.y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE + 2;
+            float ratio = Math.max(0f, (float) health / maxHealth);
+            batch.setColor(0.3f, 0f, 0f, 1f);
+            batch.draw(pixel, x, y, w, h);
+            batch.setColor(0f, 1f, 0f, 1f);
+            batch.draw(pixel, x, y, w * ratio, h);
+            batch.setColor(1f, 1f, 1f, 1f);
+
+        }
+        else if(disFactor>0.15)  {
+            if (!startedDisintegrating) {
+                startedDisintegrating=true;
+                startDust();
+            }
+            updateDust(batch,delta);
+        }
     }
 
     @Override
     public TextureRegion getTexture(long millis) {
-        Animation<TextureRegion> anim = Animations.getEnemyAnimation(enemyID, currentDirection);
-        return (anim != null) ? anim.getKeyFrame(animTime, true) : null;
+        Animation<TextureRegion> anim = Animations.getEnemyAnimation(type, currentDirection);
+        return (anim != null) ? anim.getKeyFrame((state == EnemyState.IDLE) ? 0.2f : animTime, true) : null;
     }
+
+
 
     public void takeDamage(int amount) {
         health -= amount;
@@ -166,6 +269,9 @@ public class Enemy extends Fighter {
 
     private void die() {
         dead = true;
+        if (getCurrentAttack()!=null) {
+            getCurrentAttack().cancelAttack();
+        }
         setIntX(-999);
         setIntY(-999);
         dispose();
@@ -208,6 +314,7 @@ public class Enemy extends Fighter {
 
     public void dispose() {
         pixel.dispose();
+        dustEffect.dispose();
     }
     public Vector2 getVisualPos() {
         return visualPos;

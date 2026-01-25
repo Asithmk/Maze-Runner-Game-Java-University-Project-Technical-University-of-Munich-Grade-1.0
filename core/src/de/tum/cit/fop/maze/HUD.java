@@ -4,7 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -14,6 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The HUD (Heads-Up Display) class is responsible for rendering the user interface
@@ -28,11 +33,10 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class HUD implements Disposable {
     private Stage stage;
     private Texture arrowTexture, whitePixel, shieldTexture, corvTexture, speedTexture;
-    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel, pauseLabel;
-    private Image healthBarFront, exitArrow, shield, speed;
+    private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel, coolDownLabel, comboLabel,pauseLabel;
+    private Image healthBarFront, exitArrow, shield, speed, coolDownBarFront;
 
     private Table warningGroup;
-    private String currentKeyName="Gaunlet";
 
     private GameScreen gameScreen;
 
@@ -42,7 +46,6 @@ public class HUD implements Disposable {
     private float speedTimeRemaining = 0;
 
     private float corvTimer = 0;
-    //private float timeCount = 0;
     private int secondsElapsed = 0;
 
     private static final float BAR_MAX_WIDTH = 200f;
@@ -51,12 +54,19 @@ public class HUD implements Disposable {
     private Label xpLabel;
     private Label levelLabel;
 
-    private Key[] keyType;
-
-
     private Label achievementLabel;
     private float achievementTimer = 0f;
     private final float achievementDuration = 1.5f;
+
+    private static final Color[] comboColorTransition = {Color.GREEN,Color.CYAN,Color.YELLOW,Color.ORANGE,Color.SCARLET,Color.RED,Color.PINK,Color.PURPLE};
+
+    private final TextureRegion hudGauntlet = new TextureRegion(new Texture(Gdx.files.internal("emptyGauntlet.png")));
+    private final TextureRegion hudSpace = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_spaceStone.png")));
+    private final TextureRegion hudTime = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_timeStone.png")));
+    private final TextureRegion hudPower = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_powerStone.png")));
+    private final TextureRegion hudMind = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_mindStone.png")));
+    private final TextureRegion hudSoul = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_soulStone.png")));
+    private final TextureRegion hudReality = new TextureRegion(new Texture(Gdx.files.internal("gauntlet_realityStone.png")));
 
     /**
      * Constructs a new HUD instance.
@@ -101,13 +111,28 @@ public class HUD implements Disposable {
         healthLabel = new Label("100%", labelStyle);
         healthLabel.setFontScale(2f);
         pauseLabel = new Label("Press Esc to pause game", labelStyle);
+        coolDownLabel = new Label("10", labelStyle);
+        coolDownLabel.setFontScale(2f);
+        comboLabel = new Label("1x",labelStyle);
+        comboLabel.setFontScale(2.8f);
 
         healthBarFront = new Image(whitePixel);
         healthBarFront.setColor(Color.GREEN);
+        coolDownBarFront = new Image(whitePixel);
+        coolDownBarFront.setColor(Color.BLUE);
 
         Table healthTable = new Table();
+        healthTable.row();
         healthTable.add(healthLabel).padRight(10);
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
+        healthTable.row();
+        //Table coolDownTable = new Table();
+        healthTable.add(coolDownLabel).padRight(10);
+        healthTable.add(coolDownBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
+
+        healthTable.row();
+        healthTable.add(comboLabel).padRight(20).padTop(10);
+
 
         rootTable.add(timeLabel).left().padTop(32).padLeft(32);
         rootTable.add(pauseLabel).top().padTop(32).padLeft(32);
@@ -219,7 +244,7 @@ public class HUD implements Disposable {
      * @param delta         The time in seconds since the last render call.
      * @param currentHealth The player's current health percentage (0.0 to 100.0).
      */
-    public void render(float delta, float currentHealth,float maxHealth) {
+    public void render(float delta, float currentHealth,float maxHealth, int stam, int maxStam, int combo) {
 
 
         shield.setVisible(hasShield && shieldTimeRemaining > 0.1f);
@@ -241,6 +266,7 @@ public class HUD implements Disposable {
         }
 
         updateHealthBar(currentHealth,maxHealth);
+        updateStamina(stam, maxStam, combo);
 
         if (achievementTimer > 0) {
             achievementTimer -= delta;
@@ -250,6 +276,16 @@ public class HUD implements Disposable {
 
         stage.act(delta);
         stage.draw();
+        Batch batch = stage.getBatch();
+        batch.begin();
+
+        batch.setColor(1f,1f,1f,1f);
+        for (KeyType kType : FieldManager.game.getCollectedStones()) {
+            TextureRegion tex = getHudTexture(kType);
+            //System.out.println(tex + " "+this);
+            batch.draw(tex,32,32,128,128);
+        }
+        batch.end();
     }
 
     /**
@@ -259,10 +295,24 @@ public class HUD implements Disposable {
      */
     private void updateHealthBar(float health, float maxHealth) {
         healthLabel.setText((int) Math.max(0, health) + "%");
-        healthBarFront.setSize((Math.max(0, health) / maxHealth) * BAR_MAX_WIDTH, BAR_HEIGHT);
+        healthBarFront.setScale((Math.max(0, health) / maxHealth) * 1, 1);
         if (health > 60) healthBarFront.setColor(Color.GREEN);
         else if (health > 20) healthBarFront.setColor(Color.ORANGE);
         else healthBarFront.setColor(Color.RED);
+    }
+
+    private void updateStamina(int stam, int maxStam, int combo) {
+        Color c = new Color(0.2f,0.2f,1f*stam/maxStam,1f);
+        coolDownBarFront.setScale((Math.max(0f,stam) / maxStam)*1,1);
+        coolDownLabel.setText(stam);
+        coolDownBarFront.setColor(c);
+
+        int comboColorIdx = Math.min(combo/5,comboColorTransition.length-1);
+        Color combo1 = comboColorTransition[comboColorIdx];
+        comboLabel.setColor(combo1);
+        if (combo > 0) {
+            comboLabel.setText(combo+"x");
+        } else comboLabel.setText("");
     }
 
     /**
@@ -310,7 +360,8 @@ public class HUD implements Disposable {
      * @param totalKeys     Total keys required.
      */
     public void updateKeys(int keysCollected, int totalKeys) {
-        keysLabel.setText(String.format("%s: %d / %d", currentKeyName, keysCollected, totalKeys));
+        String gauntletOrStone = gameScreen.getCurrentKeyType() == KeyType.Gauntlet ? "Gauntlet" : "Stone";
+        keysLabel.setText(String.format("%s: %d / %d", gauntletOrStone, keysCollected, totalKeys));
     }
     /**
      * Rotates the exit direction arrow.
@@ -353,11 +404,17 @@ public class HUD implements Disposable {
     public void setunlocked(boolean unlocked) {
 
     }
-    public void setKeyMode(int mode) {
-        if (mode == 1) {
-            this.currentKeyName = "Stone";
-        } else {
-            this.currentKeyName = "Gauntlet";
-        }
+
+    public TextureRegion getHudTexture(KeyType type) {
+        return switch(type) {
+            case Red -> hudReality;
+            case Blue -> hudSpace;
+            case Green -> hudTime;
+            case Orange -> hudSoul;
+            case Purple -> hudPower;
+            case Yellow -> hudMind;
+            case Gauntlet -> hudGauntlet;
+        };
     }
+
 }

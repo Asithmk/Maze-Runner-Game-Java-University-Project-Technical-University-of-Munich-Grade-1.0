@@ -81,6 +81,7 @@ public class LightningZone {
 
         batch.setColor(1f, 1f, 1f, 0.35f);
         batch.draw(texture, drawX, drawY, diameter, diameter);
+        batch.setColor(1f, 1f, 1f, 1f);
     }
 
     private void relocate(){

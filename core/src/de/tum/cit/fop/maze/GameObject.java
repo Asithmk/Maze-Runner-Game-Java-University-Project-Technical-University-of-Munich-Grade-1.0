@@ -52,7 +52,7 @@ public abstract class GameObject {
             case 3:
                 return new IronManShieldTrap(gameScreen,initX,initY);
             case 4:
-                return new Enemy(gameScreen,initX,initY);
+                return new Enemy(gameScreen,initX,initY, Enemy.EnemyType.TonyStark);
             case 5:
                 return new Key(gameScreen,initX,initY);
             case 6:

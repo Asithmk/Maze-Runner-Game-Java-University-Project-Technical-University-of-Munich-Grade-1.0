@@ -7,18 +7,14 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.graphics.g2d.*;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
-import com.badlogic.gdx.math.Rectangle;
-import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
-import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -36,6 +32,7 @@ public class MazeRunnerGame extends Game {
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
+    GameScreen oldGameScreen;
     private Lobby lobby;
     public Music backgroundMusic;
     public float soundVolume = 0.5f;
@@ -48,8 +45,11 @@ public class MazeRunnerGame extends Game {
     private float difficulty = 0f;
     private float endlessModeTime = 0f;
     private int endlessModeScore = 0;
+    private int levelEndless = 0;
+    private List<KeyType> collectedStones = new ArrayList<>();
 
-    private final float DIFFICULTY_INCREASE = 0.05f;
+    private Boosters boosters;
+
     private float zoom = 0.75f;
 
 
@@ -62,6 +62,7 @@ public class MazeRunnerGame extends Game {
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
     private AchievementManager  achievementManager;
+    private Skin buttonSkin;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -87,10 +88,12 @@ public class MazeRunnerGame extends Game {
         this.loadCharacterAnimation(); // Load character animation
         Animations.loadAnimations();
         KeyBindings.load();
+        initializeButtonSkin();
 
         leaderboardManager = new LeaderboardManager();
 
         playerProgression = PlayerProgression.load();
+        boosters = Boosters.fromArrays(this,playerProgression.getBoosterArray(),playerProgression.getBoosterSelArray());
 
         Pixmap pixmap = new Pixmap(1,1, Pixmap.Format.RGBA8888);
         pixmap.setColor(new Color(0.21f,0.21f,0.2f,0.9f));
@@ -118,6 +121,55 @@ public class MazeRunnerGame extends Game {
         goToMenu(); // Navigate to the menu screen
     }
 
+    public void initializeButtonSkin() {
+        buttonSkin =  new Skin();
+        int width = 200;
+        int height = 60;
+        int radius = 20;
+
+        Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+        pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+        pixmap.fillCircle(radius, radius, radius);
+        pixmap.fillCircle(width - radius, radius, radius);
+        pixmap.fillCircle(radius, height - radius, radius);
+        pixmap.fillCircle(width - radius, height - radius, radius);
+
+        Texture whiteTex = new Texture(pixmap);
+        whiteTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        buttonSkin.add("white", whiteTex);
+        pixmap.dispose();
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = new BitmapFont();
+        buttonStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        buttonStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        buttonStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonStyle.pressedOffsetY = -2f;
+        buttonSkin.add("default", buttonStyle);
+
+        CheckBox.CheckBoxStyle checkBoxStyle = new CheckBox.CheckBoxStyle();
+        checkBoxStyle.font = new BitmapFont();
+        checkBoxStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        checkBoxStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        checkBoxStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        buttonSkin.add("default", checkBoxStyle);
+
+        ImageButton.ImageButtonStyle imButtonStyle = new ImageButton.ImageButtonStyle();
+        imButtonStyle.up = buttonSkin.newDrawable("white", Color.DARK_GRAY);
+        imButtonStyle.down = buttonSkin.newDrawable("white", Color.GRAY);
+        imButtonStyle.over = buttonSkin.newDrawable("white", Color.LIGHT_GRAY);
+        imButtonStyle.pressedOffsetY = -2f;
+        buttonSkin.add("default", imButtonStyle);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = new BitmapFont();
+        labelStyle.fontColor = Color.WHITE;
+        buttonSkin.add("default", labelStyle);
+
+    }
+
     /**
      * Switches to the menu screen.
      */
@@ -141,19 +193,36 @@ public class MazeRunnerGame extends Game {
         zoom = getCurrentZoom();
         disposeAll();
         currentLoadedPath = path;
+        collectedStones.clear();
         gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
-        goToGame();
+        this.setScreen(new LevelPreviewScreen(this,path));
+        //goToGame();
     }
     public void startEndlessMode() {
         zoom = getCurrentZoom();
         disposeAll();
-
+        int diffBoosterVal = boosters.getBoosterValues().get(BoosterCardPile.BoosterType.DIFFICULTY);
+        float difficultyOffset = diffBoosterVal > 0 ? (float) (Math.sqrt(diffBoosterVal)*20) : 0f;
         currentGameMode = GameMode.ENDLESS;
-        difficulty = -DIFFICULTY_INCREASE;
+        difficulty = -FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path)+difficultyOffset;
         endlessModeScore = 0;
         endlessModeTime = 0f;
+        levelEndless = 0;
+        collectedStones.clear();
         nextLevelEndlessMode();
+    }
+
+    public List<KeyType> getCollectedStones() {
+        return collectedStones;
+    }
+
+    public void snappingDone() {
+        nextLevelEndlessMode();
+    }
+
+    public void notifyCollectKey(KeyType type) {
+        collectedStones.add(type);
     }
 
     public float getCurrentZoom() {
@@ -163,33 +232,51 @@ public class MazeRunnerGame extends Game {
         return 0.75f;
     }
 
+    public void disposePreviousScreen() {
+        if (oldGameScreen != null) {
+            oldGameScreen.dispose();
+        }
+        oldGameScreen = null;
+    }
+
     public void nextLevelEndlessMode() {
         disposeAll();
-        difficulty += DIFFICULTY_INCREASE;
+        difficulty += FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
+
         gameScreen = GameScreen.fromMazeGen(this,zoom);
-        gameScreen.configurePreviousStats(endlessModeTime,endlessModeScore);
+        gameScreen.configurePreviousStats(endlessModeTime);
         goToGame();
+
     }
+
     public boolean hasRunningGame() {
         return (gameScreen != null && !gameScreen.isGameOver());
     }
+
     public void levelDone() {
         zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeTime = gameScreen.getCurrentTime();
-                endlessModeScore = gameScreen.getCurrentScore();
-                setScreen(new VictoryScreen(this, gameScreen, true));
-                nextLevelEndlessMode();
+                endlessModeScore += gameScreen.getCurrentScore();
+                levelEndless ++;
+                if (levelEndless % 7 == 0) {
+                    collectedStones.clear();
+                    gameScreen.startDisintegration();
+                } else {
+                    setScreen(new VictoryScreen(this, gameScreen, true));
+                    nextLevelEndlessMode();
+                }
             } else {
-                setScreen(new VictoryScreen(this,gameScreen, false));
+                setScreen(new VictoryScreen(this,gameScreen,false));
             }
         } else {
-            if(currentGameMode == GameMode.ENDLESS) {
-                setScreen(new GameOverScreen(this, gameScreen, true));
-            }
-            else{
-                setScreen(new GameOverScreen(this,gameScreen, false));
+            if (currentGameMode == GameMode.ENDLESS) {
+                endlessModeScore += gameScreen.getCurrentScore();
+                setScreen(new GameOverScreen(this, gameScreen, true,endlessModeScore));
+                leaderboardManager.addScore("Player",(long)gameScreen.getCurrentTime(),endlessModeScore);
+            } else {
+                setScreen(new GameOverScreen(this, gameScreen, false,0));
             }
         }
 
@@ -212,15 +299,11 @@ public class MazeRunnerGame extends Game {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
-        if (gameScreen != null) {
-            gameScreen.dispose();
-            gameScreen = null;
-        }
+        oldGameScreen = gameScreen;
     }
 
-    public void goToGame() { // ToDO: Consider if all the gui elements need to be disposed when switching
+    public void goToGame() {
         this.setScreen(gameScreen);
-        //this.setScreen(GameScreen.fromFilePath(this,"maps/level-1.properties")); // Set the current screen to GameScreen
 
     }
 
@@ -319,6 +402,13 @@ public class MazeRunnerGame extends Game {
 
     public DevConsole getConsole() {
         return console;
+    }
+
+    public Skin getButtonSkin() {
+        return buttonSkin;
+    }
+    public Boosters getBoosters() {
+        return boosters;
     }
 
 

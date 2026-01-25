@@ -118,7 +118,6 @@ public class DevConsole extends Window {
         textInput.setTextFieldListener((field,c)->{
             if (field.getText().isBlank()) return;
             if (c == '\n' || c == '\r') {
-                System.out.println("Hi");
                 String command = field.getText().strip().toLowerCase();
                 String ret = execCommand(command);
                 addCommandToPrevList(command);
@@ -338,7 +337,15 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,helpMap.get("sethealth"));
                 }
 
-
+                else if (words[0].equals("skip")) {
+                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+                    if (words.length == 1) {
+                        String s = execCommand("givekey");
+                        s += execCommand("tpexit");
+                        return s;
+                    }
+                    throw new CommandSyntaxException(command,"skip");
+                }
 
             }
         } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException e) {

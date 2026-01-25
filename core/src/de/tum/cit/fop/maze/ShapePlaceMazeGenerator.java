@@ -1,5 +1,7 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
+
 import java.util.*;
 
 /**
@@ -25,7 +27,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     /**
      * DistanceMap to store distances to a specific position (or even multiple)
      * @param order: Ordered List of positions in order of appearance in the generation algorithm (see {@link #getDistances(Queue) getDistance})
-     * @param table: Indexes for {@code order}, indicating the start of each next distance step (e.g. all positions with distance=2 will start at index {@code table.get(2)})
+     * @param table Indexes for {@code order}, indicating the start of each next distance step (e.g. all positions with distance=2 will start at index {@code table.get(2)})
      */
     public record DistanceMap(ArrayList<GridPos> order, ArrayList<Integer> table) {}
 
@@ -40,7 +42,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private final float DIFFICULTY;
 
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
-    private int MAX_SHAPES_TO_PLACE = 50;
+    private int MAX_SHAPES_TO_PLACE;
     private final int MAX_TRIES = 10;
     private final int MAX_INTERRUPTIONS = 20;
     private int shapesPlaced = 0;
@@ -59,7 +61,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private DistanceMap optimalPathDistanceMap;
     private List<GridPos> exitPath;
 
-    private final float ENEMIES_FACTOR = 1f/50f;
+    private final float ENEMIES_FACTOR = 1f/(26f*26f);
     private final float POWERUPS_FACTOR = 1f/200f;
     private final float TRAPS_FACTOR = 1f/10f;
 
@@ -69,7 +71,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * @param gameScreen: Passed on to super
      */
     public ShapePlaceMazeGenerator(long seed, GameScreen gameScreen, float difficulty) {
-        super(25,25, seed, gameScreen);
+        super(30,30, seed, gameScreen);
         /**
          * Wall building
          */
@@ -201,7 +203,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
 
     @Override
     public float getMaxBaseScore() {
-        return 200*(1+DIFFICULTY*3)+getEstimatedTime()*10;
+        return 200*(1+DIFFICULTY)*(1+DIFFICULTY/5f)+getEstimatedTime()*10;
     }
 
     /**
@@ -382,28 +384,103 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * 2. Random, further away from the optimal path (20%)
      */
     private void placeEnemies() {
-        int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) * rng.nextDouble(0.9f,1.1f*(1+DIFFICULTY/5f))) + 1;
+        //int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) * rng.nextDouble(0.9f,1.1f*(1+DIFFICULTY/5f))) + 1;
+        float difficultyNumber = ((DIFFICULTY*(1+DIFFICULTY) * 0.6f + 0.4f) * 15f) + 4;
+        int num_enemies = 0;
+        Map<Enemy.EnemyType,Integer> map = getEnemyCounts(difficultyNumber);
+        Enemy.EnemyType[] availableTypes = new Enemy.EnemyType[map.size()];
+        int i = 0;
+        for (Enemy.EnemyType type : map.keySet()) {
+            num_enemies += map.get(type);
+            availableTypes[i++] = type;
+        }
+
         int num_pathGuarders = (int)Math.ceil(0.8f * num_enemies);
         int num_randoms = (int)(0.2f*num_enemies);
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,3,7,num_pathGuarders);
         for (int c = 0; c<num_pathGuarders && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
-            queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y()));
+            queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y(),chooseRandomKeyType(map,availableTypes)));
         }
         List<GridPos> options2 = getOptionsForDistanceMap(optimalPathDistanceMap,10,40,num_randoms);
         for (int c = 0; c<num_randoms && !options2.isEmpty(); c++) {
             GridPos gp = options2.remove(rng.nextInt(options2.size()));
-            queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y()));
+            queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y(),chooseRandomKeyType(map,availableTypes)));
         }
+    }
+
+    private Enemy.EnemyType chooseRandomKeyType(Map<Enemy.EnemyType,Integer> map, Enemy.EnemyType[] availableTypes) {
+        int c = 500;
+        Enemy.EnemyType type;
+        do {
+            type = availableTypes[rng.nextInt(availableTypes.length)];
+            c--;
+        }
+        while (c>0 && map.get(type) <= 0);
+        if (c>0) {
+            map.put(type,map.get(type)-1);
+            return type;
+        } else {
+            Gdx.app.error("MazeGenerator","Could not find random next enemy type in Map");
+            return Enemy.EnemyType.TonyStark;
+        }
+    }
 
 
+    /**
+     * Make amount of old enemy types decrease again by using exponential decay
+     */
+    private float applyFallOff(int i, float f, float mul, float diffN) {
+        float fallOffStart = (float)Math.pow(mul,(2 + i*0.5f));
+        if (diffN > fallOffStart) {
+            f = (float) Math.pow(2,(-diffN+fallOffStart)/fallOffStart*2) *f;
+        }
+        return f;
+    }
+
+
+    /**
+     * Floating Value is converted to int, but randomly clipping to upper or lower int (chance depending on float value)
+     * @param f: Value to clip
+     * @return
+     */
+    private int randomClip(float f) {
+        int count = (int)f;
+        count += rng.nextFloat(0f,1f) < f-count ? 1 : 0;
+        return count;
+    }
+
+    /**
+     * Calculates the number of each enemy type. Simulated with python script in advance for specific factors to get desirable distribution
+     * @param difficultyNumber: Number used to build harder and harder levels over time
+     * @return Map with supposed number for each enemy type
+     */
+    private Map<Enemy.EnemyType,Integer> getEnemyCounts(float difficultyNumber) {
+        Map<Enemy.EnemyType,Integer> map = new HashMap<>();
+        float[] arr = new float[Enemy.order.length];
+        for (int i=0; i<Enemy.order.length;i++) arr[i]=0f;
+        float mul = 3f;
+        float minFactor = 1.8f;
+        for (int i = Enemy.order.length-1; i>0;i--) {
+            float enemy_difficulty = (float)Math.pow(mul,i);
+            if ((int) ((difficultyNumber)/enemy_difficulty/minFactor) <= 0) continue;
+            float avg = (float)Math.max((Math.floor(difficultyNumber/enemy_difficulty/minFactor) - 0.5f),0f);
+            difficultyNumber -= (int) (avg*enemy_difficulty);
+            //int count = randomClip(avg);
+            arr[i] = avg;
+        }
+        arr[0] = difficultyNumber;
+        for (int i = 0; i<Enemy.order.length; i++) {
+            map.put(Enemy.order[i], randomClip(applyFallOff(i,arr[i],mul,difficultyNumber) * ((maze_width-2)*(maze_height-2)*ENEMIES_FACTOR))); // Put remaining as TonyStark
+        }
+        return map;
     }
 
     /**
      * Places some power-ups along the optimal path
      */
     private void placePowerUps() {
-        int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR) * rng.nextDouble(0.9f,1.1f) );
+        int num_powerUps = (int) ( (maze_width * maze_height * POWERUPS_FACTOR * (1+0.5f*Math.sqrt(gameScreen.getBoosterValue(BoosterCardPile.BoosterType.POWERUPS)))) * rng.nextDouble(0.9f,1.1f) );
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,4,12,num_powerUps);
         for (int c = 0; c<num_powerUps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
@@ -420,11 +497,21 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * Places traps very close to the optimal path (can be even on top of it)
      */
     private void placeTraps() {
-        int num_traps = (int) ((keyPath.size() + exitPath.size()) * TRAPS_FACTOR * (DIFFICULTY*0.9f + 0.1f) * rng.nextDouble(0.8f,1.3f)) + 1;
+        int num_traps = (int) ((keyPath.size() + exitPath.size()) * TRAPS_FACTOR * (DIFFICULTY*0.25f + 0.1f) * rng.nextDouble(0.8f,1.3f)) + 1;
         List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,1,num_traps);
         for (int c = 0; c<num_traps && !options.isEmpty(); c++) {
             GridPos gp = options.remove(rng.nextInt(options.size()));
             queuedObjects.add(new IronManShieldTrap(gameScreen,gp.x(),gp.y()));
+        }
+    }
+
+    public void populate() {
+        int numEn = (int)(ENEMIES_FACTOR * ((maze_width-2)*(maze_height-2)) * 5);
+        List<GridPos> options = getOptionsForDistanceMap(optimalPathDistanceMap,0,80,numEn);
+        for (int c = 0; c<numEn && !options.isEmpty(); c++) {
+            GridPos gp = options.remove(rng.nextInt(options.size()));
+            if (gameScreen.getObjAt(gp) == null)
+                queuedObjects.add(new Enemy(gameScreen,gp.x(),gp.y(),Enemy.order[rng.nextInt(Enemy.order.length)]));
         }
     }
 
@@ -545,7 +632,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         };
     }
 
-
     /**
      * Progress with {@code GenState} and generate the maze step by step
      * @return whether to continue generating
@@ -586,6 +672,4 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
         return true;
     }
-
-
 }

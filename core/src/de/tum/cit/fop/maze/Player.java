@@ -40,12 +40,18 @@ public class Player extends Fighter {
 
     private boolean hasKey = false;
 
+    private int maxStam = 10;
+    private int stam = maxStam;
+
     private float speedMultiplier = 1.0f;
     private float speedBoostTimer = 0f;
     private float shieldTimer = 0f;
     private static final Sound keys=Gdx.audio.newSound(Gdx.files.internal("keys.mp3"));
     private static final Sound Shieldsound=Gdx.audio.newSound(Gdx.files.internal("shield.mp3"));
     private final PlayerProgression progression;
+
+    private float notAttackedTime = 0f;
+    private float staminaRecovery = 0f;
 
     private Attack.AttackType parryBuffer;
 
@@ -69,9 +75,9 @@ public class Player extends Fighter {
     }
 
     private void recalculateStats() {
-        int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
-        maxHealth = 100f + healthLevel * 20f;
-        health = Math.min(health, maxHealth);
+        //int healthLevel = progression.getSkillTree().getLevel(SkillType.MAX_HEALTH);
+
+        maxHealth = 100f + gameScreen.getBoosterValue(BoosterCardPile.BoosterType.HEALTH) * 20f;
     }
 
     /**
@@ -91,7 +97,23 @@ public class Player extends Fighter {
         return progression;
     }
 
+    public int getStam() {
+        return stam;
+    }
+    public int getMaxStam() {
+        return maxStam;
+    }
 
+    /**
+     * Called from the attack whenever a target was hit. This will reduce the stamina by a calculated amount w.r.t. the attack type
+     * @param attack
+     */
+    @Override
+    public void notifyHitSuccess(Attack attack) {
+        super.notifyHitSuccess(attack);
+        stam -= (int)  (Attack.getStaminaUsage(attack.getAttackType(),0f)*maxStam);
+        notAttackedTime = 0f;
+    }
 
     /**
      * Calculate the movement every tick
@@ -109,18 +131,30 @@ public class Player extends Fighter {
             if (speedBoostTimer <= 0) speedMultiplier = 1.0f;
         }
 
+
+        notAttackedTime += delta;
+        if (stam < maxStam) {
+            staminaRecovery += (notAttackedTime / 5f + 1f) * delta * maxStam / 10f;
+            int addStam = (int)staminaRecovery;
+            stam = Math.min(stam+addStam,maxStam);
+            staminaRecovery -= addStam;
+        } else {
+            staminaRecovery = 0f;
+        }
+
+
         if (shieldTimer > 0) {
             shieldTimer -= delta;
         }
 
         if (isMoving()) {
-            float speedBonus = 1f + progression.getSkillTree().getLevel(SkillType.SPEED) * 0.1f;
+            float speedBooster = (1f+gameScreen.getBoosterValue(BoosterCardPile.BoosterType.SPEED)/10f);
             float movement = delta *
                     (FieldManager.getFloatValueFromPath(isSprinting ?
                             FieldManager.Field.PlayerSprintSpeed.path :
                             FieldManager.Field.PlayerWalkSpeed.path)) *
                     speedMultiplier*
-                    speedBonus;
+                    speedBooster;
             partialDistanceWalked += movement;
 
             if (partialDistanceWalked >= 1.0f) {
@@ -147,13 +181,17 @@ public class Player extends Fighter {
             x += (-(getIntX()-oldPos.x())*(1-partialDistanceWalked));
             y += (-(getIntY()-oldPos.y())*(1-partialDistanceWalked));
         }
+        TextureRegion tex = getTexture(0);
+
+
         batch.draw(
-            getTexture(0),
+            tex,
             x* FieldManager.CELL_SIZE,
             y* FieldManager.CELL_SIZE,
-            36f,
+            32f,
             32f
         );
+
     }
 
     /**
@@ -223,6 +261,21 @@ public class Player extends Fighter {
         };
     }
 
+    @Override
+    public Fighter chooseAttacked(List<Fighter> options) {
+        for (Fighter f : options) {
+            if (f.getGridPos().equals(getNewPos())) {
+                return f;
+            }
+        }
+        return options.get(gameScreen.getRNG().nextInt(options.size()));
+    }
+
+    @Override
+    public boolean canAttackNow(Attack.AttackType type) {
+        return (int)(Attack.getStaminaUsage(type,0f)*maxStam) <= stam || getCombo() > 15; // Subtract combo afterwards
+    }
+
 
 
     public void handleCombat() {
@@ -263,6 +316,11 @@ public class Player extends Fighter {
                 parryBuffer = null;
             }
         }
+     }
+
+     @Override
+     public float getFighterBaseDamage() {
+         return 1f+ gameScreen.getBoosterValue(BoosterCardPile.BoosterType.DAMAGE)/2f;
      }
 
 
@@ -331,10 +389,12 @@ public class Player extends Fighter {
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
-        int reduction = progression.getSkillTree()
-                .getLevel(SkillType.DAMAGE_REDUCTION) * 2;
+        int resistance = gameScreen.getBoosterValue(BoosterCardPile.BoosterType.RESISTANCE);
 
-        int finalDamage = Math.max(1, amount - reduction);
+        int finalDamage = (int)Math.ceil(amount *
+            (1f/
+                (1f+ (resistance/4f * Math.log(1+resistance) ))
+        ));
         health -= finalDamage;
         gameScreen.triggerShake(0.2f,8f);
 
@@ -349,9 +409,12 @@ public class Player extends Fighter {
 
 
     public void pickupKey() {
-        gameScreen.getAchievementManager().onEvent("COLLECTOR", 1);
-        hasKey = true;
-        keys.play();
+        if (!hasKey) {
+            gameScreen.getAchievementManager().onEvent("COLLECTOR", 1);
+            hasKey = true;
+            FieldManager.game.notifyCollectKey(gameScreen.getCurrentKeyType());
+            keys.play();
+        }
     }
     public boolean hasKey() {
         return hasKey;
@@ -376,13 +439,13 @@ if (!active) {
             this.shieldTimer = 0;
         }
     }
-    public float getInterpolatedX() {
+    public float getVisualX() {
         GridPos oldPos = getOldPos();
 
         return ((oldPos.x() - getIntX()) * partialDistanceWalked + getIntX()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
     }
 
-    public float getInterpolatedY() {
+    public float getVisualY() {
         GridPos oldPos = getOldPos();
 
         return ((oldPos.y() - getIntY()) * partialDistanceWalked + getIntY()) * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);

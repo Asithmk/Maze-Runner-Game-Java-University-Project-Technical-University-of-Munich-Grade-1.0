@@ -76,7 +76,11 @@ public class LeaderboardScreen implements Screen {
     }
 
     @Override
-    public void resize(int width, int height) { }
+    public void resize(int width, int height) {
+        stage.getViewport().update(width,height,true);
+        stage.clear();
+        show();
+    }
 
     @Override
     public void pause() { }

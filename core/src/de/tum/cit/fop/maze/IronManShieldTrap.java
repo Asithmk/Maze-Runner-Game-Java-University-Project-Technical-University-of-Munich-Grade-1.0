@@ -37,7 +37,8 @@ public class IronManShieldTrap extends Trap {
 
         Player player = gameScreen.getPlayer();
         if (player != null && player.getIntX() == this.getIntX() &&
-                player.getIntY() == this.getIntY() && cooldown <= 0) {
+                player.getIntY() == this.getIntY() && cooldown <= 0 &&
+        !player.isMoving()) {
             triggerBeam(player);
         }
     }

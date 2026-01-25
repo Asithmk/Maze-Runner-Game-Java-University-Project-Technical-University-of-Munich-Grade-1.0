@@ -107,7 +107,6 @@ public class Lobby implements Screen {
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
         table.add(title).padBottom(50).row();
 
-        // Inventory Button (Top Right)
         Texture circleTex = new Texture("assets/inventoryButton.png");
         TextureRegionDrawable circleDrawable =
                 new TextureRegionDrawable(new TextureRegion(circleTex));
@@ -123,24 +122,34 @@ public class Lobby implements Screen {
                 game.setScreen(new Inventory(game));
             }
         });
+        Texture circleTex2 = new Texture("assets/boosterButton.png");
+        TextureRegionDrawable circleDrawable2 = new TextureRegionDrawable(new TextureRegion(circleTex2));
+        ImageButton.ImageButtonStyle style2 = new ImageButton.ImageButtonStyle();
+        style2.up = circleDrawable2;
+        style2.down = circleDrawable2.tint(Color.GRAY);
+        style2.over = circleDrawable2.tint(Color.LIGHT_GRAY);
+        ImageButton circleButton2 = new ImageButton(style2);
+
+        circleButton2.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(game.getBoosters());
+            }
+        });
 
         Table toprightTable = new Table();
         toprightTable.setFillParent(true);
-        toprightTable.add(circleButton)
-                .size(120, 100)
-                .expand()
-                .padRight(40)
-                .padTop(40)
-                .top()
-                .right();
+        toprightTable.add(circleButton).size(120,100).expand().padRight(40).padTop(40).top().right();
+        Table t = new Table();
+        t.setFillParent(true);
+        t.add(circleButton2).size(120,100).expand().padRight(40).padTop(160).top().right();
 
-        // Buttons
+
         TextButton startButton = new TextButton("New Game", skin);
         TextButton resumeButton = new TextButton("Resume Game", skin);
         TextButton restartButton = new TextButton("Restart Game", skin);
         TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton achievementsButton = new TextButton("Achievements", skin);
-        TextButton skillTreeButton = new TextButton("Skill Tree", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
@@ -184,10 +193,10 @@ public class Lobby implements Screen {
             }
         });
 
-        skillTreeButton.addListener(new ClickListener() {
+        exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SkillTreeScreen(game));
+                Gdx.app.exit();
             }
         });
 
@@ -195,13 +204,6 @@ public class Lobby implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToSettings();
-            }
-        });
-
-        exitButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.exit();
             }
         });
 
@@ -213,11 +215,11 @@ public class Lobby implements Screen {
         table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(skillTreeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
+        stage.addActor(t);
         stage.addActor(table);
     }
 
@@ -234,8 +236,11 @@ public class Lobby implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
+    @Override
+    public void pause() {}
+
+    @Override
+    public void resume() {}
 
     @Override
     public void hide() {

@@ -14,12 +14,11 @@ import java.util.Map;
  */
 public abstract class Fighter extends DynamicGameObject implements Sufferable {
 
-    // ToDO: Make based on inventory and player progress / enemy level / difficulty
 
-    public static final float emptyAttackPenalty = 1.5f;
-    public static final float standardAttackCoolDown = 0.5f; // ToDo: make visible for the player
+    public static final float emptyAttackPenalty = 0.8f;
+    public static final float standardAttackCoolDown = 0.5f;
     public static final float parryStun = 1.8f;
-    public static final float standardReactionTime = 0.6f;
+    public static final float standardReactionTime = 0.7f;
 
 
 
@@ -33,7 +32,6 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
     private float attackCooldown = 0f;
 
 
-    private Map<Attack.AttackType,Float> cooldowns = new HashMap<>(); // ToDO: actually use it
 
 
     /**
@@ -47,9 +45,11 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
      */
     public Fighter(GameScreen gameScreen, int objId, boolean hasCollision, int x, int y) {
         super(gameScreen, objId, hasCollision, x, y);
-        for (Attack.AttackType type : Attack.AttackType.values()) {
-            cooldowns.put(type,0.0f);
-        }
+
+    }
+
+    public Fighter chooseAttacked(List<Fighter> attackOptions) {
+        return attackOptions.get(0);
     }
 
     /**
@@ -61,12 +61,25 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
         return true;
     }
 
+
+    public boolean canAttackNow(Attack.AttackType type) {
+        return true;
+    }
+
+    public float getFighterBaseDamage() {
+        return 1f;
+    }
+
+    public float getBaseFighterReactionTime() {
+        return standardReactionTime;
+    }
+
     /**
      * Called whenever a new attack should be launched.
      * @param type: The type of the attack
      */
     public void startAttack(Attack.AttackType type) {
-        if ((outgoingAttack == null || outgoingAttack.isCancelled()) && attackCooldown<=0f && cooldowns.get(type)<=0) {
+        if ((outgoingAttack == null || outgoingAttack.isCancelled()) && attackCooldown<=0f && canAttackNow(type)) {
             List<Fighter> attackOptions = new LinkedList<>();
             for (int i = 0; i<4; i++) {
                 GridPos neighbor = this.getGridPos().neighbor(i);
@@ -80,8 +93,8 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
                 Gdx.app.debug("FightingSystem",this+" tried to "+type+", but could not reach anything.");
             }
             else {
-                Fighter target = attackOptions.get(0); // ToDo: Change to target locking system or similar
-                outgoingAttack = new Attack(type, standardReactionTime *calcReactionTimeBonus(),15f+getCombo(),this,target);
+                Fighter target = chooseAttacked(attackOptions);
+                outgoingAttack = new Attack(type, getBaseFighterReactionTime() *calcReactionTimeBonus(),getFighterBaseDamage()*(1f+getCombo()/20f),this,target);
                 target.registerAttacker(this);
             }
         }
@@ -119,7 +132,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
      */
     public void notifyParried() {
         attackCooldown = Math.max(attackCooldown,parryStun);
-        comboPenalty();
+        comboPenalty(0.4f);
         reactionTimeBonus *= 1.2f;
         reactionTimeBonus = Math.min(reactionTimeBonus,1f);
         cancelAttack();
@@ -154,25 +167,30 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
      */
     public void hit(Fighter fighter, Attack attack) {
         removeAttacker(fighter);
-        comboPenalty();
+        if (outgoingAttack != null && !outgoingAttack.isCancelled() && outgoingAttack.getAttackType() == Attack.AttackType.Slay) {
+            cancelAttack();
+            attackCooldown = Math.max(attackCooldown,parryStun/2f);
+        }
+        comboPenalty(Attack.getBaseDamage(attack.getAttackType())/15f/3f);
         takeDamage((int)attack.getDamage());
+        if (this instanceof Enemy e && e.isDead()) gameScreen.countKill(e);
     }
 
     /**
      * An attack from this fighter worked out, increasing combo but setting a short cooldown to prepare for the next attack
      * @param attack
      */
-    public void notifySuccess(Attack attack) {
-        attackCooldown = standardAttackCoolDown;
+    public void notifyHitSuccess(Attack attack) {
+        attackCooldown = this instanceof Enemy e ? standardAttackCoolDown*Attack.getStaminaUsage(attack.getAttackType(), 0.1f*Enemy.getIndexInOrder(e.getEnemyType()))*4f : 0f;
         increaseCombo(1);
     }
 
     /**
      * The higher the combo, the faster it decreases again
      */
-    public void comboPenalty() {
-        int comboDiff = combo*2/3;
-        combo = Math.max(combo-Math.max(comboDiff,5),0);
+    public void comboPenalty(float factor) {
+        int comboDiff = (int)(combo*factor);
+        combo = Math.max(combo-Math.max(comboDiff,(int)(5-factor)),0);
     }
 
     public float calcReactionTimeBonus() {
@@ -228,4 +246,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
             return actualCombo;
         }
     }
+
+    public abstract float getVisualX();
+    public abstract float getVisualY();
 }
