@@ -45,7 +45,7 @@ public class Boosters implements Screen {
 
     private int numColumns = -1;
     private int numRows = -1;
-    private int unlockedSelected = 2;
+    private int unlockedSelected = 1;
 
     private static final int PADDING_TOP = 100;
     private static final int PADDING_BOTTOM = 200;
@@ -100,8 +100,9 @@ public class Boosters implements Screen {
         transparentScreen = new Texture(map);
         map.dispose();
 
-        setupMenu();
         setupLootboxes();
+        updateStats();
+        setupMenu();
     }
 
     public void updateStats() {
