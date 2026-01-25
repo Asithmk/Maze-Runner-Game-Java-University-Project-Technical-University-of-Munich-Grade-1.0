@@ -64,21 +64,21 @@ public class MenuScreen implements Screen {
 
         stage = new Stage(new StretchViewport(virtualWidth, virtualHeight), game.getSpriteBatch());
 
-        // ===== BACKGROUND =====
+
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         background = new Image(backgroundTexture);
         background.setSize(virtualWidth, virtualHeight);
         background.setScaling(Scaling.stretch);
         stage.addActor(background);
 
-        // ===== TITLE =====
+
         titleLabel = new Label("Welcome to Infinity Hunt!", game.getSkin(), "title");
         titleLabel.setPosition(virtualWidth / 2f - titleLabel.getPrefWidth() / 2f,
                 virtualHeight / 2f);
         titleLabel.getColor().a = 0f;
         stage.addActor(titleLabel);
 
-        // ===== STORY LABEL =====
+
         //BitmapFont font = skin.getFont("default");
         //font.getData().markupEnabled = true;
         //font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
@@ -92,9 +92,9 @@ public class MenuScreen implements Screen {
         storyLabel.getColor().a = 0f;
         stage.addActor(storyLabel);
 
-        // ===== BEGIN BUTTON =====
+
         startButton = new TextButton("Begin the Hunt", skin);
-        startButton.setSize(220, 60);
+        startButton.setSize(250, 60);
         startButton.setPosition(860, 140);
         startButton.getColor().a = 0f;
         stage.addActor(startButton);
@@ -105,12 +105,12 @@ public class MenuScreen implements Screen {
             }
         });
 
-        // ===== SKIP INTRO BUTTON =====
+
         skipLabel = new Label("Press Space to skip intro", skin);
         skipLabel.setPosition(800, startButton.getY() - 80);
         stage.addActor(skipLabel);
 
-        // ===== FINAL LINE LABEL =====
+
         //BitmapFont finalFont = new BitmapFont();
         //finalFont.getData().markupEnabled = true;
 
@@ -127,7 +127,7 @@ public class MenuScreen implements Screen {
         finalLineLabel.getColor().a = 0f;
         stage.addActor(finalLineLabel);
 
-        // ===== START INTRO =====
+
         startIntroAnimation();
     }
 
@@ -228,13 +228,13 @@ public class MenuScreen implements Screen {
     private void showFinalLine() {
         finalLineLabel.getColor().a = 1f;
 
-        // Play the MP3
+
         if (finalLineMusic != null) {
             finalLineMusic.stop(); // stop if already playing
             finalLineMusic.play();
         }
 
-        // Continuous color change
+
         finalLineLabel.addAction(Actions.forever(Actions.sequence(
                 Actions.run(() -> finalLineLabel.getStyle().fontColor = Color.WHITE),
                 Actions.delay(0.8f),
@@ -242,13 +242,13 @@ public class MenuScreen implements Screen {
                 Actions.delay(0.8f)
         )));
 
-        // Fade in Begin button
+
         startButton.addAction(Actions.sequence(
                 Actions.delay(0.5f),
                 Actions.fadeIn(2.5f)
         ));
 
-        // Fade out skip button if still visible
+
         if (skipLabel != null && skipLabel.hasParent()) {
             skipLabel.addAction(Actions.sequence(
                     Actions.delay(3f),
@@ -260,40 +260,31 @@ public class MenuScreen implements Screen {
 
 
     private void skipIntro() {
-
-        if(introSkip){
-            return;
-        }
+        if(introSkip) return;
         introSkip = true;
-        // Stop typewriter
+
         startTyping = false;
         charIndex = storyText.length();
         storyLabel.setText(storyText);
-        storyLabel.getColor().a = 1f; // Make sure story text is visible
+        storyLabel.getColor().a = 1f;
 
-        // Finish title animation immediately
+
         titleLabel.clearActions();
         titleLabel.getColor().a = 1f;
-        // Move it to final Y position (it was moving by 250 in normal animation)
-        titleLabel.setY(titleLabel.getY() + 250);
+        titleLabel.setY(stage.getHeight() / 2f + 250);
 
-        // Remove skip button immediately
-        if (skipLabel != null && skipLabel.hasParent()) {
-            skipLabel.remove();
-        }
+        if (skipLabel != null && skipLabel.hasParent()) skipLabel.remove();
 
-        // Stop any actions on final line
         finalLineLabel.clearActions();
+        finalLineLabel.getColor().a = 1f;
         finalLineLabel.getStyle().fontColor = Color.RED;
-        finalLineLabel.getColor().a = 0f; // start hidden, will fade in after black flash
 
-        // Stop any actions on start button
         startButton.clearActions();
-        startButton.getColor().a = 0f; // will fade in after black flash
+        startButton.getColor().a = 0f;
 
-        // Perform black flash and show final line like normal
-        blackFlashAndFinalLine();
+        showFinalLine();
     }
+
 
 
 
