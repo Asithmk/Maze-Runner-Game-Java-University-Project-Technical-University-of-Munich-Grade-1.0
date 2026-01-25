@@ -3,9 +3,12 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -22,6 +25,11 @@ public class SkillTreeScreen implements Screen {
     private Table tooltip;
     private Label tipLabel;
 
+
+    private Texture backgroundTexture;
+    private Texture overlayTexture;
+    private SpriteBatch batch;
+
     public SkillTreeScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new ScreenViewport());
@@ -34,6 +42,22 @@ public class SkillTreeScreen implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
 
+        batch = new SpriteBatch();
+
+
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0, 0, 0, 0.5f);
+        pixmap.fill();
+        overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        Image overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
+
 
         Table main = new Table();
         main.setFillParent(true);
@@ -45,6 +69,8 @@ public class SkillTreeScreen implements Screen {
         ScrollPane scrollPane = new ScrollPane(new Table());
         Table content = (Table) scrollPane.getActor();
         content.top();
+        main.add(scrollPane).expand().fill().row();
+
 
         tooltip = new Table();
         tooltip.setVisible(false);
@@ -54,6 +80,7 @@ public class SkillTreeScreen implements Screen {
         tooltip.bottom();
         stage.addActor(tooltip);
 
+
         for (SkillTreeNode node : tree.getNodes()) {
             SkillTreeNodeActor actor = new SkillTreeNodeActor(node);
             actor.setWidth(128);
@@ -61,9 +88,7 @@ public class SkillTreeScreen implements Screen {
             stage.addActor(actor);
         }
 
-        main.add(scrollPane).expand().fill().row();
 
-        // Back button
         TextButton back = new TextButton("Back", game.getSkin());
         back.addListener(new ClickListener() {
             @Override
@@ -77,34 +102,39 @@ public class SkillTreeScreen implements Screen {
     }
 
     public static float distanceSq(float x1, float y1, float x2, float y2) {
-        return (x1-x2)*(x1-x2) + (y1-y2)*(y1-y2);
+        return (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2);
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.01f, 0.01f, 0.01f, 1);
+
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 
-        int curserX = (Gdx.input.getX());
-        int curserY = (Gdx.graphics.getHeight()-Gdx.input.getY());
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
 
+        int cursorX = Gdx.input.getX();
+        int cursorY = Gdx.graphics.getHeight() - Gdx.input.getY();
 
         stage.act(delta);
 
-        // Draw lines between prerequisites
+
         shapeRenderer.setProjectionMatrix(stage.getCamera().combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(1, 1, 1, 1);
+
         boolean toolTipVisible = false;
         for (SkillTreeNode node : tree.getNodes()) {
-            if (distanceSq(node.getPosition().x+64,node.getPosition().y+64,curserX,curserY) < 64*64) {
+            if (distanceSq(node.getPosition().x + 64, node.getPosition().y + 64, cursorX, cursorY) < 64 * 64) {
                 toolTipVisible = true;
-                tipLabel.setText(node.getDescription() + " Cost: "+node.getCost());
+                tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
+
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                     if (progression.getSkillPoints() >= node.getCost() && node.canUnlock()) {
-                        System.out.println("Unlocking node");
-                        progression.buyUpgrade(node.getType(),node.getCost());
+                        progression.buyUpgrade(node.getType(), node.getCost());
                         node.setUnlocked(true);
                         pointsLabel.setText("Skill Points: " + progression.getSkillPoints());
                         pointsLabel.invalidate();
@@ -119,16 +149,35 @@ public class SkillTreeScreen implements Screen {
                 );
             }
         }
-        tooltip.setVisible(toolTipVisible);
 
+        tooltip.setVisible(toolTipVisible);
         shapeRenderer.end();
 
         stage.draw();
     }
 
-    @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() { Gdx.input.setInputProcessor(null); }
-    @Override public void dispose() { stage.dispose(); shapeRenderer.dispose(); }
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void pause() { }
+
+    @Override
+    public void resume() { }
+
+    @Override
+    public void hide() {
+        Gdx.input.setInputProcessor(null);
+    }
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+        shapeRenderer.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
+        if (overlayTexture != null) overlayTexture.dispose();
+        if (batch != null) batch.dispose();
+    }
 }
