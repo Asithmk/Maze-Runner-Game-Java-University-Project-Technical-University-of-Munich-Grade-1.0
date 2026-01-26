@@ -32,7 +32,7 @@ public class Attack {
         Slay,
         Stab,
         Throw
-    } // ToDO: Make AttackTypes more distinct
+    }
 
     private final AttackType attack;
     private final float reactionTime;
@@ -154,7 +154,6 @@ public class Attack {
             Gdx.app.debug("FightingSystem",sender.toString()+" successfully hit "+receiver.toString()+ " with a "+attack+" dealing "+damage+" damage! "+sender.getComboDescription());
             receiver.hit(sender, this);
             sender.notifyHitSuccess(this);
-            // damage and end
         }
     }
 

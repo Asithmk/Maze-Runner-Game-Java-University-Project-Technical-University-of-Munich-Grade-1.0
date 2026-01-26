@@ -34,7 +34,7 @@ public class Enemy extends Fighter {
     private boolean dead = false;
     private int maxHealth;
     private int health;
-    private final float moveInterval = 0.9f;    //speed
+    private final float moveInterval = 0.9f;
     private float moveTimer = 0f;
 
     private final int detectionRadius = 6;

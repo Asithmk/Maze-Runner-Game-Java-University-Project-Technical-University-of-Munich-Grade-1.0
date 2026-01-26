@@ -71,17 +71,11 @@ public class MenuScreen implements Screen {
         background.setScaling(Scaling.stretch);
         stage.addActor(background);
 
-
         titleLabel = new Label("Welcome to Infinity Hunt!", game.getSkin(), "title");
         titleLabel.setPosition(virtualWidth / 2f - titleLabel.getPrefWidth() / 2f,
                 virtualHeight / 2f);
         titleLabel.getColor().a = 0f;
         stage.addActor(titleLabel);
-
-
-        //BitmapFont font = skin.getFont("default");
-        //font.getData().markupEnabled = true;
-        //font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         storyLabel = new Label("", new Label.LabelStyle(lobby.getSkin().getFont("default"), Color.WHITE));
         storyLabel.setFontScale(1.5f);
@@ -105,14 +99,10 @@ public class MenuScreen implements Screen {
             }
         });
 
-
         skipLabel = new Label("Press Space to skip intro", skin);
         skipLabel.setPosition(800, startButton.getY() - 80);
         stage.addActor(skipLabel);
 
-
-        //BitmapFont finalFont = new BitmapFont();
-        //finalFont.getData().markupEnabled = true;
 
         finalLineLabel = new Label(FINAL_LINE, new Label.LabelStyle(skin.getFont("default"), Color.RED));
         finalLineLabel.setFontScale(1.5f);
@@ -227,14 +217,6 @@ public class MenuScreen implements Screen {
 
     private void showFinalLine() {
         finalLineLabel.getColor().a = 1f;
-
-
-        if (finalLineMusic != null) {
-            finalLineMusic.stop(); // stop if already playing
-            finalLineMusic.play();
-        }
-
-
         finalLineLabel.addAction(Actions.forever(Actions.sequence(
                 Actions.run(() -> finalLineLabel.getStyle().fontColor = Color.WHITE),
                 Actions.delay(0.8f),
@@ -310,10 +292,6 @@ public class MenuScreen implements Screen {
 
     @Override
     public void show() {
-//        finalLineMusic = Gdx.audio.newMusic(Gdx.files.internal("The Avengers.mp3"));
-//        finalLineMusic.setVolume(1f); // max volume, adjust as needed
-//        finalLineMusic.setLooping(false); // play once
-
         Gdx.input.setInputProcessor(stage);
     }
 

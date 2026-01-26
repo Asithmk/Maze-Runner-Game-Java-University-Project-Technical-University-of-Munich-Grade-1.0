@@ -572,7 +572,6 @@ public class Boosters implements Screen {
                         );
                     }
                     wonCard = closest;
-                    System.out.println("flying cardsnum: "+flyingCards.size()+" cooldown: "+spawnCooldown);
                     addCard(wonCard);
                 }
             }

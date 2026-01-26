@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class IronManShieldTrap extends Trap {
-    private TextureRegion texture; //= new TextureRegion(new Texture(Gdx.files.internal("stark_shield.png")));
+    private TextureRegion texture;
     private float cooldown = 0;
     private final float COOLDOWN_TIME = 1.0f;
 

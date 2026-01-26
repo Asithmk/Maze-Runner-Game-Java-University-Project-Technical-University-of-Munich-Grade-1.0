@@ -26,7 +26,6 @@ public class LeaderboardManager {
                 Collections.sort(scores);
             }
             catch (Exception e) {
-                System.out.println("Error loading scores: " + e.getMessage());
                 scores = new ArrayList<>();
             }
         }

@@ -70,16 +70,6 @@ public class ExitPoint extends StaticGameObject {
             portalEffect.draw(batch);
         }
     }
-    public void drawVoid(com.badlogic.gdx.graphics.glutils.ShapeRenderer shapeRenderer) {
-        if (portalOpened) {
-            float centerX = getIntX() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
-            float centerY = getIntY() * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
-
-
-            shapeRenderer.setColor(Color.BLACK);
-            shapeRenderer.circle(centerX, centerY, FieldManager.CELL_SIZE / 2.2f); // Slightly smaller than cell to stay inside sparks
-        }
-    }
 
     @Override
     public TextureRegion getTexture(long millis) {

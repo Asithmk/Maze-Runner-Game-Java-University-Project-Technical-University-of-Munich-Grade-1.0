@@ -93,10 +93,6 @@ public class LightningZone {
             return;
         }batch.setColor(1f,1f,1f,1f);
         smog.draw(batch);
-        //float radiusPixels = RADIUS_TILES * FieldManager.CELL_SIZE;
-        //float diameter = radiusPixels * 2;
-        //float drawX = center.x * FieldManager.CELL_SIZE - radiusPixels;
-        //float drawY = center.y * FieldManager.CELL_SIZE - radiusPixels;
 
         batch.setColor(1f, 1f, 1f, 1f);
     }

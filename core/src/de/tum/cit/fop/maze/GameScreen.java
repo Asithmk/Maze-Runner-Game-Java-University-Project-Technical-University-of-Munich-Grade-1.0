@@ -24,38 +24,35 @@ public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
     private float heartSpawnTimer = 0f;
-    private final float HEART_SPAWN_INTERVAL = 1f; // New heart every 15s
     private Heart activeHeart = null;
-    private AchievementManager  achievementManager;
+    private final AchievementManager  achievementManager;
     private float survivalTimer=0f;
-    private com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
+    private final com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
     private boolean deathEffectStarted = false;
     private boolean playerHidden = false;
-    private float shakeTimer = 0f;      // How much longer the camera will shake
+    private float shakeTimer = 0f;
     private float shakeIntensity = 0f;
-    private float deathTimer = 3.0f; // 3 seconds delay
+    private float deathTimer = 3.0f;
 private static Texture backgroundback;
-private static int puddletime=5;
     private Texture whitePixelTexture;
     private static TextureRegion backgroundTexture;
     private final OrthographicCamera camera;
     private static final BitmapFont distanceFont = new BitmapFont();
     private static final BitmapFont pathFont= new BitmapFont();
     private static final BitmapFont attackFont = new BitmapFont();
-    private HUD hud;
-    private Texture blackCircleTexture;
+    private final HUD hud;
+    private final Texture blackCircleTexture;
     private float gameTime = 0;
     private int enemiesScore = 0;
     private float previousGameTime = 0f;
-    private LeaderboardManager leaderboard;
     private boolean won = false;
     private boolean gameOver = false;
-    private Texture bloodPuddleTexture;
-    private ParticleEffect bloodEffectTemplate;
+    private final Texture bloodPuddleTexture;
+    private final ParticleEffect bloodEffectTemplate;
     private final ArrayList<ParticleEffect> activeBloodSplutters = new ArrayList<>();
     private final ArrayList<BloodPuddle> activePuddles = new ArrayList<>();
     private LightningZone lightningZone;
-    private com.badlogic.gdx.graphics.g2d.ParticleEffect beamEffectTemplate;
+    private final com.badlogic.gdx.graphics.g2d.ParticleEffect beamEffectTemplate;
     private final ArrayList<com.badlogic.gdx.graphics.g2d.ParticleEffect> activeEffects = new ArrayList<>();
     private final PlayerProgression progression;
     private boolean xpGranted = false;
@@ -77,9 +74,6 @@ private static int puddletime=5;
 
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
-    // Added to prevent multiple popups for the same achievement
-    private HashSet<String> unlockedPopups = new HashSet<>();
-
     private final HashMap<GridPos, StaticGameObject> grid = new HashMap<>();
     private final ArrayList<DynamicGameObject> dynamicObjects = new ArrayList<>();
 
@@ -98,10 +92,8 @@ private static int puddletime=5;
     private boolean showConsole = false;
 
     private Random rng;
-    private final boolean ANIMATE_GENERATION = false;
-    private Sprite whitePixelSprite;
 
-    private String disintegrationVertexShader = """
+    private final String disintegrationVertexShader = """
             attribute vec4 a_position;
             attribute vec4 a_color;
             attribute vec2 a_texCoord0;
@@ -115,7 +107,6 @@ private static int puddletime=5;
             void main()
             {
                 v_color = a_color;
-                
                 v_texCoords = a_texCoord0;
                 gl_Position =  u_projTrans * a_position;
             }
@@ -124,7 +115,7 @@ private static int puddletime=5;
     /**
      * Shader for the disintegration
      */
-    private String disintegrationFragmentShader = """
+    private final String disintegrationFragmentShader = """
             #ifdef GL_ES
                 precision mediump float;
             #endif
@@ -148,7 +139,7 @@ private static int puddletime=5;
                     } else {
                     float dist = distance(propagationPos.xy,real)/1.414;
                     float grayTone = 0.8-dist;
-                    if (grayTone < 0.2) grayTone = 0.2; 
+                    if (grayTone < 0.2) grayTone = 0.2;
                     vec4 gray = vec4(grayTone,grayTone,grayTone,1.0);
                     if (dist>progress) {
                         gl_FragColor = tex;
@@ -167,7 +158,7 @@ private static int puddletime=5;
             }
             """;
 
-    private ShaderProgram disintegrationShaderProgram = new ShaderProgram(disintegrationVertexShader, disintegrationFragmentShader);
+    private final ShaderProgram disintegrationShaderProgram = new ShaderProgram(disintegrationVertexShader, disintegrationFragmentShader);
 
     private Map<BoosterCardPile.BoosterType,Integer> boosterValues;
 
@@ -225,8 +216,8 @@ private static int puddletime=5;
         dotPixmap.setColor(0.9f, 0f, 0f, 1f); // Bright Red
         dotPixmap.fill();
         this.whitePixelTexture = new Texture(dotPixmap);
-        this.whitePixelSprite = new Sprite(whitePixelTexture);
-        this.whitePixelSprite.setOrigin(16, 16);
+        Sprite whitePixelSprite = new Sprite(whitePixelTexture);
+        whitePixelSprite.setOrigin(16, 16);
         dotPixmap.dispose();
 
         this.bloodEffectTemplate = new ParticleEffect();
@@ -300,7 +291,7 @@ private static int puddletime=5;
      * Creates a new GameScreen using the {@link ShapePlaceMazeGenerator}
      * @param game: Game instance
      * @param zoom: Old zoom for consistency
-     * @return
+     * @return new GameScreen object
      */
     public static GameScreen fromMazeGen(MazeRunnerGame game, float zoom) {
         GameScreen screen = new GameScreen(game);
@@ -356,7 +347,7 @@ private static int puddletime=5;
     }
 
     public void removeStaticObjectFromGrid(StaticGameObject obj) {
-        if (obj != null && grid.containsKey(obj.getGridPos())) {
+        if (obj != null) {
             grid.remove(obj.getGridPos());
         }
     }
@@ -435,7 +426,7 @@ private static int puddletime=5;
                 0
         );
 
-        if (cameraDest == null || !playerPos.equals(cameraDest)) {
+        if (!playerPos.equals(cameraDest)) {
             cameraDest = playerPos;
             cameraOrigin = camera.position.cpy();
             cameraTransition = 0f;
@@ -468,8 +459,7 @@ private static int puddletime=5;
      * @param obj: Given object to place
      */
     public void placeNewObject(GameObject obj) {
-        if (obj instanceof StaticGameObject) {
-            StaticGameObject staticObj = (StaticGameObject)obj;
+        if (obj instanceof StaticGameObject staticObj) {
             grid.putIfAbsent(staticObj.getGridPos(),staticObj);
         } else if (obj instanceof Player) {
             player = (Player) obj;
@@ -664,7 +654,7 @@ private static int puddletime=5;
         // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).draw(batch); // beginning and ending batch itself
+                dynObj.draw(batch); // beginning and ending batch itself
             }
         }
 
@@ -902,6 +892,8 @@ private static int puddletime=5;
             }
         }
         heartSpawnTimer += delta;
+        // New heart every 15s
+        float HEART_SPAWN_INTERVAL = 1f;
         if (heartSpawnTimer >= HEART_SPAWN_INTERVAL) {
             spawnRandomHeart();
             heartSpawnTimer = 0;
@@ -922,7 +914,7 @@ private static int puddletime=5;
     public void resize(int width, int height) {
         if (hud != null) hud.resize(width, height);
         game.getConsole().resize(width,height);
-        camera.setToOrtho(false); // ToDo: When switching from GameMenu, the camera teleports to origin position for one frame
+        camera.setToOrtho(false);
     }
 
 
@@ -953,7 +945,6 @@ private static int puddletime=5;
     }
 
     @Override public void show() {
-        leaderboard = game.getLeaderboardManager();
         updateConsole();
         if (lightningZone != null) lightningZone.resumeSound();
         else lightningZone = new LightningZone(this);
@@ -982,7 +973,7 @@ private static int puddletime=5;
     /**
      * Checks if the given position is currently free / not occupied
      * @param gp: The gridPos of question
-     * @return: Whether the gridPos is empty and can possibly be moved to. Returns false if off map
+     * @return Whether the gridPos is empty and can possibly be moved to. Returns false if off map
      */
     public boolean isPosEmpty(GridPos gp) {
         if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
@@ -1017,7 +1008,6 @@ private static int puddletime=5;
             generator.getBorderCoords(border);
             for (GridPos gp : border) {
                 if (grid.get(gp) instanceof ExitPoint) {
-                    System.out.println("Found exit at: "+gp);
                     for (int i = 0; i<4; i++) {
                         GridPos neighbor = gp.neighbor(i);
                         if ((!grid.containsKey(neighbor) || !grid.get(neighbor).hasCollision()) && neighbor.x()>=0 && neighbor.y()>=0&&neighbor.x()<=maxX&&neighbor.y()<=maxY) {
@@ -1051,14 +1041,6 @@ private static int puddletime=5;
     public HUD getHUD() {
         return hud;
     }
-    public int getEnemyCount() {
-        int count = 0;
-        for (DynamicGameObject obj : dynamicObjects) {
-            if (obj instanceof Enemy) count++;
-        }
-        return count;
-    }
-
 
     public void removeActiveHeart(Heart heart) {
         grid.remove(heart.getGridPos());
@@ -1132,18 +1114,14 @@ private static int puddletime=5;
         if (this.achievementManager != null) {
             this.achievementManager.onEvent("HUNTER", 1);
         }
-        // 1. Convert visualPos (grid coords) to world coords (pixels)
-        // and center the effect in the cell
         float x = enemy.getVisualPos().x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
         float y = enemy.getVisualPos().y * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);
 
-        // Drop the red puddle
         synchronized (activePuddles) {
             activePuddles.add(new BloodPuddle(x, y));
         }
 
-        // Spawn the Bomb Effect
-        if (bloodEffectTemplate == null) return; // Safety check
+        if (bloodEffectTemplate == null) return;
 
         ParticleEffect bomb = new ParticleEffect(bloodEffectTemplate);
         bomb.setPosition(x, y);
@@ -1159,7 +1137,7 @@ private static int puddletime=5;
         BloodPuddle(float x, float y) {
             this.x = x;
             this.y = y;
-            this.lifetime = puddletime;
+            this.lifetime = 5;
         }
     }
 
@@ -1179,17 +1157,14 @@ private static int puddletime=5;
          ParticleEffect hitEffect = new ParticleEffect(bloodEffectTemplate);
 
         hitEffect.setPosition(
-                enemy.getVisualPos().x * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2,
-                enemy.getVisualPos().y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2
+                enemy.getVisualPos().x * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2f,
+                enemy.getVisualPos().y * FieldManager.CELL_SIZE + FieldManager.CELL_SIZE / 2f
         );
 
         hitEffect.scaleEffect(0.3f);
 
         hitEffect.start();
         activeEffects.add(hitEffect);
-    }
-    public Texture getWhitePixelTexture() {
-        return whitePixelTexture;
     }
     /**
      * Getter for the circular void texture used by the ExitPoint.

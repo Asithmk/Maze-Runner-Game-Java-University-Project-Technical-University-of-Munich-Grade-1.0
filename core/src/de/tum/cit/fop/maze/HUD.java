@@ -126,7 +126,6 @@ public class HUD implements Disposable {
         healthTable.add(healthLabel).padRight(10);
         healthTable.add(healthBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
         healthTable.row();
-        //Table coolDownTable = new Table();
         healthTable.add(coolDownLabel).padRight(10);
         healthTable.add(coolDownBarFront).width(BAR_MAX_WIDTH).height(BAR_HEIGHT);
 
@@ -282,7 +281,6 @@ public class HUD implements Disposable {
         batch.setColor(1f,1f,1f,1f);
         for (KeyType kType : FieldManager.game.getCollectedStones()) {
             TextureRegion tex = getHudTexture(kType);
-            //System.out.println(tex + " "+this);
             batch.draw(tex,32,32,128,128);
         }
         batch.end();

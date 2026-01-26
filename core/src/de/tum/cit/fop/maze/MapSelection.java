@@ -50,7 +50,6 @@ public class MapSelection implements Screen {
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         backgroundImage = new Image(backgroundTexture);
         backgroundImage.setFillParent(true);
-        //backgroundImage.setScaling(Scaling.fill);
         stage.addActor(backgroundImage);
 
 

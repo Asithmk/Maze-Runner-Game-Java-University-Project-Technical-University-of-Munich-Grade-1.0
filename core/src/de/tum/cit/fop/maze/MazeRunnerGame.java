@@ -116,8 +116,6 @@ public class MazeRunnerGame extends Game {
 
         console = new DevConsole(this,"Console",wStyle,skin);
 
-        // Play some background music
-        // Background sound
         ingameMusic = new Music[]{
                 Gdx.audio.newMusic(Gdx.files.internal("music/agressive-304198.mp3")),
                 Gdx.audio.newMusic(Gdx.files.internal("music/fighting-warrior-defense-music-354629.mp3")),
@@ -243,7 +241,6 @@ public class MazeRunnerGame extends Game {
         gameScreen = GameScreen.fromFilePath(this,path,zoom);
         currentGameMode = GameMode.SINGLE_LEVEL;
         this.setScreen(new LevelPreviewScreen(this,path));
-        //goToGame();
     }
     public void startEndlessMode() {
         zoom = getCurrentZoom();

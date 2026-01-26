@@ -34,15 +34,6 @@ public class Key extends StaticGameObject implements Touchable {
 
         super(gameScreen, 5, false, x, y);
         active = getGameTexture(gameScreen.getCurrentKeyType());
-//        if(x==1&&y==33){
-//            this.active=textureRed;
-//        }else if(x==35&&y==1){this.active=textureYel;}
-//        else if(x==7&&y==38){this.active=texturePurp;}
-//        else if(x==2&&y==14){this.active=textureBlu;}
-//        else {this.active=textureGau;}
-//        if(this.active==textureGau){
-//            gameScreen.getHUD().setKeyMode(0);
-//        }else {gameScreen.getHUD().setKeyMode(1);}
     }
 
     @Override

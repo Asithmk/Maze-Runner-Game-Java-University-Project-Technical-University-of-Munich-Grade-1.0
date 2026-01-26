@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -61,14 +62,10 @@ public abstract class GameObject {
                 return new SpeedPowerUp(gameScreen, initX, initY);
             case 8:
                 return new ShieldPowerUp(gameScreen, initX, initY);
-            case 9:
-
             case 10:
                 return new Heart(gameScreen,initX,initY);
-
-
             default:
-                System.err.println("Could not find an object for id: "+objId);
+                Gdx.app.error("Maze","Could not find id "+objId+" in existing implementation.");
                 return null;
         }
     }

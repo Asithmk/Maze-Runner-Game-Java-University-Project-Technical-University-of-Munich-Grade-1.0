@@ -356,8 +356,6 @@ public class Player extends Fighter {
             } else if (gameScreen.isExit(newGP)) {
                 if (hasKey) {
                     gameScreen.exitMaze();
-                } else {
-                    // ToDo: Notify about missing key in HUD
                 }
             }
         }

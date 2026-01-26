@@ -338,7 +338,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private void placeExit() {
         exitPos = getOptimalExitPlacement();
         if (exitPos == null) {
-            System.err.println("Apparently there are no borders accessible");
+            Gdx.app.error("Maze","Apparently there are no borders accessible where an exit could be placed!");
         } else {
             gameScreen.removeStaticObjectFromGrid(exitPos);
             queuedObjects.add(new ExitPoint(gameScreen,exitPos.x(),exitPos.y()));
@@ -384,7 +384,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * 2. Random, further away from the optimal path (20%)
      */
     private void placeEnemies() {
-        //int num_enemies = (int) ((DIFFICULTY * 0.6f + 0.4f) * (maze_width * maze_height * ENEMIES_FACTOR) * rng.nextDouble(0.9f,1.1f*(1+DIFFICULTY/5f))) + 1;
         float difficultyNumber = ((DIFFICULTY*(1+DIFFICULTY) * 0.6f + 0.4f) * 15f) + 4;
         int num_enemies = 0;
         Map<Enemy.EnemyType,Integer> map = getEnemyCounts(difficultyNumber);
@@ -466,7 +465,6 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
             if ((int) ((difficultyNumber)/enemy_difficulty/minFactor) <= 0) continue;
             float avg = (float)Math.max((Math.floor(difficultyNumber/enemy_difficulty/minFactor) - 0.5f),0f);
             difficultyNumber -= (int) (avg*enemy_difficulty);
-            //int count = randomClip(avg);
             arr[i] = avg;
         }
         arr[0] = difficultyNumber;

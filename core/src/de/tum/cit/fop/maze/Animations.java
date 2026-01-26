@@ -30,7 +30,6 @@ public abstract class Animations {
         loadEnemyAnimations();
     }
 
-    // ===================== PLAYER =====================
 
     private static void loadPlayerAnimations() {
         Texture sheet = new Texture(Gdx.files.internal("character1.png"));

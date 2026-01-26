@@ -49,7 +49,7 @@ public record GridPos(
             case 5 -> new GridPos(x()+1,y()-1);
             case 6 -> new GridPos(x()-1,y()+1);
             case 7 -> new GridPos(x()-1,y()-1);
-            default->null;
+            default->this;
         };
     }
 

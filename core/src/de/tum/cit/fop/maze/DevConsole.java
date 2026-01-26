@@ -152,9 +152,6 @@ public class DevConsole extends Window {
 
         stage.addActor(this);
 
-
-        //setStyle(style);
-
     }
 
     /**
@@ -176,7 +173,6 @@ public class DevConsole extends Window {
     }
 
     public void resize(int width, int height) {
-        //this.setSize(Gdx.graphics.getWidth()*0.9f,Gdx.graphics.getHeight()*0.3f);
         setPosition(Gdx.graphics.getWidth()*0.05f, 0);
         stage.getViewport().update(width,height);
         super.sizeChanged();
@@ -185,7 +181,6 @@ public class DevConsole extends Window {
 
     public void render() {
         Gdx.gl.glClearColor(0, 0, 0, 0.2f);
-        //Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && !previousCommands.isEmpty() && isVisible()) {
             if (commandIndex < 0) {
                 currentTypingCommand = textInput.getText();
@@ -201,7 +196,6 @@ public class DevConsole extends Window {
             }
             textInput.setCursorPosition(textInput.getText().length());
         }
-        //updateScrollbar();
 
         stage.act();
         stage.draw();

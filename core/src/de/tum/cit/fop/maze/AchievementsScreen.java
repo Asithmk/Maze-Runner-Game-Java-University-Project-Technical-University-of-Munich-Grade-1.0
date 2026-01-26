@@ -36,7 +36,6 @@ public class AchievementsScreen implements Screen {
         initializeSkin();
         this.listTable = new Table();
         this.listTable.top().pad(10);
-        // ToDO: Removed inputProcessor stage here
     }
 
     @Override

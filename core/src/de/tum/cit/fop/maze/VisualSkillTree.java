@@ -20,7 +20,6 @@ public class VisualSkillTree {
     }
 
     private void loadFromJson() {
-        //TextureRegion placeholder = new TextureRegion(new Texture(Gdx.files.internal("SkillIconAtlas.png")),0,0,128,128);
 
         JsonReader reader = new JsonReader();
         JsonValue root = reader.parse(Gdx.files.internal("skill_tree.json"));
