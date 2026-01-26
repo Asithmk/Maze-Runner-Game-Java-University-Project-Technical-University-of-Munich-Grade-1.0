@@ -142,7 +142,7 @@ public class Enemy extends Fighter {
         return null;
     }
 
-    public int calcManhattan(GridPos gp1, GridPos gp2) {
+    public static int calcManhattan(GridPos gp1, GridPos gp2) {
         int dx = gp1.x() - gp2.x();
         int dy = gp1.y() - gp2.y();
 
@@ -156,7 +156,9 @@ public class Enemy extends Fighter {
 
         animTime += delta;
         moveTimer += delta;
-        terrifyTimer -= delta;
+        if (terrifyTimer>=0) {
+            terrifyTimer -= delta;
+        }
         float alpha = Math.min(1.0f, moveTimer / (moveInterval ));
         visualPos.x = MathUtils.lerp(oldPos.x, getIntX(), alpha);
         visualPos.y = MathUtils.lerp(oldPos.y, getIntY(), alpha);
@@ -182,10 +184,10 @@ public class Enemy extends Fighter {
             moveTimer = 0f;
             oldPos.set(getIntX(), getIntY());
 
-            if (Math.abs(dx) <= detectionRadius && Math.abs(dy) <= detectionRadius) {
+            if ((Math.abs(dx) <= detectionRadius && Math.abs(dy) <= detectionRadius && terrifyTimer<=0)) {
                 state = EnemyState.WALK;
 
-                GridPos next = nextStep(terrifyTimer > 0 ? findPosAwayFromPlayer() : player.getGridPos());
+                GridPos next = nextStep(player.getGridPos());
                 if (next != null && manhattan > 1) {
                     updateDirection(next);
                     setIntX(next.x());
@@ -196,14 +198,24 @@ public class Enemy extends Fighter {
                 }
 
 
-            } else {
+            } else if( terrifyTimer>0) {
+                GridPos nextPos = findPosAwayFromPlayer();
+                if (nextPos != null) {
+                    updateDirection(nextPos);
+                    setIntX(nextPos.x());
+                    setIntY(nextPos.y());
+                    state = EnemyState.WALK;
+                } else {
+                    state = EnemyState.IDLE;
+                }
+            }else {
                 state = EnemyState.IDLE;
             }
         }
     }
 
-    public void terrify() {
-        this.terrifyTimer = 12f;
+    public void terrify(int distance) {
+        this.terrifyTimer = Math.max(Math.max(10f-distance*2,2f),this.terrifyTimer);
     }
 
     public void immobilize() {

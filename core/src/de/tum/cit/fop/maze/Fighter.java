@@ -185,7 +185,14 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
             if (fighter instanceof Player p) {
                 SkillTree skills = gameScreen.getPlayerProgression().getSkillTree();
                 if (skills.getLevel(SkillType.SLAY_TERRIFY)>=1 && attack.getAttackType()== Attack.AttackType.Slay) {
-                    e.terrify();
+                    for (DynamicGameObject obj : gameScreen.getDynObjects()) {
+                        if (obj instanceof Enemy e2) {
+                            int dist = Enemy.calcManhattan(e2.getGridPos(),p.getGridPos());
+                            if (dist <= 8) {
+                                e2.terrify(dist);
+                            }
+                        }
+                    }
                 }
                 if (skills.getLevel(SkillType.SLAY_CRITICAL)>=1 && p.getCombo()>=20 && attack.getAttackType()== Attack.AttackType.Slay) {
                     damageScaler = 10f;

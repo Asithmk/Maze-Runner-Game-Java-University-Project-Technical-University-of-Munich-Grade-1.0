@@ -273,7 +273,7 @@ public class Player extends Fighter {
 
     @Override
     public boolean canAttackNow(Attack.AttackType type) {
-        return (int)(Attack.getStaminaUsage(type,0f)*maxStam) <= stam || getCombo() > 15; // Subtract combo afterwards
+        return (int)(Math.min((Attack.getStaminaUsage(type,0f)*maxStam),15)) <= stam || getCombo() > 15; // Subtract combo afterwards
     }
 
 

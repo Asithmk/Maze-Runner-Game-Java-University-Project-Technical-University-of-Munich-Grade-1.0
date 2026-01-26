@@ -1201,4 +1201,8 @@ private static int puddletime=5;
     public Texture getBlackCircleTexture() {
         return blackCircleTexture;
     }
+
+    public ArrayList<DynamicGameObject> getDynObjects() {
+        return dynamicObjects;
+    }
 }
