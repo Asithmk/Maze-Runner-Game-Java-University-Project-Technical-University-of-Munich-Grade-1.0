@@ -65,7 +65,7 @@ public class VisualSkillTree {
             float xSpacing = 800f / (row.size() + 1);
             for (int i = 0; i < row.size(); i++) {
                 float x = xSpacing * (i + 1);
-                row.get(i).setPosition(new Vector2(x, y));
+                row.get(i).setPosition(new Vector2(x-400f, y));
             }
         }
     }

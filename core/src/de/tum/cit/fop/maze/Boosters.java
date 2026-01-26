@@ -521,6 +521,12 @@ public class Boosters implements Screen {
                     for (BoosterCardPile card :flyingCards) {
                         if (closest == null || distToMiddle(closest) > distToMiddle(card)) closest = card;
                     }
+                    if (closest == null) {
+                        closest = new BoosterCardPile(
+                                getRandomType(),
+                                BoosterCardPile.BoosterQuality.fromIdx(getRandomQualityIdx(Lootbox.getWeights(BoosterCardPile.BoosterQuality.fromIdx(currAnimLootbox))))
+                        );
+                    }
                     wonCard = closest;
                     System.out.println("flying cardsnum: "+flyingCards.size()+" cooldown: "+spawnCooldown);
                     addCard(wonCard);

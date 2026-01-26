@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -179,20 +180,20 @@ public class Attack {
     }
 
     public String getAttackDisplay() {
-        return switch (attack) {
-            case Slay -> "Q";
-            case Stab -> "W";
-            case Swing -> "E";
-            case Throw -> "R";
-        };
+        return Input.Keys.toString(switch (attack) {
+            case Slay -> KeyBindings.get(KeyBindings.KeyBind.SLAY);
+            case Stab -> KeyBindings.get(KeyBindings.KeyBind.STAB);
+            case Swing -> KeyBindings.get(KeyBindings.KeyBind.SWING);
+            case Throw -> KeyBindings.get(KeyBindings.KeyBind.THROW);
+        });
     }
     public String getParryDisplay() {
-        return switch (attack) {
-            case Slay -> "A";
-            case Stab -> "S";
-            case Swing -> "D";
-            case Throw -> "F";
-        };
+        return Input.Keys.toString(switch (attack) {
+            case Slay -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY);
+            case Stab -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB);
+            case Swing -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING);
+            case Throw -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW);
+        });
     }
 
     public Vector2 getDisplayPosVec() {

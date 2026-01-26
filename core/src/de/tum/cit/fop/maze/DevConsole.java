@@ -65,9 +65,21 @@ public class DevConsole extends Window {
                                 var set [path] [value]
                                 var ? [path]
                                 var get [path]
-                                var reset [path]""");
+                                var reset [path]\n-----------------------------------""");
         helpMap.put("sethealth","sethealth [Health]");
-        helpMap.put("tp","tp [X] [Y]");
+        helpMap.put("god","god -> Set Thanos invincible / god-mode");
+        helpMap.put("human","human -> Deactivate god-mode");
+        helpMap.put("cheats","cheats -> Enable cheats");
+        helpMap.put("nocheats","nocheats -> Disable cheats");
+        helpMap.put("stoptime","stoptime -> Disable avenger movement");
+        helpMap.put("starttime","starttime -> Enable avenger movement");
+        helpMap.put("kill","kill -> Shortcut vor 'sethealth 0'");
+        helpMap.put("givekey","givekey -> Gives the key for this level");
+        helpMap.put("tpexit","tpexit -> Teleports Thanos to the exit");
+        helpMap.put("skip","skip -> Shortcut for 'givekey' and 'tpexit'");
+        helpMap.put("tp","tp [X] [Y] -> Teleport to given position");
+        helpMap.put("help","help -> Display command options");
+        helpMap.put("clear","clear -> Clear the console");
     }
 
     /**
@@ -80,6 +92,8 @@ public class DevConsole extends Window {
         aliases.put("nocheats","var set cheats 0");
         aliases.put("stoptime","var set tickEntities 0");
         aliases.put("starttime","var set tickEntities 1");
+        aliases.put("kill","sethealth 0");
+        aliases.put("?","help");
     }
 
 
@@ -346,6 +360,18 @@ public class DevConsole extends Window {
                     }
                     throw new CommandSyntaxException(command,"skip");
                 }
+
+                else if (words[0].equals("help")) {
+                    if (words.length == 1) {
+                        StringBuilder s = new StringBuilder();
+                        for (String val : helpMap.values()) {
+                            s.append(val).append("\n");
+                        }
+                        return s.toString();
+                    }
+                    throw new CommandSyntaxException(command,"help");
+                }
+
 
             }
         } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException e) {

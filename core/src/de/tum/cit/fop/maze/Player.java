@@ -245,19 +245,19 @@ public class Player extends Fighter {
 
     public int attackKeyCodeFromAttackType(Attack.AttackType type) {
         return switch(type) {
-            case Slay -> Input.Keys.Q;
-            case Stab -> Input.Keys.W;
-            case Swing -> Input.Keys.E;
-            case Throw -> Input.Keys.R;
+            case Slay -> KeyBindings.get(KeyBindings.KeyBind.SLAY);
+            case Stab -> KeyBindings.get(KeyBindings.KeyBind.STAB);
+            case Swing -> KeyBindings.get(KeyBindings.KeyBind.SWING);
+            case Throw -> KeyBindings.get(KeyBindings.KeyBind.THROW);
         };
     }
 
     public int parryKeyCodeFromAttackType(Attack.AttackType type) {
         return switch(type) {
-            case Slay -> Input.Keys.A;
-            case Stab -> Input.Keys.S;
-            case Swing -> Input.Keys.D;
-            case Throw -> Input.Keys.F;
+            case Slay -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY);
+            case Stab -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB);
+            case Swing -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING);
+            case Throw -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW);
         };
     }
 

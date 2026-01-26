@@ -264,14 +264,14 @@ public class SettingsScreen implements Screen {
         bindingsTable.add(zoomOutButton).width(170).height(75).row();
 
         Table attacksTable = new Table();
-        attacksTable.add(swingButton).width(220).height(75).padRight(20).padBottom(10);
-        attacksTable.add(counterSwingButton).width(220).height(75).padRight(20).padBottom(10);
+        attacksTable.add(slayButton).width(220).height(75).padRight(20).padBottom(10);
         attacksTable.add(stabButton).width(220).height(75).padRight(20).padBottom(10);
-        attacksTable.add(counterStabButton).width(220).height(75).padRight(20).row();
-        attacksTable.add(slayButton).width(220).height(75).padRight(20);
+        attacksTable.add(swingButton).width(220).height(75).padRight(20).padBottom(10);
+        attacksTable.add(throwButton).width(220).height(75).padRight(20).padBottom(10).row();
         attacksTable.add(counterSlayButton).width(220).height(75).padRight(20);
-        attacksTable.add(throwButton).width(220).height(75).padRight(20);
-        attacksTable.add(counterThrowButton).width(220).height(75).row();
+        attacksTable.add(counterStabButton).width(220).height(75).padRight(20);
+        attacksTable.add(counterSwingButton).width(220).height(75).padRight(20);
+        attacksTable.add(counterThrowButton).width(220).height(75).padRight(20).row();
 
         table.add(settingsLabel).top().padBottom(20).row();
         table.add(musicLabel).padBottom(20).row();

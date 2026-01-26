@@ -39,12 +39,12 @@ public class KeyBindings {
         keys.put(KeyBind.CONSOLE, Input.Keys.TAB);
         keys.put(KeyBind.ZOOM_IN, Input.Keys.I);
         keys.put(KeyBind.ZOOM_OUT, Input.Keys.O);
-        keys.put(KeyBind.SWING, Input.Keys.Q);
-        keys.put(KeyBind.COUNTER_SWING, Input.Keys.A);
+        keys.put(KeyBind.SLAY, Input.Keys.Q);
+        keys.put(KeyBind.COUNTER_SLAY, Input.Keys.A);
         keys.put(KeyBind.STAB, Input.Keys.W);
         keys.put(KeyBind.COUNTER_STAB, Input.Keys.S);
-        keys.put(KeyBind.SLAY, Input.Keys.E);
-        keys.put(KeyBind.COUNTER_SLAY, Input.Keys.D);
+        keys.put(KeyBind.SWING, Input.Keys.E);
+        keys.put(KeyBind.COUNTER_SWING, Input.Keys.D);
         keys.put(KeyBind.THROW, Input.Keys.R);
         keys.put(KeyBind.COUNTER_THROW, Input.Keys.F);
     }

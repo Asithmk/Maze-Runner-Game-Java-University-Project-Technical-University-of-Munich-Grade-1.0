@@ -89,7 +89,7 @@ public class SkillTreeScreen implements Screen {
         }
 
 
-        TextButton back = new TextButton("Back", game.getSkin());
+        TextButton back = new TextButton("Back", game.getButtonSkin());
         back.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -128,7 +128,7 @@ public class SkillTreeScreen implements Screen {
 
         boolean toolTipVisible = false;
         for (SkillTreeNode node : tree.getNodes()) {
-            if (distanceSq(node.getPosition().x + 64, node.getPosition().y + 64, cursorX, cursorY) < 64 * 64) {
+            if (distanceSq(node.getPosition().x+Gdx.graphics.getWidth()/2f, node.getPosition().y, cursorX, cursorY) < 64 * 64) {
                 toolTipVisible = true;
                 tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
 
@@ -144,8 +144,8 @@ public class SkillTreeScreen implements Screen {
 
             for (SkillTreeNode pre : node.getPrerequisites()) {
                 shapeRenderer.line(
-                        pre.getPosition().x + 64, pre.getPosition().y + 64,
-                        node.getPosition().x + 64, node.getPosition().y + 64
+                        pre.getPosition().x + Gdx.graphics.getWidth()/2f, pre.getPosition().y,
+                        node.getPosition().x + Gdx.graphics.getWidth()/2f, node.getPosition().y
                 );
             }
         }

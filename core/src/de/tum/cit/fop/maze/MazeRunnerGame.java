@@ -357,7 +357,7 @@ public class MazeRunnerGame extends Game {
 
     public void goToGame() {
         this.setScreen(gameScreen);
-        playIngameMusic();
+        if (hasRunningGame()) playIngameMusic();
     }
 
     public void goToLobby(){
