@@ -1132,6 +1132,9 @@ private static int puddletime=5;
         this.shakeIntensity = intensity;
     }
     public void onEnemyKilled(Enemy enemy) {
+        if (this.achievementManager != null) {
+            this.achievementManager.onEvent("HUNTER", 1);
+        }
         // 1. Convert visualPos (grid coords) to world coords (pixels)
         // and center the effect in the cell
         float x = enemy.getVisualPos().x * FieldManager.CELL_SIZE + (FieldManager.CELL_SIZE / 2f);

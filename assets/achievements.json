@@ -4,7 +4,7 @@
     "name": "Hard to Kill",
     "description": "Survive 2 minutes in the maze.",
     "type": "SURVIVOR",
-    "requirement": 2,
+    "requirement": 120,
     "progress": 0,
     "unlocked": false
   },
