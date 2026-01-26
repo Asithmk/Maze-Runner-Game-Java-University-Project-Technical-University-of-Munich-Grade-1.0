@@ -15,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.progression.PlayerProgression;
+import de.tum.cit.fop.maze.progression.SkillTreeScreen;
 
 public class Lobby implements Screen {
 

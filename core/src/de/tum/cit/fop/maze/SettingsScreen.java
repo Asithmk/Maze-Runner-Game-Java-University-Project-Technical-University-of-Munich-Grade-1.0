@@ -15,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import de.tum.cit.fop.maze.helpers.FieldManager;
+import de.tum.cit.fop.maze.helpers.KeyBindings;
 
 public class SettingsScreen implements Screen {
     private MazeRunnerGame game;

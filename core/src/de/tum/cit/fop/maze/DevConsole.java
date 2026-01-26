@@ -7,12 +7,16 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.exceptions.CommandSyntaxException;
+import de.tum.cit.fop.maze.exceptions.InvalidValueException;
+import de.tum.cit.fop.maze.exceptions.NoPermissionException;
+import de.tum.cit.fop.maze.exceptions.UnknownVariableException;
 
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 
-import static de.tum.cit.fop.maze.FieldManager.*;
+import static de.tum.cit.fop.maze.helpers.FieldManager.*;
 
 public class DevConsole extends Window {
 

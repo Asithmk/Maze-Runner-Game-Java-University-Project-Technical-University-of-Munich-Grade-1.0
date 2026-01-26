@@ -13,6 +13,16 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector3;
+import de.tum.cit.fop.maze.exceptions.InvalidValueException;
+import de.tum.cit.fop.maze.gameobjects.*;
+import de.tum.cit.fop.maze.helpers.FieldManager;
+import de.tum.cit.fop.maze.helpers.KeyBindings;
+import de.tum.cit.fop.maze.helpers.KeyType;
+import de.tum.cit.fop.maze.mazegenerator.MazeGenerator;
+import de.tum.cit.fop.maze.mazegenerator.ShapePlaceMazeGenerator;
+import de.tum.cit.fop.maze.mazegenerator.SimpleFileMazeGenerator;
+import de.tum.cit.fop.maze.progression.BoosterCardPile;
+import de.tum.cit.fop.maze.progression.PlayerProgression;
 
 import java.util.*;
 
@@ -363,7 +373,7 @@ private static Texture backgroundback;
         currentDisState = disintegrationState.BLACK;
         if (generator instanceof ShapePlaceMazeGenerator sPMG) sPMG.populate();
         placeGeneratorBatch();
-        camera.position.set(maxX/2f*FieldManager.CELL_SIZE,maxY/2f*FieldManager.CELL_SIZE,0f);
+        camera.position.set(maxX/2f* FieldManager.CELL_SIZE,maxY/2f*FieldManager.CELL_SIZE,0f);
         camera.zoom =0.6f;
     }
 

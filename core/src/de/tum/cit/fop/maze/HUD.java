@@ -16,9 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-
-import java.util.ArrayList;
-import java.util.List;
+import de.tum.cit.fop.maze.helpers.FieldManager;
+import de.tum.cit.fop.maze.helpers.KeyType;
+import de.tum.cit.fop.maze.progression.PlayerProgression;
 
 /**
  * The HUD (Heads-Up Display) class is responsible for rendering the user interface
