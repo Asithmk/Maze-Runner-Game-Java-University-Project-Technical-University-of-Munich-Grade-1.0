@@ -344,8 +344,8 @@ private static int puddletime=5;
         }
         screen.camera.zoom = zoom;
         screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen);
-        screen.maxX = screen.generator.maze_width;
-        screen.maxY = screen.generator.maze_height;
+        screen.maxX = screen.generator.maze_width-1;
+        screen.maxY = screen.generator.maze_height-1;
         screen.initializeCam();
         screen.placeGeneratorBatch();
         return screen;
@@ -555,37 +555,27 @@ private static int puddletime=5;
         }
     }
 
-
-    @Override
-    public void render(float delta) {
-        if (currentDisState != disintegrationState.NOTHING)
-            progressDisintegrationState(delta);
-        else {
-            if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)) && player != null) {
-                toggleConsole();
-            }
-            //game.getConsole().setVisible(showConsole);
-            if (showConsole) {
-                delta = 0f;
-            }
-            if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
-                camera.zoom += .50f * delta;
-            }
-            if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
-                camera.zoom -= .50f * delta;
-            }
-            camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);
-            if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-                lightningZone.pauseSound();
-                game.showGameMenu();
-            }
-            gameTime += delta;
+    private void processGeneralInputs(float delta) {
+        if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)) && player != null) {
+            toggleConsole();
         }
-        game.disposePreviousScreen();
+        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
+            camera.zoom += .50f * delta;
+        }
+        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
+            camera.zoom -= .50f * delta;
+        }
+        camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            lightningZone.pauseSound();
+            game.showGameMenu();
+        }
+    }
 
+    public void tickEntities(float delta) {
         if (player != null && !playerHidden) {
             player.handleCombat();
-            player.handleInputs(); // Could walk into the exit and then the animation appears immediately
+            player.handleInputs(); // After going to the exit, when disintegration happens, player will become null
             if (player == null) return;
             player.tick(delta);
             survivalTimer += delta;
@@ -595,74 +585,36 @@ private static int puddletime=5;
             survivalTimer = 0;
         }
 
-        if (generator != null && generator.hasNext()) {
-            revealCountdown -= delta;
-            boolean ANIMATE_GENERATION = FieldManager.getIntValueFromPath(FieldManager.Field.DebugAnimateGeneration.path) == 1;
-            while (revealCountdown <= 0 || (!ANIMATE_GENERATION && generator.hasNext())) {
-                revealCountdown = REVEAL_INTERVAL;
-                placeGeneratorBatch();
-            }
-        }
-
-
         if (FieldManager.getIntValueFromPath(FieldManager.Field.TickEntities.path) == 1) {
             for (DynamicGameObject dynObj : dynamicObjects) {
                 dynObj.tick(delta);
             }
         }
+    }
 
-        ScreenUtils.clear(0, 0, 0, 1);
-        updateCameraPos(delta);
-
-        SpriteBatch batch = game.getSpriteBatch();
-
-        batch.setProjectionMatrix(camera.combined);
+    public void drawBackground(SpriteBatch batch) {
         batch.begin();
 
         float mazeWidth = (maxX + 1) * FieldManager.CELL_SIZE;
         float mazeHeight = (maxY + 1) * FieldManager.CELL_SIZE;
 
-        // --- BOX 2: The Tiled Starry Background (unnamed.jpg) ---
-        float backgroundScale = 5.0f; // Total area size
+        float backgroundScale = 5.0f;
         float backgroundWidth = mazeWidth * backgroundScale;
         float backgroundHeight = mazeHeight * backgroundScale;
 
-        // How many times should the image repeat?
-        // (Area Size / Image Pixel Size)
         float repeatsX = backgroundWidth / backgroundback.getWidth();
         float repeatsY = backgroundHeight / backgroundback.getHeight();
 
-        // Draw Box 2 Centered and Tiled
         batch.draw(
                 backgroundback,
-                (mazeWidth / 2f) - (backgroundWidth / 2f), // X position
-                (mazeHeight / 2f) - (backgroundHeight / 2f), // Y position
+                (mazeWidth / 2f) - (backgroundWidth / 2f),
+                (mazeHeight / 2f) - (backgroundHeight / 2f),
                 backgroundWidth,
                 backgroundHeight,
-                0, 0,           // Starting U, V (0,0 is top-left)
-                repeatsX,       // Ending U (How many times to repeat horizontally)
-                repeatsY        // Ending V (How many times to repeat vertically)
+                0, 0,
+                repeatsX,
+                repeatsY
         );
-
-        // --- BOX 1: The Maze Floor (img_1.png) ---
-        batch.setColor(1f, 1f, 1f, 0.5f);
-        batch.draw(
-                backgroundTexture,
-                0,
-                0,
-                mazeWidth,
-                mazeHeight
-        );
-        batch.setColor(1f, 1f, 1f, 1f);
-
-//        batch.setColor(0.05f, 0.05f, 0.15f, 1f);
-//        batch.draw(
-//                whitePixelTexture,
-//                0,
-//                0,
-//                (maxX + 1) * FieldManager.CELL_SIZE,
-//                (maxY + 1) * FieldManager.CELL_SIZE
-//        );
 
         batch.setColor(1f, 1f, 1f, 0.5f);
         batch.draw(
@@ -673,9 +625,10 @@ private static int puddletime=5;
                 (maxY + 1) * FieldManager.CELL_SIZE
         );
         batch.setColor(1f, 1f, 1f, 1f);
+        batch.end();
+    }
 
-
-        renderDebugDistances(batch);
+    public void renderBlood(SpriteBatch batch, float delta) {
         for(int i=activePuddles.size()-1;i>=0;i--) {
             BloodPuddle bP=activePuddles.get(i);
             batch.draw(bloodPuddleTexture,bP.x-32,bP.y-32);
@@ -684,7 +637,6 @@ private static int puddletime=5;
                 activePuddles.remove(i);
             }
         }
-
         batch.end();
         batch.begin();
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -692,17 +644,9 @@ private static int puddletime=5;
             pE.update(delta);
             pE.draw(batch);
         }
+    }
 
-        for (StaticGameObject obj : grid.values()) {
-            obj.draw(batch);
-            if (obj instanceof IronManShieldTrap trap) {
-                trap.update(delta);
-            } else if (obj instanceof ExitPoint p) {
-                p.update(delta, player);
-            }
-        }
-
-        List<Attack> attacksToDraw = new LinkedList<>();
+    public void renderAttackAnimations(List<Attack> attacksToDraw, SpriteBatch batch) {
         if (player != null && player.getCurrentAttack() != null && player.getHealth() > 0) {
             attacksToDraw.add(player.getCurrentAttack());
             player.getCurrentAttack().renderAttackSword(batch);
@@ -713,18 +657,17 @@ private static int puddletime=5;
                 f.getCurrentAttack().renderAttackSword(batch);
             }
         }
+    }
 
-
-        if (player != null && !playerHidden) player.draw(batch);
-
-        batch.end();
+    public void renderDynamicGameObjects(SpriteBatch batch,float delta) {
         batch.setShader(disintegrationShaderProgram);
         // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
-                ((Enemy) dynObj).draw(batch);
+                ((Enemy) dynObj).draw(batch); // beginning and ending batch itself
             }
         }
+
         batch.setShader(null);
         batch.begin();
         for (DynamicGameObject dynObj : dynamicObjects) {
@@ -732,12 +675,9 @@ private static int puddletime=5;
                 ((Enemy) dynObj).drawHealthBar(batch,delta);
             }
         }
+    }
 
-        if (deathEffectStarted) {
-            deathEffect.update(delta);
-            deathEffect.draw(batch);
-        }
-
+    public void handleLightingZone(SpriteBatch batch, float delta) {
         if (lightningZone != null && currentDisState == disintegrationState.NOTHING) {
             lightningZone.tick(delta);
             if (player != null) {
@@ -750,18 +690,9 @@ private static int puddletime=5;
             }
             lightningZone.draw(batch);
         }
+    }
 
-
-        for (int i = activeEffects.size() - 1; i >= 0; i--) {
-            com.badlogic.gdx.graphics.g2d.ParticleEffect effect = activeEffects.get(i);
-            effect.update(delta);
-            effect.draw(batch);
-
-            if (effect.isComplete()) {
-                effect.dispose();
-                activeEffects.remove(i);
-            }
-        }
+    public void drawAttackSymbols(SpriteBatch batch, List<Attack> attacksToDraw) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
 
         for (Attack a : attacksToDraw) {
@@ -791,23 +722,89 @@ private static int puddletime=5;
             }
         }
         batch.end();
+    }
 
+    @Override
+    public void render(float delta) {
+        if (showConsole) {
+            delta = 0f;
+        }
+        if (currentDisState != disintegrationState.NOTHING)
+            progressDisintegrationState(delta);
+        else {
+            processGeneralInputs(delta);
+            gameTime += delta;
+        }
+
+        game.disposePreviousScreen(); // If there was a previous screen, it can now be removed, as this one obviously replaced it
+
+        if (generator != null && generator.hasNext()) {
+            revealCountdown -= delta;
+            boolean ANIMATE_GENERATION = FieldManager.getIntValueFromPath(FieldManager.Field.DebugAnimateGeneration.path) == 1;
+            while (revealCountdown <= 0 || (!ANIMATE_GENERATION && generator.hasNext())) {
+                revealCountdown = REVEAL_INTERVAL;
+                placeGeneratorBatch();
+            }
+        }
+
+        tickEntities(delta);
+
+        ScreenUtils.clear(0, 0, 0, 1);
+        updateCameraPos(delta);
+
+        SpriteBatch batch = game.getSpriteBatch();
+
+        batch.setProjectionMatrix(camera.combined);
+
+        drawBackground(batch);
+
+        batch.begin();
+        renderDebugDistances(batch);
+        renderBlood(batch,delta);
+
+        for (StaticGameObject obj : grid.values()) {
+            obj.draw(batch);
+            if (obj instanceof IronManShieldTrap trap) {
+                trap.update(delta);
+            } else if (obj instanceof ExitPoint p) {
+                p.update(delta, player);
+            }
+        }
+
+        List<Attack> attacksToDraw = new LinkedList<>();
+
+        renderAttackAnimations(attacksToDraw,batch);
+        if (player != null && !playerHidden) player.draw(batch);
+
+        batch.end();
+
+        renderDynamicGameObjects(batch,delta); // begins batch
+
+        if (deathEffectStarted) {
+            deathEffect.update(delta);
+            deathEffect.draw(batch);
+        }
+
+        handleLightingZone(batch,delta);
+
+        for (int i = activeEffects.size() - 1; i >= 0; i--) {
+            com.badlogic.gdx.graphics.g2d.ParticleEffect effect = activeEffects.get(i);
+            effect.update(delta);
+            effect.draw(batch);
+            if (effect.isComplete()) {
+                effect.dispose();
+                activeEffects.remove(i);
+            }
+        }
+        drawAttackSymbols(batch,attacksToDraw);
         updateHud(delta);
 
-        if (currentDisState == disintegrationState.BLACK ||currentDisState == disintegrationState.FADE) {
-            batch.begin();
-            float alpha = 1-(disintegration+1.5f)/0.8f;
-            batch.setColor(0f,0f,0f,alpha);
-            float x1 = camera.position.x - camera.viewportWidth/2;
-            float y1 = camera.position.y - camera.viewportHeight/2;
-            batch.draw(whitePixelTexture,x1,y1,camera.viewportWidth,camera.viewportHeight);
-            batch.end();
-        }
+        renderDisintegration(batch);
         game.getConsole().render();
-
 
         // Trigger Death
         if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
+            if (lightningZone != null) lightningZone.stopSound();
 
             deathEffect.setPosition(
                     player.getVisualX() + (FieldManager.CELL_SIZE / 2f),
@@ -825,6 +822,18 @@ private static int puddletime=5;
                 gameOver = true;
 
             }
+        }
+    }
+
+    public void renderDisintegration(SpriteBatch batch) {
+        if (currentDisState == disintegrationState.BLACK ||currentDisState == disintegrationState.FADE) {
+            batch.begin();
+            float alpha = 1-(disintegration+1.5f)/0.8f;
+            batch.setColor(0f,0f,0f,alpha);
+            float x1 = camera.position.x - camera.viewportWidth/2;
+            float y1 = camera.position.y - camera.viewportHeight/2;
+            batch.draw(whitePixelTexture,x1,y1,camera.viewportWidth,camera.viewportHeight);
+            batch.end();
         }
     }
 
@@ -897,13 +906,6 @@ private static int puddletime=5;
             spawnRandomHeart();
             heartSpawnTimer = 0;
         }
-        for (Achievement ach : achievementManager.getAchievements()) {
-            if (ach.unlocked && !unlockedPopups.contains(ach.id)) {
-                unlockedPopups.add(ach.id);
-                hud.showAchievement(ach);
-            }
-        }
-
 
         if (hud != null && player != null) {
 
@@ -911,14 +913,6 @@ private static int puddletime=5;
             hud.setHasSpeed(player.getSpeedBoostTimer()>0,player.getSpeedBoostTimer());
             hud.updateKeys(player.hasKey() ? 1:0, 1);
             hud.render(delta, player.getHealth(), player.getMaxHealth(),player.getStam(), player.getMaxStam(),player.getCombo());
-        }
-        boolean survivorDone=false;
-        for(Achievement ach:achievementManager.getAchievements()){
-            if(ach.id.equals("SURVIVOR_1")&&ach.unlocked){
-                survivorDone=true;
-                break;
-            }
-        hud.setunlocked(survivorDone);
         }
     }
 
@@ -1023,15 +1017,17 @@ private static int puddletime=5;
             generator.getBorderCoords(border);
             for (GridPos gp : border) {
                 if (grid.get(gp) instanceof ExitPoint) {
+                    System.out.println("Found exit at: "+gp);
                     for (int i = 0; i<4; i++) {
                         GridPos neighbor = gp.neighbor(i);
-                        if (isPosEmpty(neighbor)) {
+                        if ((!grid.containsKey(neighbor) || !grid.get(neighbor).hasCollision()) && neighbor.x()>=0 && neighbor.y()>=0&&neighbor.x()<=maxX&&neighbor.y()<=maxY) {
                             teleport(neighbor.x(),neighbor.y());
                             return;
                         }
                     }
                 }
             }
+            Gdx.app.error("Console","Apparently unable to find exit to tp to.");
         }
     }
 
@@ -1045,6 +1041,7 @@ private static int puddletime=5;
             progression.addXP(earnedXP);
             xpGranted = true;
         }
+        if (lightningZone != null) lightningZone.stopSound();
 
         achievementManager.onEvent("SPPEDRUNNER",(int) survivalTimer);
         Gdx.app.log("GAME","Exiting maze: Time: "+gameTime+", Score: "+getCurrentScore()+", BaseScore: "+generator.getMaxBaseScore()+", EstimatedTime: "+generator.getEstimatedTime());

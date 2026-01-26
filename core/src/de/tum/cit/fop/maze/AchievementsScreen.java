@@ -62,9 +62,6 @@ public class AchievementsScreen implements Screen {
         stage.addActor(overlayImage);
 
         listTable.clearChildren();
-        for (Achievement ach : manager.getAchievements()) {
-            addAchievementUI(listTable, ach, skin);
-        }
 
         createUI();
     }

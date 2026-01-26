@@ -48,6 +48,8 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
                 queuedObjects.add(new Player(gameScreen,gPos.x(),gPos.y()));
             }
         }
+        maze_width++;
+        maze_height++;
     }
 
     @Override
