@@ -19,6 +19,10 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import java.util.*;
 import java.util.List;
 
+
+/**
+ * The Boosters class handles the complete Booster loadout and Lootbox functionality
+ */
 public class Boosters implements Screen {
 
     private static final int MAX_SELECTED_COUNT = 5;
@@ -56,9 +60,12 @@ public class Boosters implements Screen {
     private Vector2 dragPos;
     private int claimed = -1;
 
+    /**
+     * Models the screen state
+     */
     private enum Mode {
-        LOADOUT,
-        LOOTBOX
+        LOADOUT, // In Loadout mode, the user can select up to five boosters, which will be active during gameplay
+        LOOTBOX // In Lootbox mode, the user can puy lootboxes and view the addicting opening
     }
     private Mode currentMode = Mode.LOADOUT;
 
@@ -105,6 +112,9 @@ public class Boosters implements Screen {
         setupMenu();
     }
 
+    /**
+     * Update the count of activated lootboxes and loadout slots
+     */
     public void updateStats() {
         unlockedSelected = game.getPlayerProgression().getLevel()/15 +2;
         int numUnlockedBoxes = game.getPlayerProgression().getLevel()/10 +1;
@@ -115,7 +125,10 @@ public class Boosters implements Screen {
 
     }
 
-
+    /**
+     * For serializing the game state
+     * @return An array representing all booster cards the player has
+     */
     public int[][] toBoosterArray() {
         int[][] arr = new int[BoosterCardPile.BoosterType.values().length][BoosterCardPile.BoosterQuality.values().length];
         for (int i = 0; i<arr.length; i++) {
@@ -129,6 +142,11 @@ public class Boosters implements Screen {
         }
         return arr;
     }
+
+    /**
+     * For serializing the game state
+     * @return An array with type and quality of each box in the loadout (column and row for the toBoosterArray)
+     */
     public int[] toSelBoosterArray() {
         int[] arr = new int[selectedBoosters.size()*2];
         int i=0;
@@ -154,6 +172,13 @@ public class Boosters implements Screen {
         return null;
     }
 
+    /**
+     * Loads the boosters and loadout from previously serialized arrays
+     * @param game: For Boosters constructor
+     * @param all: 2D-Array representing all boosters
+     * @param selected: Array representing selected loadout
+     * @return new instance of Boosters which has the given configuration w.r.t the available boosters
+     */
     public static Boosters fromArrays(MazeRunnerGame game, int[][] all, int[] selected) {
         Boosters b = new Boosters(game);
         if (all != null && selected != null) {
@@ -183,6 +208,9 @@ public class Boosters implements Screen {
         return b;
     }
 
+    /**
+     * For the gui, add lootboxes in order
+     */
     public void setupLootboxes(){
         lootboxes.add(new Lootbox(BoosterCardPile.BoosterQuality.COMMON));
         lootboxes.add(new Lootbox(BoosterCardPile.BoosterQuality.UNCOMMON));
@@ -200,6 +228,9 @@ public class Boosters implements Screen {
         lootboxButton.layout();
     }
 
+    /**
+     * Called when a lootbox animation is started. Resets animation parameters and starts by setting currentAnimState
+     */
     public void startLootboxAnimation() {
         animationTimeLeft = ANIMATION_AFTER_SPACE;
         currentAnimState = AnimationState.STARTED;
@@ -211,6 +242,11 @@ public class Boosters implements Screen {
         layoutInventory();
     }
 
+    /**
+     * Determines the cost per Lootbox
+     * @param i: given index of lootbox
+     * @return Cost per given lootbox
+     */
     public int lootBoxEssenceCost(int i) {
         return 3<<i;
     }
@@ -225,6 +261,10 @@ public class Boosters implements Screen {
         startLootboxAnimation();
     }
 
+    /**
+     * When buying a lootbox from cards, the cards need to be removed
+     * @param card
+     */
     public void removeCard(BoosterCardPile card) {
         if (card == null) return;
         card.reduceCount();
@@ -384,6 +424,12 @@ public class Boosters implements Screen {
 
     }
 
+    /**
+     * Starting drag and drop of cards in Loadout mode
+     * @param card: Card to drag
+     * @param x: X-Position where drag started
+     * @param y: Y-Position where drag started
+     */
     public void dragCard(BoosterCardPile card, float x, float y) {
         if (draggedCard == null && currentMode == Mode.LOADOUT && !game.hasRunningGame()) {
             draggedCard = card;
@@ -393,8 +439,6 @@ public class Boosters implements Screen {
 
         }
     }
-
-
 
     public void setCardInSelectedArray(BoosterCardPile card, int idx) {
         if (selectedBoosters.size() > idx) {
@@ -620,6 +664,9 @@ public class Boosters implements Screen {
         };
     }
 
+    /**
+     * Update the selected loadout / the lootbox display
+     */
     public void layoutSelected() {
         selectedTable.clear();
         if (currentMode == Mode.LOADOUT) {
@@ -701,7 +748,9 @@ public class Boosters implements Screen {
         }
     }
 
-
+    /**
+     * Update the selectable boosters (bottom of the screen). Subtract selected or dragged boosters / display only relevant boosters in lootbox mode
+     */
     public void layoutInventory() {
         invTable.clear();
         List<BoosterCardPile> filteredList = new ArrayList<>(allBoosters.size());
@@ -785,6 +834,10 @@ public class Boosters implements Screen {
 
     }
 
+    /**
+     * Aggregates all selected boosters in loadout to determine the total effect
+     * @return Map with aggregated booster values
+     */
     public Map<BoosterCardPile.BoosterType,Integer> getBoosterValues() {
         Map<BoosterCardPile.BoosterType,Integer> map = new HashMap<>();
         for (BoosterCardPile card :selectedBoosters) {
@@ -800,7 +853,11 @@ public class Boosters implements Screen {
     }
 
 
-
+    /**
+     * Unsure smooth behavior and rescaling on resizing the window
+     * @param width
+     * @param height
+     */
     @Override
     public void resize(int width, int height) {
         int columns = Math.max((width - 200) / BoosterCardPile.SIZE,1);

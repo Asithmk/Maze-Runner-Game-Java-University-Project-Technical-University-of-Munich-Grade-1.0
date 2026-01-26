@@ -7,6 +7,9 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Used to model lootboxes
+ */
 public class Lootbox {
 
     private final TextureRegion texture;
@@ -16,6 +19,11 @@ public class Lootbox {
     private boolean unlocked = true;
 
 
+    /**
+     * Static probability table for the lootboxes
+     * @param lootboxQual: The type of lootbox determines the row of the table
+     * @return the associated quality probabilities for given lootbox Quality
+     */
     public static float[] getWeights(BoosterCardPile.BoosterQuality lootboxQual) {
         return switch(lootboxQual) {
             case COMMON -> new float[]{0.9f,0.08f,0.017f,0.0029f,0.0001f};
