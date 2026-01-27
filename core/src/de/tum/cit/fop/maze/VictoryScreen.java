@@ -11,16 +11,18 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import de.tum.cit.fop.maze.helpers.KeyType;
 
 public class VictoryScreen implements Screen {
     private final MazeRunnerGame game;
     private final int survivalTime;
     private final int score;
-    private Lobby lobby;
+    private final Lobby lobby;
     private final boolean isEndlessMode;
     private Stage stage;
     private Texture backgroundTexture;
     private Texture overlayTexture;
+    private final String collectedName;
 
     public VictoryScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode) {
         this.game = game;
@@ -28,6 +30,7 @@ public class VictoryScreen implements Screen {
         this.score = gameScreen.getCurrentScore();
         this.lobby = new Lobby(game);
         this.isEndlessMode = isEndlessMode;
+        this.collectedName = gameScreen.getCurrentKeyType() == KeyType.Gauntlet ? "Gauntlet":"Infinity Stone";
     }
 
     @Override
@@ -67,7 +70,7 @@ public class VictoryScreen implements Screen {
         BitmapFont font = new BitmapFont();
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         Label subtitle = new Label(
-                "Thanos Escaped the Maze and successfully collected the Infinity Stone",
+                "Thanos Escaped the Maze and successfully collected the "+collectedName,
                 new Label.LabelStyle(font, Color.WHITE)
         );
         subtitle.setFontScale(2f);

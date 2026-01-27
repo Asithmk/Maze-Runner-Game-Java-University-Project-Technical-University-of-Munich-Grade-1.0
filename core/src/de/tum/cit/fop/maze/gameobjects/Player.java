@@ -154,7 +154,7 @@ public class Player extends Fighter {
         }
 
         if (isMoving()) {
-            float speedBooster = (1f+gameScreen.getBoosterValue(BoosterCardPile.BoosterType.SPEED)/10f);
+            float speedBooster = (1f+(float)Math.sqrt(gameScreen.getBoosterValue(BoosterCardPile.BoosterType.SPEED))/5f);
             float movement = delta *
                     (FieldManager.getFloatValueFromPath(isSprinting ?
                             FieldManager.Field.PlayerSprintSpeed.path :

@@ -22,8 +22,6 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 
 
 public class MenuScreen implements Screen {
-    private Music finalLineMusic;
-
 
     private final float NORMAL_TYPE_SPEED = 0.03f;
 
@@ -293,6 +291,7 @@ public class MenuScreen implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+
     }
 
     @Override
