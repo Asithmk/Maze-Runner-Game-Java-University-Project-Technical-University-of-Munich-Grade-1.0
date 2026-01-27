@@ -11,8 +11,10 @@ import de.tum.cit.fop.maze.exceptions.CommandSyntaxException;
 import de.tum.cit.fop.maze.exceptions.InvalidValueException;
 import de.tum.cit.fop.maze.exceptions.NoPermissionException;
 import de.tum.cit.fop.maze.exceptions.UnknownVariableException;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 
 import java.io.FileNotFoundException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
@@ -86,6 +88,9 @@ public class DevConsole extends Window {
         helpMap.put("help","help -> Display command options");
         helpMap.put("clear","clear -> Clear the console");
         helpMap.put("map","map [Path] -> Try to load the map file at given path");
+        helpMap.put("status","status -> Display the validity of the current run (if submissible for online leaderboard)");
+        helpMap.put("online","online -> Enable online mode for leaderboard submission");
+        helpMap.put("offline","offline -> Enable local variable tree, disabling leaderboard submission");
     }
 
     /**
@@ -235,6 +240,12 @@ public class DevConsole extends Window {
     private String execCommand(String command) {
         commandIndex = -1;
         currentTypingCommand = "";
+        try {
+            game.pW.println(command);
+
+        } catch (Exception e) {
+            System.out.println("Did not write");
+        };
 
         String[] words =  command.split("\\x20");
         try {
@@ -391,6 +402,31 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,helpMap.get("map"));
                 }
 
+                else if (words[0].equals("status")) {
+                    if (words.length == 1) {
+                        return "Current status: "+ ((game.getValidityStatus()) ? "Clean!" : "Invalid!");
+                    } else {
+                        throw new CommandSyntaxException(command,helpMap.get("status"));
+                    }
+                }
+
+                else if (words[0].equals("online")) {
+                    if (words.length == 1) {
+                        FieldManager.onlineMode = true;
+                        return game.getValidityStatus() ? execCommand("status") : "Invalid status, not submissible for online leaderboard. Please restart the level";
+                    } else {
+                        throw new CommandSyntaxException(command,helpMap.get("online"));
+                    }
+                }
+
+                else if (words[0].equals("offline")) {
+                    if (words.length == 1) {
+                        FieldManager.onlineMode = false;
+                        return "You can cheat again!";
+                    } else {
+                        throw new CommandSyntaxException(command,helpMap.get("offline"));
+                    }
+                }
 
             }
         } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException e) {

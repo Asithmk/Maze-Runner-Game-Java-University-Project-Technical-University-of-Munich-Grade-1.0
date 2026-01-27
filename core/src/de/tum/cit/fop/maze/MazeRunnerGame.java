@@ -19,6 +19,8 @@ import de.tum.cit.fop.maze.progression.Boosters;
 import de.tum.cit.fop.maze.progression.PlayerProgression;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.io.PrintWriter;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -54,6 +56,7 @@ public class MazeRunnerGame extends Game {
     private float endlessModeTime = 0f;
     private int endlessModeScore = 0;
     private int levelEndless = 0;
+    private boolean cleanEndlessMode = true;
     private List<KeyType> collectedStones = new ArrayList<>();
 
     private Boosters boosters;
@@ -76,6 +79,10 @@ public class MazeRunnerGame extends Game {
     private static Music[] ingameMusic;
     private int currIngameMusicIndex = -1;
 
+    public Socket socket;
+    public PrintWriter pW;
+
+
 
     /**
      * Constructor for MazeRunnerGame.
@@ -88,12 +95,27 @@ public class MazeRunnerGame extends Game {
 
     }
 
+    public void testConnection() {
+        try {
+            socket = new Socket("localhost",9090);
+            System.out.println(socket.isConnected());
+            pW = new PrintWriter(socket.getOutputStream(), true);
+
+            String messageToSend = "Hello, Server!";
+            pW.println(messageToSend); // Use println to send the message
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     /**
      * Called when the game is created. Initializes the SpriteBatch and Skin.
      */
     @Override
     public void create() {
-
+        testConnection();
+        FieldManager.init(false);
+        FieldManager.game = this;
 
         this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
@@ -130,8 +152,6 @@ public class MazeRunnerGame extends Game {
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("music/GitarrenQuartett.mp3"));
 
 
-        FieldManager.init(false);
-        FieldManager.game = this;
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -259,6 +279,7 @@ public class MazeRunnerGame extends Game {
         float difficultyOffset = diffBoosterVal > 0 ? (float) (Math.sqrt(diffBoosterVal)) : 0f;
         currentGameMode = GameMode.ENDLESS;
         difficulty = -FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path)+difficultyOffset;
+        cleanEndlessMode = FieldManager.onlineMode;
         endlessModeScore = 0;
         endlessModeTime = 0f;
         levelEndless = 0;
@@ -474,6 +495,11 @@ public class MazeRunnerGame extends Game {
         return boosters;
     }
 
-
+    public void invalidateRun() {
+        cleanEndlessMode = false;
+    }
+    public boolean getValidityStatus() {
+        return cleanEndlessMode;
+    }
 
 }

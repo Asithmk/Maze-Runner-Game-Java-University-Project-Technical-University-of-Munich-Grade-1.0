@@ -49,6 +49,15 @@ public class KeyBindings {
         keys.put(KeyBind.COUNTER_THROW, Input.Keys.F);
     }
 
+    public static int getVolume(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return 50;
+        }
+
+    }
+
     public static void load(){
         FileHandle file = Gdx.files.internal(FILENAME);
         if(!file.exists()){
@@ -57,7 +66,13 @@ public class KeyBindings {
         for(String line : file.readString().split("\n")){
             String[] parts = line.split("=");
             if(parts.length == 2){
-                keys.put(KeyBind.valueOf(parts[0]), Integer.valueOf(parts[1]));
+                if (parts[0].equals("MUSIC_VOLUME")) {
+                    FieldManager.game.musicVolumne = getVolume(parts[1])/100f;
+                } else if (parts[0].equals("SOUND_VOLUME")) {
+                    FieldManager.game.soundVolume = getVolume(parts[1])/100f;
+                } else {
+                    keys.put(KeyBind.valueOf(parts[0]), Integer.valueOf(parts[1]));
+                }
             }
         }
     }
@@ -67,6 +82,8 @@ public class KeyBindings {
         for(KeyBind key : keys.keySet()){
             sb.append(key).append("=").append(keys.get(key)).append("\n");
         }
+        sb.append("MUSIC_VOLUME=").append((int)(FieldManager.game.musicVolumne*100)).append("\n");
+        sb.append("SOUND_VOLUME=").append((int)(FieldManager.game.soundVolume*100)).append("\n");
         Gdx.files.local(FILENAME).writeString(sb.toString(), false);
     }
 
@@ -74,7 +91,7 @@ public class KeyBindings {
         return keys.get(action);
     }
 
-    public static void set(KeyBind action, int keycode){
+    public static void set(KeyBind action, int keycode) {
         if (!keys.containsValue(keycode)) {
             keys.put(action, keycode);
             save();

@@ -32,6 +32,9 @@ public class SettingsScreen implements Screen {
 
     private Table mainTable;
 
+    private float saveTimer = 0f;
+    private boolean needsSave = false;
+
 
     public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
@@ -217,6 +220,11 @@ public class SettingsScreen implements Screen {
         backButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 game.goToLobby();
+                if (needsSave) {
+                    saveTimer = 0f;
+                    needsSave = false;
+                    KeyBindings.save();
+                }
             }
         });
 
@@ -245,6 +253,8 @@ public class SettingsScreen implements Screen {
             public void changed(ChangeEvent changeEvent, Actor actor) {
                 game.musicVolumne = (musicSlider.getValue());
                 game.updateMusicVolume();
+                saveTimer = 1f;
+                needsSave = true;
             }
         });
 
@@ -254,6 +264,8 @@ public class SettingsScreen implements Screen {
             @Override
             public void changed(ChangeEvent changeEvent, Actor actor) {
                 game.soundVolume = soundSlider.getValue();
+                saveTimer = 1f;
+                needsSave = true;
             }
         });
 
@@ -307,7 +319,11 @@ public class SettingsScreen implements Screen {
 
     @Override
     public void render(float delta) {
-
+        if (saveTimer > 0) saveTimer -=delta;
+        if (saveTimer<= 0 && needsSave) {
+            KeyBindings.save();
+            needsSave = false;
+        }
         if (waitingForKey != null) {
             for (int i = 0; i < 256; i++) {
                 if (Gdx.input.isKeyJustPressed(i)) {

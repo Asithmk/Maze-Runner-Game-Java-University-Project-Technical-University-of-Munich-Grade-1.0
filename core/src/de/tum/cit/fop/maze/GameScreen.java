@@ -747,6 +747,8 @@ private static Texture backgroundback;
             }
         }
 
+        if(!FieldManager.onlineMode) game.invalidateRun();
+
         tickEntities(delta);
 
         ScreenUtils.clear(0, 0, 0, 1);
@@ -1185,5 +1187,6 @@ private static Texture backgroundback;
     public ArrayList<DynamicGameObject> getDynObjects() {
         return dynamicObjects;
     }
+
 
 }

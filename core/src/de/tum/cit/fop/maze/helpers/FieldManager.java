@@ -12,6 +12,7 @@ import de.tum.cit.fop.maze.exceptions.UnknownVariableException;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
  * This class stores important constants at one place to make changing them easier and improve the general structure and overview
@@ -45,8 +46,11 @@ public abstract class FieldManager {
     private static FileHandle writeFile;
 
     public static GameVariable root;
+    public static GameVariable reference; // Read only tree initialize from internal files
 
     private static JsonReader reader = new JsonReader();
+
+    public static boolean onlineMode = false;
 
 
     public static final int CELL_SIZE = 32;
@@ -104,6 +108,7 @@ public abstract class FieldManager {
         try {
             JsonValue jsonVal = reader.parse(readFile.readString());
             root = GameVariable.fromJson(jsonVal,"","");
+            reference = GameVariable.fromJson(reader.parse(Gdx.files.internal(fallBackFile)),"","");
         } catch (ParseException e) {
             root = new GameVariableCategory("","");
             Gdx.app.error("FieldManager","Encountered error during parsing variables:\n "+e.getMessage());
@@ -187,7 +192,7 @@ public abstract class FieldManager {
     }
 
     private static AtomicGameVariable getVariableValueFromPath(String path) throws UnknownVariableException {
-        GameVariable var = root.getVariableAtPath(path);
+        GameVariable var = onlineMode ? reference.getVariableAtPath(path) : root.getVariableAtPath(path);
         if (var == null) throw new UnknownVariableException("Unknown Variable with path: "+path);
         if (var.getType() == GameVariable.VarType.CATEGORY) {
             throw new UnknownVariableException("The variable at path "+path+" is a variable group and does not have a value.");
