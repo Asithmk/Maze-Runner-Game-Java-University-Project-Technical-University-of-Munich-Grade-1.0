@@ -239,14 +239,18 @@ public class MazeRunnerGame extends Game {
      * Switches to the game screen.
      */
 
-    public void startLevelFromFile(String path) {
+    public void startLevelFromFile(String path,boolean external) {
         zoom = getCurrentZoom();
-        disposeAll();
+        GameScreen nGS = GameScreen.fromFilePath(this,path,zoom,external);
         currentLoadedPath = path;
         collectedStones.clear();
-        gameScreen = GameScreen.fromFilePath(this,path,zoom);
+        disposeAll();
+        gameScreen = nGS;
         currentGameMode = GameMode.SINGLE_LEVEL;
         this.setScreen(new LevelPreviewScreen(this,path));
+    }
+    public void startLevelFromFile(String path) {
+        startLevelFromFile(path,false);
     }
     public void startEndlessMode() {
         zoom = getCurrentZoom();

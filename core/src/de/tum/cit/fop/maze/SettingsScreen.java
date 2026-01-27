@@ -25,6 +25,7 @@ public class SettingsScreen implements Screen {
     private Skin skin;
     private Lobby lobby;
     private KeyBindings.KeyBind waitingForKey = null;
+    private ScrollPane scrollPane;
 
     private Texture backgroundTexture;
     private Texture overlayTexture;
@@ -61,8 +62,15 @@ public class SettingsScreen implements Screen {
         stage.addActor(overlayImage);
 
 
+
         Table table = new Table();
-        table.setFillParent(true);
+        scrollPane = new ScrollPane(table);
+        scrollPane.setFillParent(true);
+        scrollPane.setScrollingDisabled(true,false);
+        scrollPane.setForceScroll(false,true);
+        scrollPane.setScrollbarsVisible(true);
+        scrollPane.setFlickScroll(false);
+        table.padTop(100).padBottom(100);
 
         Label settingsLabel = new Label("Settings", game.getSkin(), "title");
         settingsLabel.setFontScale(0.6f);
@@ -286,7 +294,9 @@ public class SettingsScreen implements Screen {
         table.add(attacksTable).padBottom(30).row();
         table.add(backButton).width(75).height(25);
 
-        stage.addActor(table);
+
+
+        stage.addActor(scrollPane);
         mainTable = table;
     }
 

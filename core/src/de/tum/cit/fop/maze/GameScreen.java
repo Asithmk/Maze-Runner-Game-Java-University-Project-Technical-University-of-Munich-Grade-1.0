@@ -323,7 +323,7 @@ private static Texture backgroundback;
      * @param zoom: Old zoom to make it consistent
      * @return New instance of GameScreen as result from generation
      */
-    public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom) {
+    public static GameScreen fromFilePath(MazeRunnerGame game, String loadPath, float zoom, boolean external) {
         GameScreen screen = new GameScreen(game);
         screen.rng = new Random();
         if (loadPath.contains("1")) {
@@ -344,7 +344,7 @@ private static Texture backgroundback;
             screen.currentKey = KeyType.Gauntlet;
         }
         screen.camera.zoom = zoom;
-        screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen);
+        screen.generator = new SimpleFileMazeGenerator(loadPath,screen.rng.nextInt(1000000),screen, external);
         screen.maxX = screen.generator.maze_width-1;
         screen.maxY = screen.generator.maze_height-1;
         screen.initializeCam();
@@ -961,8 +961,6 @@ private static Texture backgroundback;
 
     }
 
-
-
     public DynamicGameObject getObjAt(GridPos gp) {
         if (player != null && player.getGridPos().equals(gp)) return player;
         for (DynamicGameObject dynObj : dynamicObjects) {
@@ -1187,4 +1185,5 @@ private static Texture backgroundback;
     public ArrayList<DynamicGameObject> getDynObjects() {
         return dynamicObjects;
     }
+
 }

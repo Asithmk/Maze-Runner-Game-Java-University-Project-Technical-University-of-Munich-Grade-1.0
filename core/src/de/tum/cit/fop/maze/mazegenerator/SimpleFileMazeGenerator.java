@@ -2,28 +2,35 @@ package de.tum.cit.fop.maze.mazegenerator;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
-import de.tum.cit.fop.maze.gameobjects.EntryPoint;
+import de.tum.cit.fop.maze.exceptions.InvalidMapFileException;
+import de.tum.cit.fop.maze.gameobjects.*;
 import de.tum.cit.fop.maze.GameScreen;
 import de.tum.cit.fop.maze.GridPos;
-import de.tum.cit.fop.maze.gameobjects.GameObject;
-import de.tum.cit.fop.maze.gameobjects.Player;
+
+import java.util.LinkedList;
+import java.util.Queue;
 
 public class SimpleFileMazeGenerator extends MazeGenerator {
 
     private final String loadPath;
+    private final boolean external;
 
-    public SimpleFileMazeGenerator(String loadPath, long seed, GameScreen gameScreen) {
+    public SimpleFileMazeGenerator(String loadPath, long seed, GameScreen gameScreen, boolean external) {
         super(-1, -1, seed, gameScreen);
         this.loadPath = loadPath;
         readFromFile();
+        this.external = external;
     }
 
     /**
      * Reads given file and adds all objects to the loading queue
      */
     public void readFromFile() {
-        FileHandle file = Gdx.files.internal(loadPath);
+        FileHandle file = external ? Gdx.files.local(loadPath) : Gdx.files.internal(loadPath);
         String text = file.readString();
+
+        boolean hasPlayer,hasExit,hasKey;
+        hasPlayer = hasExit = hasKey = false;
 
         for (String line : text.split("\n")) {
             if (line.isBlank()) continue;
@@ -49,12 +56,27 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
             GameObject obj = GameObject.fromId(gameScreen, id, gPos.x(), gPos.y());
             if (obj == null) continue;
             queuedObjects.add(obj);
-            if (obj instanceof EntryPoint) {
+            if (obj instanceof EntryPoint && !hasPlayer) {
                 queuedObjects.add(new Player(gameScreen,gPos.x(),gPos.y()));
+                hasPlayer = true;
+            } else if (obj instanceof ExitPoint) {
+                hasExit = true;
+            } else if (obj instanceof Key) {
+                hasKey = true;
             }
         }
         maze_width++;
         maze_height++;
+        if (!(successfullyLoaded() && hasPlayer && hasKey && hasExit)) {
+            throw new InvalidMapFileException();
+        }
+
+    }
+
+    public boolean successfullyLoaded() {
+        if (maze_width <= 2 || maze_height <= 2) return false; // Can not be a valid maze
+        return true;
+
     }
 
     @Override

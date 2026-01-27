@@ -12,6 +12,7 @@ import de.tum.cit.fop.maze.exceptions.InvalidValueException;
 import de.tum.cit.fop.maze.exceptions.NoPermissionException;
 import de.tum.cit.fop.maze.exceptions.UnknownVariableException;
 
+import java.io.FileNotFoundException;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
@@ -84,6 +85,7 @@ public class DevConsole extends Window {
         helpMap.put("tp","tp [X] [Y] -> Teleport to given position");
         helpMap.put("help","help -> Display command options");
         helpMap.put("clear","clear -> Clear the console");
+        helpMap.put("map","map [Path] -> Try to load the map file at given path");
     }
 
     /**
@@ -368,6 +370,25 @@ public class DevConsole extends Window {
                         return s.toString();
                     }
                     throw new CommandSyntaxException(command,"help");
+                }
+
+                else if (words[0].equals("map")) {
+                    if (words.length == 2) {
+                        try {
+                            String mapPath = words[1];
+                            try {
+                                if (!Gdx.files.local(mapPath).exists()) throw new FileNotFoundException("Can not find map file: "+mapPath);
+                                game.startLevelFromFile(mapPath,true);
+                            } catch (Exception e) {
+                                return "Could not load file: "+e.getMessage();
+                            }
+                            return "Successfully loaded map";
+                        } catch (NumberFormatException e) {
+                            throw new CommandSyntaxException(command,helpMap.get("map"));
+                        }
+
+                    }
+                    throw new CommandSyntaxException(command,helpMap.get("map"));
                 }
 
 
