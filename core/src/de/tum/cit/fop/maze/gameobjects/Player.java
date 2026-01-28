@@ -287,7 +287,7 @@ public class Player extends Fighter {
         if (gameScreen.consoleShown() || FieldManager.game.getScreen() != gameScreen) return;
 
         if (getCurrentAttack() != null && !getCurrentAttack().isCancelled()) {
-            if (KeyBindings.isKeyPressed(attackKeyFromAttackType(getCurrentAttack().getAttackType()))) {
+            if (!KeyBindings.isKeyPressed(attackKeyFromAttackType(getCurrentAttack().getAttackType()))) {
                 cancelAttack();
             }
         }
