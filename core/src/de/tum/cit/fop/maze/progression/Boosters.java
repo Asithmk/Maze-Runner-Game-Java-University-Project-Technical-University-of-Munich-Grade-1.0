@@ -59,6 +59,11 @@ public class Boosters implements Screen {
     private BoosterCardPile draggedCard = null;
     private Vector2 dragPos;
     private int claimed = -1;
+    private Image backgroundOverlay;
+    private Texture backgroundTexture;
+    private Image backgroundImage;
+
+
 
     /**
      * Models the screen state
@@ -318,7 +323,34 @@ public class Boosters implements Screen {
     }
 
     public void setupMenu() {
-        mainTable = new Table();
+
+
+
+            backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
+            backgroundImage = new Image(backgroundTexture);
+            backgroundImage.setFillParent(true);
+            stage.addActor(backgroundImage);
+
+
+            mainTable = new Table();
+            mainTable.setFillParent(true);
+
+
+            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            pixmap.setColor(0f, 0f, 0f, 0.5f); // dark overlay
+            pixmap.fill();
+            Texture overlayTexture = new Texture(pixmap);
+            pixmap.dispose();
+
+            backgroundOverlay = new Image(overlayTexture);
+            backgroundOverlay.setFillParent(true);
+            stage.addActor(backgroundOverlay);
+
+
+            mainTable = new Table();
+            mainTable.setFillParent(true);
+
+            mainTable = new Table();
         mainTable.setFillParent(true);
         backButton = new TextButton("Back",game.getButtonSkin());
         backButton.addListener(new ClickListener() {
@@ -342,6 +374,8 @@ public class Boosters implements Screen {
         selScrollPane = new ScrollPane(selectedTable);
         selScrollPane.setScrollingDisabled(false,true);
         selScrollPane.setScrollbarsVisible(true);
+
+
 
         mainTable.add(selScrollPane).minHeight(BoosterCardPile.SIZE);
         mainTable.row();
