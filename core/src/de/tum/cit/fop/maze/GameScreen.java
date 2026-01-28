@@ -194,7 +194,7 @@ private static Texture backgroundback;
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
         attackFont.setColor(0.3f,0.25f,0.18f,0.9f);
         attackFont.getData().setScale(1.5f);
-        backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("IMG_0162.png")));
+        backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("NewBack_.png")));
         backgroundback=new Texture(Gdx.files.internal("Dungeon Background Ideas.png"));
         backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
