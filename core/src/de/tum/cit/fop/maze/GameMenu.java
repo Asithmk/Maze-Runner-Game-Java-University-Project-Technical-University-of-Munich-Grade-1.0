@@ -83,7 +83,7 @@ public class GameMenu implements Screen {
 
         helpButton.addListener(new ClickListener(){
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new HelpScreen(game, gameScreen));
+                game.setScreen(new HelpScreen(game, GameMenu.this));
             }
         });
 
@@ -91,11 +91,11 @@ public class GameMenu implements Screen {
         float buttonHeight = 50;
 
         table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(helpButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(mapsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(lobbyButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(table);
     }

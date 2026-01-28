@@ -304,7 +304,7 @@ public class SettingsScreen implements Screen {
         table.add(bindingsTable).padBottom(50).row();
         table.add(attackKeysLabel).padBottom(30).row();
         table.add(attacksTable).padBottom(30).row();
-        table.add(backButton).width(75).height(25);
+        table.add(backButton).width(100).height(45);
 
 
 

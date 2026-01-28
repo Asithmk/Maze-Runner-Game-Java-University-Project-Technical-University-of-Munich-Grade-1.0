@@ -4,14 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 
@@ -21,11 +19,34 @@ public class HelpScreen implements Screen {
     private Stage stage;
     private Skin skin;
     private Lobby lobby;
-    private GameScreen gameScreen;
+    private Screen returnScreen;
+    private Image backgroundOverlay;
+    private Texture backgroundTexture;
+    private Image backgroundImage;
 
-    public HelpScreen(MazeRunnerGame game, GameScreen gameScreen) {
+    private static final String GOAL_TEXT =
+            "Thanos must retrieve the Infinity Stones to restore balance to the Universe. However, retrieving the Stones won't be easy. They are lost deep in a dangerous magical Maze filled with traps and evil earthlings called the Avengers. Your job is to help Thanos navigate the Maze safely, retrieve the Infinity Stones and exit the Maze.\n\n" +
+            "There are 5 level games where Thanos  is required to retrieve the Gauntlet in Level 1 game and Infinity STones in the Levels 2, 3, 4 and 5.\n\n" +
+            "In Survival Mode Thanos will have to go through one maze after another collecting first the Gauntlet and next the 6 Infinity Stones\n\n" +
+            "After every 7 games in the Survival Mode Thanos will snap his fingers and enter a new universe where he will begin the quest over again";
+    private static final String CONTROLS_TEXT =
+            "With the default setting Thanos can be moved using the arrow keys and pressing the Shift key with the arrow keys allows Thanos to run.\n\n" +
+            "Additionally the Q, W, E, and R keys will be set to Attack the enemies in different Styles\n\n" +
+            "A, S, D and F keys can be used to defend one's self against specific attacks from the enemies. The keys able to use to attack or defend wil be displayed when Thanos is being attacked by the enemies.\n\n" +
+            "I and O keys can be used to Zoom in and Out respectively";
+    private static final String ENEMIES_TEXT =
+            "The Avengers act as the enemies of the maze whm Thanos will have to defend himself against. The weakest to strongest Avengers are the following: Tony Stark, Captain America without the helmet, Captain America with the helmet, Thor, Iron man, Thor with one eye \n\n" +
+            "The strength of the enemies will increase as Thanos progresses through each level of the game and also through the Survival Mode.\n\n" +
+            "Traps Thanos will encounter include the Lightning Storm, which will randomly form throughout the game and will cause damage to Thanos as well as any Avenger within its range, and The Iron Man Shield Trap, which will cause damage to Thanos if he steps on it.";
+    private static final String POWERUPS_TEXT =
+            "Heart, Speed power-ups and Shield power-ups will be scattered randomly throughout the maze for Thanos to pickup. The time duration of the power-up will be indicated in the the top of the left side of the screen. The green colour bar in the top right will indicate the health of Thanos.\n\n" +
+            "The strength of the power ups and the duration can be changed based on the loot obtained from the Inventory available in the Lobby. Normal, Uncommon, Rare, Epic and Legendary type of upgrades will be available\n\n" +
+            "Based on the players current level the number of power ups able to use will be unlocked in the Inventory. In addition new skills will also be able to purchased from the Skill Tree.";
+
+
+    public HelpScreen(MazeRunnerGame game, Screen returnScreen) {
         this.game = game;
-        this.gameScreen = gameScreen;
+        this.returnScreen = returnScreen;
         this.lobby = new Lobby(game);
         createHelpScreen();
     }
@@ -33,45 +54,91 @@ public class HelpScreen implements Screen {
     private void createHelpScreen() {
         stage = new Stage();
         skin = lobby.getSkin();
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
+        backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
 
         Table table = new Table();
         table.setFillParent(true);
 
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0f, 0f, 0f, 0.5f);
+        pixmap.fill();
+        Texture overlayTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        backgroundOverlay = new Image(overlayTexture);
+        backgroundOverlay.setFillParent(true);
+        stage.addActor(backgroundOverlay);
+
         Label title = new Label("Help", game.getSkin(), "title");
-        title.setFontScale(0.6f);
+        title.setFontScale(1f);
 
-        Table box = new Table();
-        box.pad(20);
+        Table sideMenu = new Table();
+        sideMenu.defaults().width(200).padBottom(10);
 
-        BitmapFont font = new BitmapFont();
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Label helpLabel = getHelpLabel(font);
+        TextButton goalButton = new TextButton("Goal", skin);
+        TextButton controlsButton = new TextButton("Controls", skin);
+        TextButton enemiesButton = new TextButton("Enemies", skin);
+        TextButton powerupsButton = new TextButton("Power-ups", skin);
 
+        sideMenu.add(goalButton).row();
+        sideMenu.add(controlsButton).row();
+        sideMenu.add(enemiesButton).row();
+        sideMenu.add(powerupsButton).row();
 
-        TextButton backButton = new TextButton("Back", skin);
-        backButton.addListener(new ClickListener(){
-            public void clicked(InputEvent event, float x, float y){
-                game.showGameMenu();
+        Table contentTable = new Table();
+        contentTable.pad(30);
+
+        Label contentLabel = new Label("", skin);
+        contentLabel.setWrap(true);
+        contentLabel.setAlignment(Align.topLeft);
+        contentLabel.setFontScale(1.2f);
+
+        goalButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                contentLabel.setText(GOAL_TEXT);
             }
         });
 
-        table.add(title).padBottom(50).row();
-        box.add(helpLabel).width(1000);
-        table.add(box).padBottom(40).row();
-        table.add(backButton).width(50).height(25).row();
+        controlsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                contentLabel.setText(CONTROLS_TEXT);
+            }
+        });
+
+        enemiesButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                contentLabel.setText(ENEMIES_TEXT);
+            }
+        });
+
+        powerupsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                contentLabel.setText(POWERUPS_TEXT);
+            }
+        });
+
+        contentLabel.setText(GOAL_TEXT);
+
+        TextButton backButton = new TextButton("Back", skin);
+        backButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(returnScreen);
+            }
+        });
+
+        table.add(title).top().colspan(45).padTop(20).row();
+        table.add(sideMenu).left().padTop(20).padLeft(30);
+        table.add(contentTable).expand().fill().top().row();
+        contentTable.add(contentLabel).width(900).row();
+        table.add(backButton).width(100).height(45).colspan(45).padBottom(40);
         stage.addActor(table);
-    }
-
-    private static Label getHelpLabel(BitmapFont font) {
-        Label helpLabel = new Label("● The Goal of this game is for Thanos to find the Infinity Stone in the Maze and exit through the door.\n\n"
-                + "● With the default setting Thanos can be moved using the arrow key and pressing the Shift key with the arrow keys allows Thanos to run. The control keys can be customized in Settings\n\n"
-                + "● Along the Maze coming into contacts with an Enemy or a trap will reduce Thanos's health by 20%. In addition picking up the Heart in the Maze will increase the health by 20%.\n\n"
-                + "● Picking up Power ups will give Thanos super powers to Increase speed or obtain no damage from Enemies and Traps for 15 seconds.", new Label.LabelStyle(font, Color.WHITE));
-
-        helpLabel.setFontScale(2f);
-        helpLabel.setAlignment(Align.left);
-        helpLabel.setWrap(true);
-        return helpLabel;
     }
 
     @Override

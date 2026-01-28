@@ -23,6 +23,7 @@ public class AchievementsScreen implements Screen {
     private Stage stage;
     private Skin skin;
     private Table listTable;
+    private Lobby lobby;
 
 
     private Texture backgroundTexture;
@@ -36,6 +37,7 @@ public class AchievementsScreen implements Screen {
         initializeSkin();
         this.listTable = new Table();
         this.listTable.top().pad(10);
+        this.lobby = new Lobby(game);
     }
 
     @Override
@@ -83,7 +85,7 @@ public class AchievementsScreen implements Screen {
         scroll.setFadeScrollBars(false);
         root.add(scroll).expand().fill().pad(10).row();
 
-        TextButton back = new TextButton("BACK", skin);
+        TextButton back = new TextButton("BACK", lobby.getSkin());
         back.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

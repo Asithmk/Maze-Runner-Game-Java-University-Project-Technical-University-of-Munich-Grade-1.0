@@ -6,6 +6,8 @@ A 2D maze-based action game with LibGDX, featuring procedurally generated Mazes,
 
 Thanos must retrieve the Infinity Stones to restore balance to the Universe. However, retrieving the Stones won't be easy. They are lost deep in a dangerous magical Maze filled with traps and evil earthlings called the Avengers. Your job is to help Thanos navigate the Maze safely, retrieve the Infinity Stones and exit the Maze.
 
+---
+
 ## Gameplay Overview
 
 - Navigate through the Maze
@@ -16,6 +18,8 @@ Thanos must retrieve the Infinity Stones to restore balance to the Universe. How
 - The game ends when:
   - The player reaches the exit (victory)
   - The player's health reaches zero (game over)
+
+---
 
 ## Features
 
@@ -31,5 +35,40 @@ Thanos must retrieve the Infinity Stones to restore balance to the Universe. How
   - Health 
   - keys 
   - direction indicating arrow
-  - power-up timer 
-- 
+  - power-up timer
+- Survival and performance-based achievements
+- Score based on time, performance, and difficulty
+
+---
+
+## Controls
+
+The default settings for the control keys are,
+
+- Up - Move Up
+- Down - Move Down        
+- Left - Move Left
+- Right - Move Right
+- Left Shift - Run
+- Tab - Console
+- I - Zoom in
+- O - Zoom out
+- Q - Slay
+- A - Counter Slay
+- W - Stab
+- S - Counter Stab
+- E - Swing
+- D - Counter Swing
+- R - Throw
+- F - Counter Throw
+
+These keys can be changed in the SettingsScreen by clicking the respective buttons and then clicking the new key one would desire to change the function into.
+
+---
+
+## How to Run the Game
+1. Clone the repository.
+2. Ensure Java (JDK 8 or higher) is installed.
+3. Install Gradle if not already present.
+4. Run the game.
+5. Click the Help Button in the Lobby to find basic instructions on how to play the game.

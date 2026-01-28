@@ -24,6 +24,7 @@ public class Lobby implements Screen {
     private Stage stage;
     private Skin skin;
     private Texture backgroundTexturelob;
+    private GameScreen gameScreen;
 
     public Lobby(MazeRunnerGame game) {
         this.game = game;
@@ -154,6 +155,7 @@ public class Lobby implements Screen {
         TextButton leaderboardButton = new TextButton("Leaderboard", skin);
         TextButton achievementsButton = new TextButton("Achievements", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
+        TextButton helpButton = new TextButton("Help", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
         resumeButton.setDisabled(!game.hasRunningGame());
@@ -203,6 +205,13 @@ public class Lobby implements Screen {
             }
         });
 
+        helpButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new HelpScreen(game,Lobby.this));
+            }
+        });
+
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -215,10 +224,11 @@ public class Lobby implements Screen {
 
         table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        //table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
+        table.add(helpButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
