@@ -144,7 +144,7 @@ private static Texture backgroundback;
                     vec2 uvMax = max(u_regionUV.xy,u_regionUV.zw);
                     vec2 real = (v_texCoords-uvMin) / (uvMax-uvMin);
                     vec2 scale = (uvMax-uvMin);
-                    if (progress<=0) {
+                    if (progress<=0.0) {
                         gl_FragColor = tex;
                     } else {
                     float dist = distance(propagationPos.xy,real)/1.414;
@@ -160,7 +160,7 @@ private static Texture backgroundback;
                         float fade = (1.0-(progress-0.2-dist)*10.0);
                         gl_FragColor=vec4(gray.rgb,fade*tex.a);
                     } else {
-                        float interpolate = (progress-dist)*5;
+                        float interpolate = (progress-dist)*5.0;
                         vec3 blend = (1.0-interpolate)*tex.rgb + (interpolate)*gray.rgb;
                         gl_FragColor=vec4(blend,tex.a);
                     }
