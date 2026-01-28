@@ -1,16 +1,14 @@
 package de.tum.cit.fop.maze;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -21,18 +19,29 @@ public class GameMenu implements Screen {
     private GameScreen gameScreen;
     private Stage stage;
     private Skin skin;
+    private Texture blankTexture;
+    private SpriteBatch batch;
 
     public GameMenu(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
         this.gameScreen = gameScreen;
         initializeSkin();
+        createBlankTexture();
+        batch = new SpriteBatch();
     }
-
-
 
     public Skin initializeSkin() {
         skin = game.getButtonSkin();
         return skin;
+    }
+
+    /** Create a 1x1 white pixel texture for overlay */
+    private void createBlankTexture() {
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        blankTexture = new Texture(pixmap);
+        pixmap.dispose();
     }
 
     @Override
@@ -102,11 +111,25 @@ public class GameMenu implements Screen {
 
     @Override
     public void render(float delta) {
+
         if (gameScreen != null) {
             gameScreen.render(0);
         }
+
+
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        batch.begin();
+        batch.setColor(0, 0, 0, 0.65f);
+        batch.draw(blankTexture,
+                0, 0,
+                Gdx.graphics.getWidth(),
+                Gdx.graphics.getHeight());
+        batch.setColor(1, 1, 1, 1);
+        batch.end();
+
+
         stage.act(delta);
         stage.draw();
         Gdx.gl.glDisable(GL20.GL_BLEND);
@@ -118,14 +141,10 @@ public class GameMenu implements Screen {
     }
 
     @Override
-    public void pause() {
-
-    }
+    public void pause() {}
 
     @Override
-    public void resume() {
-
-    }
+    public void resume() {}
 
     @Override
     public void hide() {
@@ -135,5 +154,7 @@ public class GameMenu implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
+        blankTexture.dispose();
+        batch.dispose();
     }
 }

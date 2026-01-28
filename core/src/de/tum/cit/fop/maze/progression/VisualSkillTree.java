@@ -19,7 +19,6 @@ public class VisualSkillTree {
     }
 
     private void loadFromJson() {
-
         JsonReader reader = new JsonReader();
         JsonValue root = reader.parse(Gdx.files.internal("skill_tree.json"));
 
@@ -30,7 +29,10 @@ public class VisualSkillTree {
                     nodeJson.getString("description"),
                     nodeJson.getInt("cost")
             );
-            node.setUnlocked(FieldManager.game.getPlayerProgression().getSkillTree().getLevel(node.getType()) >= 1);
+
+            // Unlock based on player progression
+            node.setUnlocked(FieldManager.game.getPlayerProgression()
+                    .getSkillTree().getLevel(node.getType()) >= 1);
 
             nodes.add(node);
             nodeMap.put(node.getId(), node);
@@ -39,11 +41,12 @@ public class VisualSkillTree {
         for (JsonValue nodeJson : root) {
             SkillTreeNode node = nodeMap.get(nodeJson.getString("id"));
             JsonValue prereqArray = nodeJson.get("prerequisites");
-            for (JsonValue pre : prereqArray) {
-                node.addPrerequisite(nodeMap.get(pre.asString()));
+            if (prereqArray != null) {
+                for (JsonValue pre : prereqArray) {
+                    node.addPrerequisite(nodeMap.get(pre.asString()));
+                }
             }
         }
-
     }
 
     private void autoLayout() {
@@ -60,10 +63,10 @@ public class VisualSkillTree {
             int depth = entry.getKey();
             List<SkillTreeNode> row = entry.getValue();
             float y = startY - depth * ySpacing;
-            float xSpacing = 800f / (row.size() + 1);
+            float xSpacing = 1400f / (row.size() + 1);
             for (int i = 0; i < row.size(); i++) {
                 float x = xSpacing * (i + 1);
-                row.get(i).setPosition(new Vector2(x-400f, y));
+                row.get(i).setPosition(new Vector2(x - 700f, y));
             }
         }
     }
@@ -78,5 +81,7 @@ public class VisualSkillTree {
         return max;
     }
 
-    public List<SkillTreeNode> getNodes() { return nodes; }
+    public List<SkillTreeNode> getNodes() {
+        return nodes;
+    }
 }

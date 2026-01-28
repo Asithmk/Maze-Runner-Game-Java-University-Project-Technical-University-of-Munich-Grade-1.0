@@ -1,7 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -88,7 +87,7 @@ public class SettingsScreen implements Screen {
         Label attackKeysLabel = new Label("Attack keys", new Label.LabelStyle(font, Color.WHITE));
         attackKeysLabel.setFontScale(1.5f);
 
-        TextButton upButton = new TextButton("UP - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.UP)), skin);
+        TextButton upButton = new TextButton("UP - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.UP)), skin);
         upButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.UP;
@@ -96,7 +95,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton downButton = new TextButton("DOWN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.DOWN)), skin);
+        TextButton downButton = new TextButton("DOWN - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.DOWN)), skin);
         downButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.DOWN;
@@ -104,7 +103,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton leftButton = new TextButton("LEFT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.LEFT)), skin);
+        TextButton leftButton = new TextButton("LEFT - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.LEFT)), skin);
         leftButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.LEFT;
@@ -112,7 +111,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton rightButton = new TextButton("RIGHT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.RIGHT)), skin);
+        TextButton rightButton = new TextButton("RIGHT - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.RIGHT)), skin);
         rightButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.RIGHT;
@@ -120,7 +119,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton runButton = new TextButton("RUN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.RUN)), skin);
+        TextButton runButton = new TextButton("RUN - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.RUN)), skin);
         runButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.RUN;
@@ -128,7 +127,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton consoleButton = new TextButton("CONSOLE - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)), skin);
+        TextButton consoleButton = new TextButton("CONSOLE - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.CONSOLE)), skin);
         consoleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.CONSOLE;
@@ -136,7 +135,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton zoomInButton = new TextButton("ZOOM IN - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN)), skin);
+        TextButton zoomInButton = new TextButton("ZOOM IN - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.ZOOM_IN)), skin);
         zoomInButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.ZOOM_IN;
@@ -144,7 +143,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton zoomOutButton = new TextButton("ZOOM OUT - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT)), skin);
+        TextButton zoomOutButton = new TextButton("ZOOM OUT - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.ZOOM_OUT)), skin);
         zoomOutButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.ZOOM_OUT;
@@ -152,7 +151,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton swingButton = new TextButton("SWING - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.SWING)), skin);
+        TextButton swingButton = new TextButton("SWING - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.SWING)), skin);
         swingButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.SWING;
@@ -160,7 +159,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton counterSwingButton = new TextButton("COUNTER SWING- " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING)), skin);
+        TextButton counterSwingButton = new TextButton("COUNTER SWING- " + KeyBindings.getAssignedName((KeyBindings.KeyBind.COUNTER_SWING)), skin);
         counterSwingButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.COUNTER_SWING;
@@ -168,7 +167,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton stabButton = new TextButton("STAB - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.STAB)), skin);
+        TextButton stabButton = new TextButton("STAB - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.STAB)), skin);
         stabButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.STAB;
@@ -176,7 +175,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton counterStabButton = new TextButton("COUNTER STAB - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB)), skin);
+        TextButton counterStabButton = new TextButton("COUNTER STAB - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.COUNTER_STAB)), skin);
         counterStabButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.COUNTER_STAB;
@@ -184,7 +183,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton slayButton = new TextButton("SLAY - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.SLAY)), skin);
+        TextButton slayButton = new TextButton("SLAY - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.SLAY)), skin);
         slayButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.SLAY;
@@ -192,7 +191,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton counterSlayButton = new TextButton("COUNTER SLAY - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY)), skin);
+        TextButton counterSlayButton = new TextButton("COUNTER SLAY - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.COUNTER_SLAY)), skin);
         counterSlayButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.COUNTER_SLAY;
@@ -200,7 +199,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton throwButton = new TextButton("THROW - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.THROW)), skin);
+        TextButton throwButton = new TextButton("THROW - " + KeyBindings.getAssignedName(KeyBindings.KeyBind.THROW), skin);
         throwButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.THROW;
@@ -208,7 +207,7 @@ public class SettingsScreen implements Screen {
             }
         });
 
-        TextButton counterThrowButton = new TextButton("COUNTER THROW - " + Input.Keys.toString(KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW)), skin);
+        TextButton counterThrowButton = new TextButton("COUNTER THROW - " + KeyBindings.getAssignedName(KeyBindings.KeyBind.COUNTER_THROW), skin);
         counterThrowButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 waitingForKey = KeyBindings.KeyBind.COUNTER_THROW;
@@ -376,4 +375,5 @@ public class SettingsScreen implements Screen {
             overlayTexture.dispose();
         }
     }
+
 }

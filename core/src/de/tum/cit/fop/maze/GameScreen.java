@@ -144,7 +144,7 @@ private static Texture backgroundback;
                     vec2 uvMax = max(u_regionUV.xy,u_regionUV.zw);
                     vec2 real = (v_texCoords-uvMin) / (uvMax-uvMin);
                     vec2 scale = (uvMax-uvMin);
-                    if (progress<=0) {
+                    if (progress<=0.0) {
                         gl_FragColor = tex;
                     } else {
                     float dist = distance(propagationPos.xy,real)/1.414;
@@ -160,7 +160,7 @@ private static Texture backgroundback;
                         float fade = (1.0-(progress-0.2-dist)*10.0);
                         gl_FragColor=vec4(gray.rgb,fade*tex.a);
                     } else {
-                        float interpolate = (progress-dist)*5;
+                        float interpolate = (progress-dist)*5.0;
                         vec3 blend = (1.0-interpolate)*tex.rgb + (interpolate)*gray.rgb;
                         gl_FragColor=vec4(blend,tex.a);
                     }
@@ -194,7 +194,7 @@ private static Texture backgroundback;
         pathFont.setColor(0.9f, 0.1f, 0.1f, 0.9f);
         attackFont.setColor(0.3f,0.25f,0.18f,0.9f);
         attackFont.getData().setScale(1.5f);
-        backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("IMG_0162.png")));
+        backgroundTexture=new TextureRegion(new Texture(Gdx.files.internal("NewBack_.png")));
         backgroundback=new Texture(Gdx.files.internal("Dungeon Background Ideas.png"));
         backgroundback.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
@@ -556,13 +556,13 @@ private static Texture backgroundback;
     }
 
     private void processGeneralInputs(float delta) {
-        if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)) && player != null) {
+        if (KeyBindings.isKeyJustPressed(KeyBindings.KeyBind.CONSOLE) && player != null) {
             toggleConsole();
         }
-        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
+        if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.ZOOM_OUT)) {
             camera.zoom += .50f * delta;
         }
-        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
+        if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.ZOOM_IN)) {
             camera.zoom -= .50f * delta;
         }
         camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);

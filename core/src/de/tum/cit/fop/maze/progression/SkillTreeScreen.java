@@ -26,7 +26,6 @@ public class SkillTreeScreen implements Screen {
     private Table tooltip;
     private Label tipLabel;
 
-
     private Texture backgroundTexture;
     private Texture overlayTexture;
     private SpriteBatch batch;
@@ -44,10 +43,7 @@ public class SkillTreeScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         batch = new SpriteBatch();
-
-
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
-
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(0, 0, 0, 0.5f);
@@ -59,13 +55,14 @@ public class SkillTreeScreen implements Screen {
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
 
-
         Table main = new Table();
         main.setFillParent(true);
+
 
         pointsLabel = new Label("Skill Points: " + progression.getSkillPoints(), game.getSkin());
         pointsLabel.setFontScale(1.2f);
         main.top().add(pointsLabel).pad(20).row();
+
 
         ScrollPane scrollPane = new ScrollPane(new Table());
         Table content = (Table) scrollPane.getActor();
@@ -78,7 +75,7 @@ public class SkillTreeScreen implements Screen {
         tipLabel = new Label("", game.getSkin());
         tooltip.add(tipLabel);
         tooltip.setFillParent(true);
-        tooltip.bottom();
+        tooltip.bottom().padBottom(100); // tooltip slightly above bottom
         stage.addActor(tooltip);
 
 
@@ -97,7 +94,7 @@ public class SkillTreeScreen implements Screen {
                 game.setScreen(new Lobby(game));
             }
         });
-        main.add(back).top().left().pad(20);
+        main.add(back).bottom().center().padBottom(20);
 
         stage.addActor(main);
     }
@@ -108,10 +105,8 @@ public class SkillTreeScreen implements Screen {
 
     @Override
     public void render(float delta) {
-
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
 
         batch.begin();
         batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -122,14 +117,16 @@ public class SkillTreeScreen implements Screen {
 
         stage.act(delta);
 
-
         shapeRenderer.setProjectionMatrix(stage.getCamera().combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(1, 1, 1, 1);
 
         boolean toolTipVisible = false;
         for (SkillTreeNode node : tree.getNodes()) {
-            if (distanceSq(node.getPosition().x+Gdx.graphics.getWidth()/2f, node.getPosition().y, cursorX, cursorY) < 64 * 64) {
+            if (distanceSq(node.getPosition().x + Gdx.graphics.getWidth() / 2f,
+                    node.getPosition().y,
+                    cursorX,
+                    cursorY) < 64 * 64) {
                 toolTipVisible = true;
                 tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
 
@@ -145,8 +142,8 @@ public class SkillTreeScreen implements Screen {
 
             for (SkillTreeNode pre : node.getPrerequisites()) {
                 shapeRenderer.line(
-                        pre.getPosition().x + Gdx.graphics.getWidth()/2f, pre.getPosition().y,
-                        node.getPosition().x + Gdx.graphics.getWidth()/2f, node.getPosition().y
+                        pre.getPosition().x + Gdx.graphics.getWidth() / 2f, pre.getPosition().y,
+                        node.getPosition().x + Gdx.graphics.getWidth() / 2f, node.getPosition().y
                 );
             }
         }

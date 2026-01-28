@@ -22,39 +22,53 @@ public class LevelPreviewScreen implements Screen {
     private final String mapPath;
     private final String levelName;
     private Texture corvTexture, whitePixel;
-
+    private Texture backgroundTexture, overlayTexture;
+    private Image backgroundImage;
 
     public LevelPreviewScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
         this.levelName = getLevelNameFromPath(mapPath);
         this.mapPath = mapPath;
-        this.stage = new Stage(new ScreenViewport());
+
+
+        stage = new Stage(new ScreenViewport());
+        Gdx.input.setInputProcessor(stage);
 
 
         corvTexture = new Texture(Gdx.files.internal("corv.png"));
 
 
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
+        backgroundImage = new Image(backgroundTexture);
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
+
+
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
+        pixmap.setColor(0, 0, 0, 0.45f); // 45% darkness
         pixmap.fill();
-        whitePixel = new Texture(pixmap);
+        overlayTexture = new Texture(pixmap);
         pixmap.dispose();
+
+        whitePixel = new Texture(createWhitePixel());
+
 
         setupCorvusDialogue();
     }
 
+    private Pixmap createWhitePixel() {
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        return pixmap;
+    }
+
     private static String getLevelNameFromPath(String path) {
-        if (path.contains("1")) {
-            return "The Gauntlet";
-        } else if (path.contains("2")) {
-            return "Level 2";
-        }else if (path.contains("3")) {
-            return "Level 3";
-        }else if (path.contains("4")) {
-            return "Level 4";
-        }else if (path.contains("5")) {
-            return "Level 5";
-        }
+        if (path.contains("1")) return "The Gauntlet";
+        else if (path.contains("2")) return "Level 2";
+        else if (path.contains("3")) return "Level 3";
+        else if (path.contains("4")) return "Level 4";
+        else if (path.contains("5")) return "Level 5";
         return "The Gauntlet";
     }
 
@@ -95,10 +109,15 @@ public class LevelPreviewScreen implements Screen {
         rootTable.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
         rootTable.add(corvImage).size(400, 400).right().padRight(10).padBottom(10);
 
+
+        Image overlay = new Image(overlayTexture);
+        overlay.setFillParent(true);
+        stage.addActor(overlay);
+
         stage.addActor(rootTable);
 
 
-        Label.LabelStyle promptStyle = new Label.LabelStyle(new BitmapFont(), Color.GRAY);
+        Label.LabelStyle promptStyle = new Label.LabelStyle(new BitmapFont(), Color.WHITE);
         Label prompt = new Label("Press SPACE to enter level", promptStyle);
         Table topTable = new Table();
         topTable.setFillParent(true);
@@ -117,14 +136,10 @@ public class LevelPreviewScreen implements Screen {
 
     @Override
     public void render(float delta) {
-
         Gdx.gl.glClearColor(0.05f, 0.05f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-
-
-
-        if ( Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             game.goToGame();
         }
 
@@ -152,6 +167,8 @@ public class LevelPreviewScreen implements Screen {
         stage.dispose();
         if (corvTexture != null) corvTexture.dispose();
         if (whitePixel != null) whitePixel.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
+        if (overlayTexture != null) overlayTexture.dispose();
     }
 
     @Override public void pause() {}
