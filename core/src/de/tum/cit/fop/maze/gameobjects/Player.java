@@ -249,21 +249,20 @@ public class Player extends Fighter {
         return new GridPos(newX,newY);
     }
 
-    public int attackKeyCodeFromAttackType(Attack.AttackType type) {
+    public KeyBindings.KeyBind attackKeyFromAttackType(Attack.AttackType type) {
         return switch(type) {
-            case Slay -> KeyBindings.get(KeyBindings.KeyBind.SLAY);
-            case Stab -> KeyBindings.get(KeyBindings.KeyBind.STAB);
-            case Swing -> KeyBindings.get(KeyBindings.KeyBind.SWING);
-            case Throw -> KeyBindings.get(KeyBindings.KeyBind.THROW);
+            case Slay -> KeyBindings.KeyBind.SLAY;
+            case Stab -> KeyBindings.KeyBind.STAB;
+            case Swing -> KeyBindings.KeyBind.SWING;
+            case Throw -> KeyBindings.KeyBind.THROW;
         };
     }
-
-    public int parryKeyCodeFromAttackType(Attack.AttackType type) {
+    public KeyBindings.KeyBind parryKeyFromAttackType(Attack.AttackType type) {
         return switch(type) {
-            case Slay -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY);
-            case Stab -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB);
-            case Swing -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING);
-            case Throw -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW);
+            case Slay -> KeyBindings.KeyBind.COUNTER_SLAY;
+            case Stab -> KeyBindings.KeyBind.COUNTER_STAB;
+            case Swing -> KeyBindings.KeyBind.COUNTER_SWING;
+            case Throw -> KeyBindings.KeyBind.COUNTER_THROW;
         };
     }
 
@@ -288,14 +287,13 @@ public class Player extends Fighter {
         if (gameScreen.consoleShown() || FieldManager.game.getScreen() != gameScreen) return;
 
         if (getCurrentAttack() != null && !getCurrentAttack().isCancelled()) {
-            int keycode = attackKeyCodeFromAttackType(getCurrentAttack().getAttackType());
-            if (!Gdx.input.isKeyPressed(keycode)) {
+            if (KeyBindings.isKeyPressed(attackKeyFromAttackType(getCurrentAttack().getAttackType()))) {
                 cancelAttack();
             }
         }
         if (getCurrentAttack() == null || getCurrentAttack().isCancelled()) {
             for (Attack.AttackType type : Attack.AttackType.values()) {
-                if (Gdx.input.isKeyJustPressed(attackKeyCodeFromAttackType(type))) {
+                if (KeyBindings.isKeyJustPressed(attackKeyFromAttackType(type))) {
                     startAttack(type);
                     break;
                 }
@@ -303,7 +301,7 @@ public class Player extends Fighter {
         }
         List<Attack.AttackType> parriesPressed = new LinkedList<>();
         for (Attack.AttackType type : Attack.AttackType.values()) {
-            if (Gdx.input.isKeyJustPressed(parryKeyCodeFromAttackType(type))) {
+            if (KeyBindings.isKeyJustPressed(parryKeyFromAttackType(type))) {
                 parriesPressed.add(type);
             }
         }
@@ -313,7 +311,7 @@ public class Player extends Fighter {
             parryBuffer = parriesPressed.get(0);
         }
         if (parryBuffer != null) {
-            if (Gdx.input.isKeyPressed(parryKeyCodeFromAttackType(parryBuffer))) {
+            if (KeyBindings.isKeyPressed(parryKeyFromAttackType(parryBuffer))) {
                 boolean success = parryAttack(parryBuffer,holding);
                 if (success) {
                     parryBuffer = null;
@@ -336,17 +334,17 @@ public class Player extends Fighter {
     public void handleInputs() {
         if (gameScreen.consoleShown()) return;
 
-        isSprinting = Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RUN));
+        isSprinting = KeyBindings.isKeyPressed(KeyBindings.KeyBind.RUN);
 
         if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
 
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.UP))) { // not holding key anymore, but pressing UP
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.UP)) { // not holding key anymore, but pressing UP
             nextFacing = Direction.UP;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.DOWN))) { // ..., but pressing DOWN
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.DOWN)) { // ..., but pressing DOWN
             nextFacing = Direction.DOWN;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.LEFT))) { // ..., but pressing LEFT
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.LEFT)) { // ..., but pressing LEFT
             nextFacing = Direction.LEFT;
-        } else if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.RIGHT))) { // ..., but pressing RIGHT
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.RIGHT)) { // ..., but pressing RIGHT
             nextFacing = Direction.RIGHT;
         } else {
             nextFacing = Direction.NOWHERE;

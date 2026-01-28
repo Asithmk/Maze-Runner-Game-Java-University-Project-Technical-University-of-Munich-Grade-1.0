@@ -556,13 +556,13 @@ private static Texture backgroundback;
     }
 
     private void processGeneralInputs(float delta) {
-        if (Gdx.input.isKeyJustPressed(KeyBindings.get(KeyBindings.KeyBind.CONSOLE)) && player != null) {
+        if (KeyBindings.isKeyJustPressed(KeyBindings.KeyBind.CONSOLE) && player != null) {
             toggleConsole();
         }
-        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_OUT))) {
+        if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.ZOOM_OUT)) {
             camera.zoom += .50f * delta;
         }
-        if (Gdx.input.isKeyPressed(KeyBindings.get(KeyBindings.KeyBind.ZOOM_IN))) {
+        if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.ZOOM_IN)) {
             camera.zoom -= .50f * delta;
         }
         camera.zoom = com.badlogic.gdx.math.MathUtils.clamp(camera.zoom, 0.2f, 1.0f);

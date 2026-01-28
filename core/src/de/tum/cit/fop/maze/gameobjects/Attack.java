@@ -181,19 +181,19 @@ public class Attack {
     }
 
     public String getAttackDisplay() {
-        return Input.Keys.toString(switch (attack) {
-            case Slay -> KeyBindings.get(KeyBindings.KeyBind.SLAY);
-            case Stab -> KeyBindings.get(KeyBindings.KeyBind.STAB);
-            case Swing -> KeyBindings.get(KeyBindings.KeyBind.SWING);
-            case Throw -> KeyBindings.get(KeyBindings.KeyBind.THROW);
+        return KeyBindings.getAssignedName(switch (attack) {
+            case Slay -> KeyBindings.KeyBind.SLAY;
+            case Stab -> KeyBindings.KeyBind.STAB;
+            case Swing -> KeyBindings.KeyBind.SWING;
+            case Throw -> KeyBindings.KeyBind.THROW;
         });
     }
     public String getParryDisplay() {
-        return Input.Keys.toString(switch (attack) {
-            case Slay -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SLAY);
-            case Stab -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_STAB);
-            case Swing -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_SWING);
-            case Throw -> KeyBindings.get(KeyBindings.KeyBind.COUNTER_THROW);
+        return KeyBindings.getAssignedName(switch (attack) {
+            case Slay -> KeyBindings.KeyBind.COUNTER_SLAY;
+            case Stab -> KeyBindings.KeyBind.COUNTER_STAB;
+            case Swing -> KeyBindings.KeyBind.COUNTER_SWING;
+            case Throw -> KeyBindings.KeyBind.COUNTER_THROW;
         });
     }
 

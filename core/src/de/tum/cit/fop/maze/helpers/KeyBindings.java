@@ -8,6 +8,15 @@ import java.util.HashMap;
 
 public class KeyBindings {
 
+    public static String getAssignedName(KeyBind keyBind) {
+        Integer i = (get(keyBind));
+        if (i != null) {
+            return Input.Keys.toString(i);
+        } else {
+            return "N/A";
+        }
+    }
+
     public static enum KeyBind {
         UP,
         DOWN,
@@ -30,23 +39,23 @@ public class KeyBindings {
 
     private static final String FILENAME = "keys.cfg";
     private static HashMap<KeyBind, Integer> keys = new HashMap<>();
-    static{
-        keys.put(KeyBind.UP, Input.Keys.UP);
-        keys.put(KeyBind.DOWN, Input.Keys.DOWN);
-        keys.put(KeyBind.LEFT, Input.Keys.LEFT);
-        keys.put(KeyBind.RIGHT, Input.Keys.RIGHT);
-        keys.put(KeyBind.RUN, Input.Keys.SHIFT_LEFT);
-        keys.put(KeyBind.CONSOLE, Input.Keys.TAB);
-        keys.put(KeyBind.ZOOM_IN, Input.Keys.I);
-        keys.put(KeyBind.ZOOM_OUT, Input.Keys.O);
-        keys.put(KeyBind.SLAY, Input.Keys.Q);
-        keys.put(KeyBind.COUNTER_SLAY, Input.Keys.A);
-        keys.put(KeyBind.STAB, Input.Keys.W);
-        keys.put(KeyBind.COUNTER_STAB, Input.Keys.S);
-        keys.put(KeyBind.SWING, Input.Keys.E);
-        keys.put(KeyBind.COUNTER_SWING, Input.Keys.D);
-        keys.put(KeyBind.THROW, Input.Keys.R);
-        keys.put(KeyBind.COUNTER_THROW, Input.Keys.F);
+    public static void assignInit() {
+        set_noOverride(KeyBind.UP, Input.Keys.UP);
+        set_noOverride(KeyBind.DOWN, Input.Keys.DOWN);
+        set_noOverride(KeyBind.LEFT, Input.Keys.LEFT);
+        set_noOverride(KeyBind.RIGHT, Input.Keys.RIGHT);
+        set_noOverride(KeyBind.RUN, Input.Keys.SHIFT_LEFT);
+        set_noOverride(KeyBind.CONSOLE, Input.Keys.TAB);
+        set_noOverride(KeyBind.ZOOM_IN, Input.Keys.I);
+        set_noOverride(KeyBind.ZOOM_OUT, Input.Keys.O);
+        set_noOverride(KeyBind.SLAY, Input.Keys.Q);
+        set_noOverride(KeyBind.COUNTER_SLAY, Input.Keys.A);
+        set_noOverride(KeyBind.STAB, Input.Keys.W);
+        set_noOverride(KeyBind.COUNTER_STAB, Input.Keys.S);
+        set_noOverride(KeyBind.SWING, Input.Keys.E);
+        set_noOverride(KeyBind.COUNTER_SWING, Input.Keys.D);
+        set_noOverride(KeyBind.THROW, Input.Keys.R);
+        set_noOverride(KeyBind.COUNTER_THROW, Input.Keys.F);
     }
 
     public static int getVolume(String s) {
@@ -75,6 +84,7 @@ public class KeyBindings {
                 }
             }
         }
+        assignInit();
     }
 
     public static void save(){
@@ -86,15 +96,47 @@ public class KeyBindings {
         sb.append("SOUND_VOLUME=").append((int)(FieldManager.game.soundVolume*100)).append("\n");
         Gdx.files.local(FILENAME).writeString(sb.toString(), false);
     }
-
-    public static int get(KeyBind action){
+    public static Integer get(KeyBind action) {
         return keys.get(action);
     }
 
-    public static void set(KeyBind action, int keycode) {
-        if (!keys.containsValue(keycode)) {
-            keys.put(action, keycode);
+    public static void set(KeyBind action, int keycode,boolean override) {
+        if (keycode == Input.Keys.ESCAPE) keys.remove(action);
+        else {
+            KeyBind conflict  = null;
+            for (KeyBind key : keys.keySet()) {
+                if (keys.get(key) == keycode) {
+                    conflict = key;
+                }
+            }
+            if (conflict != null && override) {
+                keys.remove(conflict);
+            }
+            if (conflict == null || override) {
+                keys.put(action, keycode);
+            }
             save();
+        }
+    }
+    public static void set(KeyBind action, int keycode) {
+        set(action,keycode,true);
+    }
+    public static void set_noOverride(KeyBind action, int keycode) {
+        set(action,keycode,false);
+    }
+
+    public static boolean isKeyPressed(KeyBind key) {
+        Integer code = get(key);
+        if (code== null) return false;
+        else {
+            return Gdx.input.isKeyPressed(code);
+        }
+    }
+    public static boolean isKeyJustPressed(KeyBind key) {
+        Integer code = get(key);
+        if (code== null) return false;
+        else {
+            return Gdx.input.isKeyJustPressed(code);
         }
     }
 }
