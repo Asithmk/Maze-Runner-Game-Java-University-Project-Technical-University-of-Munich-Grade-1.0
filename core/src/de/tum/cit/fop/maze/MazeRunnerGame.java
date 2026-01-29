@@ -353,7 +353,6 @@ public class MazeRunnerGame extends Game {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeScore += gameScreen.getCurrentScore();
                 setScreen(new GameOverScreen(this, gameScreen, true,endlessModeScore));
-                leaderboardManager.addScore("Player",(long)gameScreen.getCurrentTime(),endlessModeScore);
             } else {
                 setScreen(new GameOverScreen(this, gameScreen, false,0));
             }
