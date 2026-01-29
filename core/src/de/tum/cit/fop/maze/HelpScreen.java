@@ -39,7 +39,7 @@ public class HelpScreen implements Screen {
             "The strength of the enemies will increase as Thanos progresses through each level of the game and also through the Survival Mode.\n\n" +
             "Traps Thanos will encounter include the Lightning Storm, which will randomly form throughout the game and will cause damage to Thanos as well as any Avenger within its range, and The Iron Man Shield Trap, which will cause damage to Thanos if he steps on it.";
     private static final String POWERUPS_TEXT =
-            "Heart, Speed power-ups and Shield power-ups will be scattered randomly throughout the maze for Thanos to pickup. The time duration of the power-up will be indicated in the the top of the left side of the screen. The green colour bar in the top right will indicate the health of Thanos.\n\n" +
+            "Hearts, Speed power-ups and Shield power-ups will be scattered randomly throughout the maze for Thanos to pickup. The time duration of the power-up will be indicated on the top left of the screen. The green colour bar on the top right will indicate the health of Thanos.\n\n" +
             "The strength of the power ups and the duration can be changed based on the loot obtained from the Inventory available in the Lobby. Normal, Uncommon, Rare, Epic and Legendary type of upgrades will be available\n\n" +
             "Based on the players current level the number of power ups able to use will be unlocked in the Inventory. In addition new skills will also be able to purchased from the Skill Tree.";
 
@@ -73,7 +73,7 @@ public class HelpScreen implements Screen {
         stage.addActor(backgroundOverlay);
 
         Label title = new Label("Help", game.getSkin(), "title");
-        title.setFontScale(1f);
+        title.setFontScale(0.6f);
 
         Table sideMenu = new Table();
         sideMenu.defaults().width(200).padBottom(10);
@@ -82,6 +82,19 @@ public class HelpScreen implements Screen {
         TextButton controlsButton = new TextButton("Controls", skin);
         TextButton enemiesButton = new TextButton("Enemies", skin);
         TextButton powerupsButton = new TextButton("Power-ups", skin);
+
+        ButtonGroup group = new ButtonGroup();
+        group.add(goalButton);
+        group.add(controlsButton);
+        group.add(enemiesButton);
+        group.add(powerupsButton);
+
+        group.setMaxCheckCount(1);
+        group.setMinCheckCount(1);
+
+        TextButton.TextButtonStyle style = skin.get(TextButton.TextButtonStyle.class);
+        style.checked = style.over;
+
 
         sideMenu.add(goalButton).row();
         sideMenu.add(controlsButton).row();
@@ -133,8 +146,8 @@ public class HelpScreen implements Screen {
             }
         });
 
-        table.add(title).top().colspan(45).padTop(20).row();
-        table.add(sideMenu).left().padTop(20).padLeft(30);
+        table.add(title).top().colspan(45).padTop(50).row();
+        table.add(sideMenu).left().padLeft(30);
         table.add(contentTable).expand().fill().top().row();
         contentTable.add(contentLabel).width(900).row();
         table.add(backButton).width(100).height(45).colspan(45).padBottom(40);
