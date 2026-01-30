@@ -91,6 +91,17 @@ public class Lobby implements Screen {
         createMenu();
     }
 
+    public ImageButton.ImageButtonStyle getStyleFromPath(String path) {
+        Texture circleTex = new Texture(path);
+        TextureRegionDrawable circleDrawable =
+                new TextureRegionDrawable(new TextureRegion(circleTex));
+        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
+        style.up = circleDrawable;
+        style.down = circleDrawable.tint(Color.GRAY);
+        style.over = circleDrawable.tint(Color.LIGHT_GRAY);
+        return style;
+    }
+
     private void createMenu() {
         skin = initializeSkin();
         Table table = new Table();
@@ -111,28 +122,16 @@ public class Lobby implements Screen {
         table.add(title).padBottom(50).row();
 
         // Inventory Button (Top Right)
-        Texture circleTex = new Texture("skillTreeButton.png");
-        TextureRegionDrawable circleDrawable =
-                new TextureRegionDrawable(new TextureRegion(circleTex));
-        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
-        style.up = circleDrawable;
-        style.down = circleDrawable.tint(Color.GRAY);
-        style.over = circleDrawable.tint(Color.LIGHT_GRAY);
 
-        ImageButton circleButton = new ImageButton(style);
+
+        ImageButton circleButton = new ImageButton(getStyleFromPath("skillTreeButton.png"));
         circleButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new SkillTreeScreen(game));
             }
         });
-        Texture circleTex2 = new Texture("boosterButton.png");
-        TextureRegionDrawable circleDrawable2 = new TextureRegionDrawable(new TextureRegion(circleTex2));
-        ImageButton.ImageButtonStyle style2 = new ImageButton.ImageButtonStyle();
-        style2.up = circleDrawable2;
-        style2.down = circleDrawable2.tint(Color.GRAY);
-        style2.over = circleDrawable2.tint(Color.LIGHT_GRAY);
-        ImageButton circleButton2 = new ImageButton(style2);
+        ImageButton circleButton2 = new ImageButton(getStyleFromPath("boosterButton.png"));
 
         circleButton2.addListener(new ClickListener() {
             @Override
@@ -140,6 +139,18 @@ public class Lobby implements Screen {
                 game.setScreen(game.getBoosters());
             }
         });
+
+        Table bottomRightTable = new Table();
+        bottomRightTable.bottom().right().setFillParent(true);
+        ImageButton networkButton = new ImageButton(getStyleFromPath("networkButton.png"));
+        networkButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new LoginScreen());
+            }
+        });
+        bottomRightTable.add(networkButton).maxWidth(120).maxHeight(120);
+
 
         Table toprightTable = new Table();
         toprightTable.setFillParent(true);
@@ -232,6 +243,7 @@ public class Lobby implements Screen {
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
+        stage.addActor(bottomRightTable);
         stage.addActor(t);
         stage.addActor(table);
     }

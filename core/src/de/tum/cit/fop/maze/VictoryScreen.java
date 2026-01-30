@@ -104,7 +104,7 @@ public class VictoryScreen implements Screen {
                     String playerName = nameTextField.getText().trim();
                     if (playerName.isEmpty()) playerName = "Player";
 
-                    game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                    game.getLeaderboardManager().addScore(playerName, survivalTime, score, game.getEndlessLevel());
                     submitButton.setDisabled(true);
                     nameTextField.setDisabled(true);
                 }

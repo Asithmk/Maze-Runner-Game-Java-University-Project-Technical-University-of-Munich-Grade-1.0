@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.network.ScoreEntry;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,8 +37,8 @@ public class LeaderboardManager {
         file.writeString(json.prettyPrint(scores), false);
     }
 
-    public void addScore(String playerName, long survivalTime, int score){
-        ScoreEntry newEntry = new ScoreEntry(playerName, survivalTime, score);
+    public void addScore(String playerName, long survivalTime, int score, int level){
+        ScoreEntry newEntry = new ScoreEntry(playerName, survivalTime, score, level);
         scores.add(newEntry);
         Collections.sort(scores);
 

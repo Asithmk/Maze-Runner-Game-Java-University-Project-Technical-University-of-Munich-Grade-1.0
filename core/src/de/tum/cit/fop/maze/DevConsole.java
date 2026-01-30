@@ -240,12 +240,7 @@ public class DevConsole extends Window {
     private String execCommand(String command) {
         commandIndex = -1;
         currentTypingCommand = "";
-        try {
-            game.pW.println(command);
 
-        } catch (Exception e) {
-            System.out.println("Did not write");
-        };
 
         String[] words =  command.split("\\x20");
         try {

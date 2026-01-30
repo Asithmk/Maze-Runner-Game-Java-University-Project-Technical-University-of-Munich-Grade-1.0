@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import de.tum.cit.fop.network.ScoreEntry;
 
 import java.util.ArrayList;
 
@@ -30,10 +31,16 @@ public class LeaderboardScreen implements Screen {
     private Texture overlayTexture;
     private SpriteBatch batch;
 
+    private final BitmapFont rankingFont;
+
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
         this.leaderboard = game.getLeaderboardManager();
         this.lobby = new Lobby(game);
+
+        rankingFont = new BitmapFont();
+        rankingFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        rankingFont.getData().setScale(1.5f);
     }
 
     @Override
@@ -124,34 +131,18 @@ public class LeaderboardScreen implements Screen {
         scoreTable.add(new Label("Score", style)).width(120).padBottom(10);
         scoreTable.row();
 
-        BitmapFont rankingFont = new BitmapFont();
-        rankingFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        rankingFont.getData().setScale(1.5f);
+
+        ScoreEntry[] onlineScores = game.getNetworker().getOnlineScorePage(0);
 
         ArrayList<ScoreEntry> topScores = leaderboard.getTopScores(10);
-        if (topScores.isEmpty()) {
+        if (topScores.isEmpty() && onlineScores==null) {
             scoreTable.add(new Label("No Top Scores", new Label.LabelStyle(rankingFont, Color.WHITE)))
                     .colspan(4).padTop(20);
             scoreTable.row();
         } else {
-            for (int i = 0; i < topScores.size(); i++) {
-                ScoreEntry entry = topScores.get(i);
-
-                Color rowColor = Color.WHITE;
-                if (i == 0) rowColor = Color.GOLD;
-                else if (i == 1) rowColor = Color.valueOf("C0C0C0");
-                else if (i == 2) rowColor = Color.valueOf("CD7F32");
-
-                Label rankLabel = new Label("#" + (i + 1), new Label.LabelStyle(rankingFont, rowColor));
-                Label nameLabel = new Label(entry.playerName, new Label.LabelStyle(rankingFont, rowColor));
-                Label timeLabel = new Label(entry.getFormattedTime(), new Label.LabelStyle(rankingFont, rowColor));
-                Label scoreLabel = new Label(String.valueOf(entry.score), new Label.LabelStyle(rankingFont, rowColor));
-
-                scoreTable.add(rankLabel).width(100);
-                scoreTable.add(nameLabel).width(150);
-                scoreTable.add(timeLabel).width(120);
-                scoreTable.add(scoreLabel).width(120);
-                scoreTable.row();
+            int num = onlineScores==null ? topScores.size() : onlineScores.length;
+            for (int i = 0; i < num; i++) {
+                addScoreTable(onlineScores==null ? topScores.get(i) : onlineScores[i],i,scoreTable);
             }
         }
 
@@ -184,5 +175,24 @@ public class LeaderboardScreen implements Screen {
         mainTable.add(buttonTable);
 
         stage.addActor(mainTable);
+    }
+
+    private void addScoreTable(ScoreEntry e,int rank,Table scoreTable) {
+        if(e==null) return;
+        Color rowColor = Color.WHITE;
+        if (rank == 0) rowColor = Color.GOLD;
+        else if (rank == 1) rowColor = Color.valueOf("C0C0C0");
+        else if (rank == 2) rowColor = Color.valueOf("CD7F32");
+
+        Label rankLabel = new Label("#" + (rank + 1), new Label.LabelStyle(rankingFont, rowColor));
+        Label nameLabel = new Label(e.playerName, new Label.LabelStyle(rankingFont, rowColor));
+        Label timeLabel = new Label(e.getFormattedTime(), new Label.LabelStyle(rankingFont, rowColor));
+        Label scoreLabel = new Label(String.valueOf(e.score), new Label.LabelStyle(rankingFont, rowColor));
+
+        scoreTable.add(rankLabel).width(100);
+        scoreTable.add(nameLabel).width(150);
+        scoreTable.add(timeLabel).width(120);
+        scoreTable.add(scoreLabel).width(120);
+        scoreTable.row();
     }
 }

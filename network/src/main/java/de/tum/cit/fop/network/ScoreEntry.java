@@ -1,21 +1,24 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.network;
 
+import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class ScoreEntry implements Comparable<ScoreEntry>{
+public class ScoreEntry implements Comparable<ScoreEntry>, Serializable {
     public String playerName;
     public long survivalTime;
     public int score;
+    public int level;
     public String date;
 
     public ScoreEntry(){}
 
-    public ScoreEntry(String playerName, long survivalTime, int score){
+    public ScoreEntry(String playerName, long survivalTime, int score, int level){
         this.playerName = playerName;
         this.survivalTime = survivalTime;
         this.score = score;
         this.date = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+        this.level = level;
     }
 
     @Override

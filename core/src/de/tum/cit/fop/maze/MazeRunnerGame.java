@@ -17,6 +17,7 @@ import de.tum.cit.fop.maze.helpers.KeyType;
 import de.tum.cit.fop.maze.progression.BoosterCardPile;
 import de.tum.cit.fop.maze.progression.Boosters;
 import de.tum.cit.fop.maze.progression.PlayerProgression;
+import de.tum.cit.fop.network.ScoreEntry;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
 import java.io.PrintWriter;
@@ -79,8 +80,9 @@ public class MazeRunnerGame extends Game {
     private static Music[] ingameMusic;
     private int currIngameMusicIndex = -1;
 
-    public Socket socket;
-    public PrintWriter pW;
+    private NetworkHandler networker;
+
+    private int lastScoreRank = -1;
 
 
 
@@ -95,25 +97,13 @@ public class MazeRunnerGame extends Game {
 
     }
 
-    public void testConnection() {
-        try {
-            socket = new Socket("localhost",9090);
-            System.out.println(socket.isConnected());
-            pW = new PrintWriter(socket.getOutputStream(), true);
-
-            String messageToSend = "Hello, Server!";
-            pW.println(messageToSend); // Use println to send the message
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     /**
      * Called when the game is created. Initializes the SpriteBatch and Skin.
      */
     @Override
     public void create() {
-        testConnection();
+        networker = new NetworkHandler();
         FieldManager.init(false);
         FieldManager.game = this;
 
@@ -153,6 +143,10 @@ public class MazeRunnerGame extends Game {
 
 
         goToMenu(); // Navigate to the menu screen
+    }
+
+    public NetworkHandler getNetworker() {
+        return networker;
     }
 
     public void playMusic(Music music) {
@@ -283,6 +277,7 @@ public class MazeRunnerGame extends Game {
         endlessModeScore = 0;
         endlessModeTime = 0f;
         levelEndless = 0;
+        setLastScoreRank(-1);
         collectedStones.clear();
         if (currIngameMusicIndex >= 0) {
             ingameMusic[currIngameMusicIndex].stop();
@@ -342,7 +337,6 @@ public class MazeRunnerGame extends Game {
                     collectedStones.clear();
                     gameScreen.startDisintegration();
                 } else {
-                    setScreen(new VictoryScreen(this, gameScreen, true));
                     nextLevelEndlessMode();
                 }
             } else {
@@ -352,13 +346,21 @@ public class MazeRunnerGame extends Game {
         } else {
             if (currentGameMode == GameMode.ENDLESS) {
                 endlessModeScore += gameScreen.getCurrentScore();
+                if (cleanEndlessMode) {
+                    networker.submitScore(new ScoreEntry("",(long)gameScreen.getCurrentTime(),endlessModeScore,levelEndless));
+                }
                 setScreen(new GameOverScreen(this, gameScreen, true,endlessModeScore));
+
             } else {
                 setScreen(new GameOverScreen(this, gameScreen, false,0));
             }
             playMusic(menuMusic);
         }
 
+    }
+
+    public int getEndlessLevel() {
+        return levelEndless;
     }
 
     public void replay() {
@@ -499,6 +501,13 @@ public class MazeRunnerGame extends Game {
     }
     public boolean getValidityStatus() {
         return cleanEndlessMode;
+    }
+
+    public void setLastScoreRank(int rank) {
+        lastScoreRank = rank;
+    }
+    public int getLastScoreRank() {
+        return lastScoreRank;
     }
 
 }

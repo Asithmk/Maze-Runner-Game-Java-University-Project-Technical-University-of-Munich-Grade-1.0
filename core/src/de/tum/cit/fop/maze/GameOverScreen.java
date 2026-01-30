@@ -89,8 +89,9 @@ public class GameOverScreen implements Screen {
         timeLabel.setFontScale(2f);
         mainTable.add(timeLabel).padBottom(10).row();
 
+        int rank = game.getLastScoreRank();
         Label scoreLabel = new Label(
-                "Score: " + score,
+                "Score: " + score+(rank>0 ? " -> Rank: "+rank : ""),
                 new Label.LabelStyle(font, Color.WHITE)
         );
         scoreLabel.setFontScale(2f);
@@ -110,7 +111,7 @@ public class GameOverScreen implements Screen {
                     String playerName = nameTextField.getText().trim();
                     if (playerName.isEmpty()) playerName = "Player";
 
-                    game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                    game.getLeaderboardManager().addScore(playerName, survivalTime, score,game.getEndlessLevel());
                     submitButton.setDisabled(true);
                     nameTextField.setDisabled(true);
                 }
