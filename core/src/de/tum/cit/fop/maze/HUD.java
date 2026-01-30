@@ -79,7 +79,7 @@ public class HUD implements Disposable {
         this.gameScreen = gm;
         arrowTexture = new Texture(Gdx.files.internal("arow.png"));
         shieldTexture = new Texture(Gdx.files.internal("shield.png"));
-        corvTexture = new Texture(Gdx.files.internal("corv.png"));
+        corvTexture = new Texture(Gdx.files.internal("ebonyMaw.png"));
         speedTexture = new Texture(Gdx.files.internal("speed.png"));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

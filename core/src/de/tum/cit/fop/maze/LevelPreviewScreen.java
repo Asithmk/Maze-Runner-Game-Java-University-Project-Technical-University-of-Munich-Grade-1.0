@@ -52,9 +52,7 @@ public class LevelPreviewScreen implements Screen {
         setupUI();
     }
 
-    // ----------------------------------------------------
-    // ASSETS
-    // ----------------------------------------------------
+   
 
     private void loadAssets() {
         backgroundTexture = new Texture("NewBack_.png");
@@ -67,12 +65,12 @@ public class LevelPreviewScreen implements Screen {
         whitePixel = new Texture(p);
         p.dispose();
 
-        font = new BitmapFont(); // Single font instance
+        font = new BitmapFont();
     }
 
-    // ----------------------------------------------------
-    // UI
-    // ----------------------------------------------------
+    
+
+    
 
     private void setupUI() {
 
@@ -139,9 +137,9 @@ public class LevelPreviewScreen implements Screen {
         startDialogue();
     }
 
-    // ----------------------------------------------------
+    
     // DIALOGUE
-    // ----------------------------------------------------
+    
 
     private void setupDialogues() {
         dialogues = new DialogueLine[]{
@@ -204,9 +202,9 @@ public class LevelPreviewScreen implements Screen {
         }
     }
 
-    // ----------------------------------------------------
+    
     // RENDER
-    // ----------------------------------------------------
+    
 
     @Override
     public void render(float delta) {
@@ -279,7 +277,7 @@ public class LevelPreviewScreen implements Screen {
         stage.draw();
     }
 
-    // ----------------------------------------------------
+    
     @Override public void resize(int w, int h) { stage.getViewport().update(w, h, true); }
     @Override public void show() { Gdx.input.setInputProcessor(stage); }
     @Override public void hide() { Gdx.input.setInputProcessor(null); }
@@ -297,7 +295,7 @@ public class LevelPreviewScreen implements Screen {
         font.dispose();
     }
 
-    // ----------------------------------------------------
+    
     private static class DialogueLine {
         String speaker, text;
         DialogueLine(String s, String t) { speaker = s; text = t; }
