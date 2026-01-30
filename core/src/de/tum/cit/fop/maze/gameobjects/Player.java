@@ -127,6 +127,9 @@ public class Player extends Fighter {
      */
     @Override
     public void tick(float delta) {
+        if (gameScreen.getInvincibilityTimer() > 0) {
+            this.hasShield = true;
+        }
         super.tick(delta);
         if (shieldTimer > 0) {
             shieldTimer -= delta;
@@ -387,6 +390,7 @@ public class Player extends Fighter {
 
     @Override
     public void takeDamage(int amount) {
+        if(gameScreen.getInvincibilityTimer()>0)return;
         if (health <= 0) return;
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
@@ -471,5 +475,17 @@ if (!active) {
         boolean unlocked = gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.START_COMBO) >= 1;
         return unlocked ? 5 : 0;
     }
+    public void setInvincible(float duration) {
+        this.activateShield(duration);
+        Gdx.app.log("POWER", "Reality Stone: Player is now invincible!");
+    }
+    public void snapTo(int x, int y) {
+        this.partialDistanceWalked = 0f;         this.setIntX(x);
+        this.setIntY(y);
+
+    }
+
+
+
 
 }

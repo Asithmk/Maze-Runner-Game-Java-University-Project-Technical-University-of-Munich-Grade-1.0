@@ -154,7 +154,7 @@ public class Enemy extends Fighter {
 
     @Override
     public void tick(float delta) {
-        if (dead || player == null) return;
+        if (dead || player == null||gameScreen.getFreezer()>0)return;
         super.tick(delta);
 
         animTime += delta;
@@ -251,21 +251,66 @@ public class Enemy extends Fighter {
 
     @Override
     public void draw(SpriteBatch batch) {
-        if(dead) return;
+        if (dead) return;
+
         float x = visualPos.x * FieldManager.CELL_SIZE;
         float y = visualPos.y * FieldManager.CELL_SIZE;
-        TextureRegion frame=getTexture(0);
-        float disFactor = getDisFactor();
-        batch.begin();
-        batch.getShader().setUniformf("u_regionUV",frame.getU(),frame.getV(),frame.getU2(),frame.getV2());
-        batch.getShader().setUniformf("progress",disFactor);
-        batch.getShader().setUniformf("propagationPos",disintegrationPos.x,disintegrationPos.y,0f,0f);
-        if(frame!=null) {
-            batch.setColor(1,1,1,1);
-            batch.draw(frame,x,y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
-        }
-        batch.end();
 
+         float freezerTimer = gameScreen.getFreezer();
+        boolean isFrozen = freezerTimer > 0;
+        float time = gameScreen.getGameTime();
+
+        if (isFrozen && !gameScreen.consoleShown()) {
+             float decay = (float) Math.pow(freezerTimer / 5f, 1.5f);
+
+             float pulse = (float) Math.sin(time * 4f) * 0.5f + 0.5f;
+
+             float noiseX = (gameScreen.getRNG().nextFloat() - 0.5f) * (4f * decay);
+            float noiseY = (gameScreen.getRNG().nextFloat() - 0.5f) * (4f * decay);
+
+            float speed = 120f + (pulse * 30f);
+            float intensity = (3f + (pulse * 9f)) * decay;
+
+             x += (float) Math.sin(time * speed) * intensity + noiseX;
+            y += (float) Math.cos(time * (speed * 0.85f)) * intensity + noiseY;
+
+            if (gameScreen.getRNG().nextFloat() > 0.98f) {
+                x += (gameScreen.getRNG().nextFloat() - 0.5f) * (20f * decay);
+            }
+        }
+
+        TextureRegion frame = getTexture(0);
+        if (frame == null) return;
+        float disFactor = getDisFactor();
+
+        batch.begin();
+
+        if (isFrozen) {
+            float decay = freezerTimer / 5f;
+            float offset = 7f * decay;
+            float ghostAlpha = 0.35f * decay;
+
+            batch.setColor(1, 0, 0, ghostAlpha);
+            batch.draw(frame, x - offset, y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
+
+            batch.setColor(0, 0, 1, ghostAlpha);
+            batch.draw(frame, x + offset, y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
+
+             float r = 0.7f + (0.3f * (1f - decay));
+            float g = 0.2f + (0.8f * (1f - decay));
+            batch.setColor(r, g, 1f, 1f);
+        } else {
+            batch.setColor(1, 1, 1, 1);
+        }
+
+        batch.getShader().setUniformf("u_regionUV", frame.getU(), frame.getV(), frame.getU2(), frame.getV2());
+        batch.getShader().setUniformf("progress", disFactor);
+        batch.getShader().setUniformf("propagationPos", disintegrationPos.x, disintegrationPos.y, 0f, 0f);
+
+         batch.draw(frame, x, y, FieldManager.CELL_SIZE, FieldManager.CELL_SIZE);
+
+        batch.setColor(1, 1, 1, 1);
+        batch.end();
     }
 
     public void startDust() {
