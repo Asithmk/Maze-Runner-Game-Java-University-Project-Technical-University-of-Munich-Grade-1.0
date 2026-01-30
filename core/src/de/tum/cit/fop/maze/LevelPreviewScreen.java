@@ -72,6 +72,10 @@ public class LevelPreviewScreen implements Screen {
 
     
 
+    public void layoutImages() {
+        // ToDO: scale and position images automatically
+    }
+
     private void setupUI() {
 
         // Background
@@ -278,7 +282,10 @@ public class LevelPreviewScreen implements Screen {
     }
 
     
-    @Override public void resize(int w, int h) { stage.getViewport().update(w, h, true); }
+    @Override public void resize(int w, int h) {
+        stage.getViewport().update(w, h, true);
+        layoutImages();
+    }
     @Override public void show() { Gdx.input.setInputProcessor(stage); }
     @Override public void hide() { Gdx.input.setInputProcessor(null); }
     @Override public void pause() {}

@@ -42,8 +42,12 @@ public class SkillTreeScreen implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
 
-        batch = new SpriteBatch();
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
+        Image background = new Image(backgroundTexture);
+        background.setFillParent(true);
+        stage.addActor(background);
+
+        batch = new SpriteBatch();
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(0, 0, 0, 0.5f);
@@ -108,14 +112,11 @@ public class SkillTreeScreen implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        batch.begin();
-        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        batch.end();
-
         int cursorX = Gdx.input.getX();
         int cursorY = Gdx.graphics.getHeight() - Gdx.input.getY();
 
         stage.act(delta);
+        stage.draw();
 
         shapeRenderer.setProjectionMatrix(stage.getCamera().combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -151,7 +152,6 @@ public class SkillTreeScreen implements Screen {
         tooltip.setVisible(toolTipVisible);
         shapeRenderer.end();
 
-        stage.draw();
     }
 
     @Override
