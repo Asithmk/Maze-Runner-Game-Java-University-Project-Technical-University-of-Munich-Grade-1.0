@@ -154,7 +154,7 @@ public class Enemy extends Fighter {
 
     @Override
     public void tick(float delta) {
-        if (dead || player == null) return;
+        if (dead || player == null||gameScreen.getFreezer()>0)return;
         super.tick(delta);
 
         animTime += delta;

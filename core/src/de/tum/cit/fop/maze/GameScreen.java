@@ -35,6 +35,7 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private float heartSpawnTimer = 0f;
     private Heart activeHeart = null;
+    private float invincibilityTimer = 0f;
     private final AchievementManager  achievementManager;
     private float survivalTimer=0f;
     private final com.badlogic.gdx.graphics.g2d.ParticleEffect deathEffect;
@@ -67,6 +68,7 @@ private static Texture backgroundback;
     private final PlayerProgression progression;
     private boolean xpGranted = false;
     private KeyType currentKey;
+    private float freezer=0;
 
     private static final Sound iAmInevitable = Gdx.audio.newSound(Gdx.files.internal("Thanos_I_am_inevitable.mp3"));
     private static final Sound snapSound = Gdx.audio.newSound(Gdx.files.internal("snap.mp3"));
@@ -1187,6 +1189,110 @@ private static Texture backgroundback;
     public ArrayList<DynamicGameObject> getDynObjects() {
         return dynamicObjects;
     }
+    public void update(float delta) {
+        if (freezer > 0) {
+            freezer -= delta;
+        }
+    }
 
+    public void triggerGauntletFreeze(float duration) {
+        this.freezer = duration;
+    }
+
+    public boolean isTimeFrozen() {
+        return freezer > 0;
+    }
+    public void handleKeyPower(KeyType type) {
+        switch (type) {
+            case Blue:
+            case Green:
+                this.freezer = 5.0f;
+                Gdx.app.log("POWER", "Time Frozen!");
+                break;
+
+            case Red:
+                teleportPlayer();
+
+                break;
+
+            case Purple:
+                for (DynamicGameObject dyn : dynamicObjects) {
+                    if (dyn instanceof Enemy e) {
+                        e.takeDamage(50);
+
+                    }
+                }
+                break;
+
+            case Yellow:
+                for (DynamicGameObject dyn : dynamicObjects) {
+                    if (dyn instanceof Enemy e) {int dist = e.calcManhattan(player.getGridPos(), e.getGridPos());
+                    e.terrify(dist);}
+                }
+                break;
+
+            case Gauntlet:
+                this.invincibilityTimer = 10.0f;
+                Gdx.app.log("POWER", "Thanos is Invincible!");
+                break;
+        }
+    }
+
+    private void teleportPlayer() {
+        GridPos exitPos = null;
+
+         for (StaticGameObject obj : grid.values()) {
+            if (obj instanceof ExitPoint) {
+                exitPos = obj.getGridPos();
+                break;
+            }
+        }
+
+        if (exitPos == null || player == null) return;
+
+        int targetX = exitPos.x();
+        int targetY = exitPos.y();
+        int finalX = targetX;
+        int finalY = targetY;
+        boolean foundSpot = false;
+
+
+        for (int radius = 1; radius <= 3; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -radius; dy <= radius; dy++) {
+                    GridPos checkPos = new GridPos(targetX + dx, targetY + dy);
+                    if (isPosEmpty(checkPos)) {
+                        finalX = checkPos.x();
+                        finalY = checkPos.y();
+                        foundSpot = true;
+                        break;
+                    }
+                }
+                if (foundSpot) break;
+            }
+            if (foundSpot) break;
+        }
+
+        if (!foundSpot) {
+            do {
+                finalX = rng.nextInt(maxX);
+                finalY = rng.nextInt(maxY);
+            } while (!isPosEmpty(new GridPos(finalX, finalY)));
+        }
+
+        player.snapTo(finalX, finalY);
+        Gdx.app.log("SPACE_STONE", "Teleported near exit at: " + finalX + ", " + finalY);
+    }
+
+
+    public float getFreezer() {
+        return freezer;
+    }
+    public void updatePowerTimers(float delta) {
+        if (freezer > 0) freezer -= delta;
+        if (invincibilityTimer > 0) invincibilityTimer -= delta;
+    }public float getInvincibilityTimer() {
+        return invincibilityTimer;
+    }
 
 }

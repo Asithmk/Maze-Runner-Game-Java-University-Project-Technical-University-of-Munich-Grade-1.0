@@ -50,6 +50,8 @@ public class Key extends StaticGameObject implements Touchable {
     @Override
     public void touch(DynamicGameObject obj) {
         if(obj instanceof Player player){
+            KeyType type=gameScreen.getCurrentKeyType();
+            gameScreen.handleKeyPower(type);
             player.pickupKey();
             gameScreen.removeStaticObjectFromGrid(this);
         }
