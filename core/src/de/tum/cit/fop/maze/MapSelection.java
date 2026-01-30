@@ -127,9 +127,11 @@ public class MapSelection implements Screen {
         survivalMode.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.startEndlessMode();
+                // Open the Survival Mode Preview dialogue first
+                game.setScreen(new SurvivalModePreview(game));
             }
         });
+
 
         backButton.addListener(new ClickListener() {
             @Override
@@ -172,4 +174,5 @@ public class MapSelection implements Screen {
         backgroundTexture.dispose();
         overlayTexture.dispose();
     }
+
 }
