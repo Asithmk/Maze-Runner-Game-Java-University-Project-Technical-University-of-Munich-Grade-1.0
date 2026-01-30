@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -15,8 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 public class GameMenu implements Screen {
-    private MazeRunnerGame game;
-    private GameScreen gameScreen;
+    private final MazeRunnerGame game;
+    private final GameScreen gameScreen;
     private Stage stage;
     private Skin skin;
     private Texture blankTexture;
@@ -30,7 +31,7 @@ public class GameMenu implements Screen {
         batch = new SpriteBatch();
     }
 
-    public Skin initializeSkin() {
+    private Skin initializeSkin() {
         skin = game.getButtonSkin();
         return skin;
     }
@@ -48,7 +49,6 @@ public class GameMenu implements Screen {
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
-        skin = initializeSkin();
 
         Table table = new Table();
         table.setFillParent(true);
@@ -60,37 +60,43 @@ public class GameMenu implements Screen {
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton helpButton = new TextButton("Help", skin);
 
-        resumeButton.addListener(new ClickListener(){
+        resumeButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToGame();
             }
         });
 
-        restartButton.addListener(new ClickListener(){
+        restartButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.replay();
             }
         });
 
-        lobbyButton.addListener(new ClickListener(){
+        lobbyButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToLobby();
             }
         });
 
-        mapsButton.addListener(new ClickListener(){
+        mapsButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new MapSelection(game));
             }
         });
 
-        settingsButton.addListener(new ClickListener(){
+        settingsButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToSettings();
             }
         });
 
-        helpButton.addListener(new ClickListener(){
+        helpButton.addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new HelpScreen(game, GameMenu.this));
             }
@@ -111,6 +117,11 @@ public class GameMenu implements Screen {
 
     @Override
     public void render(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.goToGame();
+            return;
+        }
+
 
         if (gameScreen != null) {
             gameScreen.render(0);
@@ -121,11 +132,8 @@ public class GameMenu implements Screen {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 
         batch.begin();
-        batch.setColor(0, 0, 0, 0.65f);
-        batch.draw(blankTexture,
-                0, 0,
-                Gdx.graphics.getWidth(),
-                Gdx.graphics.getHeight());
+        batch.setColor(0, 0, 0, 0.65f); // dark overlay
+        batch.draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.setColor(1, 1, 1, 1);
         batch.end();
 
@@ -137,7 +145,7 @@ public class GameMenu implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        if (stage != null) stage.getViewport().update(width, height, true);
     }
 
     @Override
@@ -153,8 +161,8 @@ public class GameMenu implements Screen {
 
     @Override
     public void dispose() {
-        stage.dispose();
-        blankTexture.dispose();
-        batch.dispose();
+        if (stage != null) stage.dispose();
+        if (blankTexture != null) blankTexture.dispose();
+        if (batch != null) batch.dispose();
     }
 }

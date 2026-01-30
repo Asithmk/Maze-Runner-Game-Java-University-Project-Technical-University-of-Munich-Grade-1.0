@@ -929,6 +929,7 @@ private static Texture backgroundback;
         if (hud != null) hud.resize(width, height);
         game.getConsole().resize(width,height);
         camera.setToOrtho(false);
+        updateCameraPos(10f);
     }
 
 
