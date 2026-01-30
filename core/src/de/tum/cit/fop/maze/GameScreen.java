@@ -1205,13 +1205,13 @@ private static Texture backgroundback;
     }
     public void handleKeyPower(KeyType type) {
         switch (type) {
-            case Blue:
+            case Gauntlet:
             case Green:
                 this.freezer = 5.0f;
                 Gdx.app.log("POWER", "Time Frozen!");
                 break;
 
-            case Red:
+            case Blue:
                 teleportPlayer();
 
                 break;
@@ -1232,7 +1232,7 @@ private static Texture backgroundback;
                 }
                 break;
 
-            case Gauntlet:
+            case Red:
                 this.invincibilityTimer = 10.0f;
                 Gdx.app.log("POWER", "Thanos is Invincible!");
                 break;
