@@ -728,6 +728,11 @@ private static Texture backgroundback;
 
     @Override
     public void render(float delta) {
+
+            if (freezer > 0) {
+                freezer -= delta;
+            }
+
         if (showConsole) {
             delta = 0f;
         }
@@ -1219,7 +1224,7 @@ private static Texture backgroundback;
             case Purple:
                 for (DynamicGameObject dyn : dynamicObjects) {
                     if (dyn instanceof Enemy e) {
-                        e.takeDamage(50);
+                        e.takeDamage(20);
 
                     }
                 }
@@ -1291,6 +1296,9 @@ private static Texture backgroundback;
         if (invincibilityTimer > 0) invincibilityTimer -= delta;
     }public float getInvincibilityTimer() {
         return invincibilityTimer;
+    }
+    public float getGameTime() {
+        return this.gameTime;
     }
 
 }
