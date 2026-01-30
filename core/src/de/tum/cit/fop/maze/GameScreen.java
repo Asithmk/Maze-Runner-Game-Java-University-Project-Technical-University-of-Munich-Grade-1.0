@@ -1210,7 +1210,7 @@ private static Texture backgroundback;
                 this.freezer = 5.0f;
                 Gdx.app.log("POWER", "Time Frozen!");
                 break;
-
+            case Red:
             case Blue:
                 teleportPlayer();
 
@@ -1232,10 +1232,7 @@ private static Texture backgroundback;
                 }
                 break;
 
-            case Red:
-                this.invincibilityTimer = 10.0f;
-                Gdx.app.log("POWER", "Thanos is Invincible!");
-                break;
+
         }
     }
 
