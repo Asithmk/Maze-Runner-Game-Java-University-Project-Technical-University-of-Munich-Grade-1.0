@@ -25,5 +25,60 @@
     "requirement": 5,
     "progress": 0,
     "unlocked": false
+  },
+  {
+    "id": "SURVIVOR_2",
+    "name": "Unbreakable",
+    "description": "Survive 5 minutes in the maze.",
+    "type": "SURVIVOR",
+    "requirement": 300,
+    "progress": 0,
+    "unlocked": false
+  },
+  {
+    "id": "HUNTER_2",
+    "name": "Relentless",
+    "description": "Defeat 25 enemies.",
+    "type": "HUNTER",
+    "requirement": 25,
+    "progress": 0,
+    "unlocked": false
+  },
+  {
+    "id": "COLLECTOR_2",
+    "name": "Pack Rat",
+    "description": "Collect 15 keys across your runs.",
+    "type": "COLLECTOR",
+    "requirement": 15,
+    "progress": 0,
+    "unlocked": false
+  },
+  {
+    "id": "SURVIVOR_3",
+    "name": "Immortal",
+    "description": "Survive 10 minutes in the maze.",
+    "type": "SURVIVOR",
+    "requirement": 600,
+    "progress": 0,
+    "unlocked": false
+  },
+  {
+    "id": "HUNTER_3",
+    "name": "Executioner",
+    "description": "Defeat 50 enemies.",
+    "type": "HUNTER",
+    "requirement": 50,
+    "progress": 0,
+    "unlocked": false
+  },
+  {
+    "id": "COLLECTOR_3",
+    "name": "Key Master",
+    "description": "Collect 30 keys across your runs.",
+    "type": "COLLECTOR",
+    "requirement": 30,
+    "progress": 0,
+    "unlocked": false
   }
 ]
+
