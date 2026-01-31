@@ -97,11 +97,47 @@ A player's progress through the game is recorded locally so that each time they 
 
 Additionally, the volume settings adjust by the player is also saved to make it convenient for the player
 
-## Skill Tree and Tool Box
+## Skill Tree
 
 The Skill Tree button can be found on the top right side of the Lobby. Initially the Skill Tree will be locked and as the player level goes up each node in the Skill Tree will be unlocked and the player will be able to buy new Skills using the Skill Points. Every node can only be bought once and when the entire Skill Tree has been unlocked and all Skills bought Stamina will be the only one which will be able to upgrade.
 
-The Tool Box button can be found right below the Skill Tree button. Players can buy new upgrades for the 
+## Tool Box
+
+The Tool Box button can be found right below the Skill Tree button. Players can buy new upgrades for the Power-Ups using Essence. Once the player clicks the Tool Box button they will enter the Screen showing the current upgrades they own on the bottom slots. The slots on top are the once players can drag and drop the upgrades they own so they would be applied during the game. The top slots are not all available at the beginning and will only be unlocked as the player progresses in level. 
+
+There is a maximum of 5 slots to place upgrades when all slots are unlocked. The button on the top right of the screen will direct the player to another screen where he will be able to purchase new upgrades by clicking on a box. There are 5 boxes named Common, Uncommon, Rare, Epic and Legendary. These boxes are not unlocked at first and will unlock as the player progresses in level. When an unlocked box is clicked the upgrades will move horizontally and the player will have to press `Space` to select an upgrade.
+
+## Leaderboard
+
+The leaderboard takes in the top 10 scores of Survival Mode. By the end of the Survival Mode, when the player dies, the Game Over Screen will show and on that there will be a text field available to fill in the players name. Once the username has been typed in and the score is within the top 10, it will be entered into the leaderboard and saved locally. If the player fails to provide a username the leaderboard will automatically assign the score the name "Player" and enter it into the leaderboard should it be in the top 10. There is also a button available to clear the locally saved scores in the leaderboard
+
+## Achievements
+
+Milestones completed by the player when playing the game is recorded in the Achievements Screen. When they are completed a message will also be posted on the game screen exactly when it is achieved.
+
+## Settings
+
+This Screen includes sliders to adjust the volume of the background music and the volume of the game as well as the buttons to change the key binding of the controls of the game. Simply click on a button and then click on the button on you keyboard to which you wish to change the control to.
+
+## Hud
+
+The Hud contains the green colour Health bar in the top right corner and right below that is the blue colour stamina bar. On the right side will be the time of the game, compass and the power up countdowns. The compass points to the key if the key is not picked up. If the key is picked up the compass will point to the nearest exit. The power-up countdown will appear when the power-up is picked up by the player. The hud will also indicate whether the key is picked up or not. In the bottom right corner the Hud will display the picked up items such as the gauntlet and the Stones. Each time a stone is picked up it will be displayed on the Gauntlet.
+
+## Obstacles
+
+There are 3 types of obstacles Thanos will encounter in the game.
+1. The Ironman Shield - Reduces the health of Thanos if he were to step over it.
+2. The Avengers - Dynamic enemies able to attack, follow and retreat. The weakest to strongest Avengers are the following: Tony Stark, Captain America without the helmet, Captain America with the helmet, Thor, Iron man, Thor with one eye
+3. Lightning Zone - Randomized Zone in the game which will reduce the health of both the player and the enemies should either or both be within the radius of the zone.
+
+## Screens
+
+- Lobby - Contains all the buttons directing to other Screens. `New Game`, `Resume`, `Achievements`, `Leaderboard`, `Help` and `Exit` are he buttons included in the Lobby.
+- Game Menu - This is accessed when the escape button on the keyboard is pressed while playing the game. `Resume`, `Restart`, `Maps`,`Settings`, `Help`, `Maps` are the buttons available in the in Game Menu.
+- Map Selection - The level games as well as the Survival Mode can be selected to play in this Screen.
+- Preview Screens -  Give a instructions and context related to the Story line.
+
+---
 
 ## Authors
 
