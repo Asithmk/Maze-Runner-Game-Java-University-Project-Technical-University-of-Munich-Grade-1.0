@@ -111,8 +111,9 @@ public class Lobby implements Screen {
 
         Label progressionLabel = new Label(
                 "Level: " + progression.getLevel()
-                        + "   XP: " + progression.getXP()
-                        + "   Skill Points: " + progression.getSkillPoints(),
+                        + "  XP: " + progression.getXP()
+                        + "  Skill Points: " + progression.getSkillPoints()
+                        + "  Essence: "+progression.getEssenceAmount(),
                 skin
         );
         progressionLabel.setFontScale(1.5f);
@@ -142,7 +143,8 @@ public class Lobby implements Screen {
 
         Table bottomRightTable = new Table();
         bottomRightTable.bottom().right().setFillParent(true);
-        ImageButton networkButton = new ImageButton(getStyleFromPath("networkButton.png"));
+        String pathForButton = game.getNetworker().isConnectable() ? (game.getNetworker().isLoggedIn() ? "connectedNetworkImage.png" : "networkButton.png") : "noNetworkImage.png";
+        ImageButton networkButton = new ImageButton(getStyleFromPath(pathForButton));
         networkButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

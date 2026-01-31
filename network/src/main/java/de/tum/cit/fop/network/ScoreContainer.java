@@ -29,7 +29,7 @@ public class ScoreContainer {
      * @param arr: The array that should be filled
      */
     public void getScorePage(int start,int remainingCount,ScoreEntry[] arr) {
-        if (start<length) { // Use scores from this container to fill arr
+        if (start<length && start >= 0) { // Use scores from this container to fill arr
             int count = Math.min(length - start, remainingCount);
             for (int i = 0; i < count; i++) {
                 arr[i + arr.length - remainingCount] = scores[start + i];
@@ -38,7 +38,7 @@ public class ScoreContainer {
             remainingCount = remainingCount - count;
         }
         if (remainingCount>0) { // Still some more copying needed from next page
-            if (next == null) { // fill with null
+            if (next == null ||start <0) { // fill with null
                 for (int i = arr.length-remainingCount; i<arr.length; i++) {
                     arr[i]=null;
                 }
@@ -55,15 +55,16 @@ public class ScoreContainer {
     public static int findIndexInArr(ScoreEntry entry, ScoreEntry[] arr, int length) {
         int a = 0;
         int b = length;
-        while (a<b-1) {
-            int mid = (a+b)/2;
+        while (a<b) {
+            int mid = (a+b-1)/2;
             if (arr[mid].compareTo(entry) >= 0) { // Place before
                 b = mid-1;
             } else { // place after
                 a = mid+1;
             }
         }
-        return a;
+        boolean before = arr[a] == null || arr[a].compareTo(entry) >= 0;
+        return before ? a : a+1;
     }
 
     public void shiftArray(int start) {

@@ -10,11 +10,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import de.tum.cit.fop.network.ScoreEntry;
 
@@ -32,6 +28,11 @@ public class LeaderboardScreen implements Screen {
     private SpriteBatch batch;
 
     private final BitmapFont rankingFont;
+    private Table scoreTable;
+    private TextField pageField;
+
+    private boolean displayOnline;
+    private int currentPage = 0;
 
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
@@ -41,6 +42,7 @@ public class LeaderboardScreen implements Screen {
         rankingFont = new BitmapFont();
         rankingFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         rankingFont.getData().setScale(1.5f);
+        displayOnline = game.getNetworker().isLoggedIn() && game.getNetworker().isConnectable();
     }
 
     @Override
@@ -60,10 +62,6 @@ public class LeaderboardScreen implements Screen {
         pixmap.fill();
         overlayTexture = new Texture(pixmap);
         pixmap.dispose();
-
-        Image overlayImage = new Image(overlayTexture);
-        overlayImage.setFillParent(true);
-        stage.addActor(overlayImage);
 
         createLeaderboard();
     }
@@ -108,45 +106,89 @@ public class LeaderboardScreen implements Screen {
     }
 
     private void createLeaderboard() {
+        Image overlayImage = new Image(overlayTexture);
+        overlayImage.setFillParent(true);
+        stage.addActor(overlayImage);
         Table mainTable = new Table();
         mainTable.setFillParent(true);
         mainTable.center();
 
 
-        Label title = new Label("LEADERBOARD", game.getSkin(), "title");
+        Label title = new Label((displayOnline ? "Online" : "Local")+"-LEADERBOARD", game.getSkin(), "title");
         title.setFontScale(0.6f);
-        mainTable.add(title).padBottom(30).row();
+        mainTable.add(title).padBottom(10).row();
+
+        TextButton serverClientScoreToggle = new TextButton(displayOnline ? "View Local" : "View Online",game.getButtonSkin());
+        serverClientScoreToggle.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                displayOnline = !displayOnline;
+                stage.clear();
+                createLeaderboard();
+            }
+        });
+        mainTable.add(serverClientScoreToggle).padBottom(20).width(100).height(40).row();
 
 
-        BitmapFont font = new BitmapFont();
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        font.getData().setScale(2f);
-        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
+        scoreTable = new Table();
+        insertLabels(scoreTable);
 
-
-        Table scoreTable = new Table();
-        scoreTable.add(new Label("Rank", style)).width(100).padBottom(10);
-        scoreTable.add(new Label("Player", style)).width(150).padBottom(10);
-        scoreTable.add(new Label("Time", style)).width(120).padBottom(10);
-        scoreTable.add(new Label("Score", style)).width(120).padBottom(10);
-        scoreTable.row();
-
-
-        ScoreEntry[] onlineScores = game.getNetworker().getOnlineScorePage(0);
-
-        ArrayList<ScoreEntry> topScores = leaderboard.getTopScores(10);
-        if (topScores.isEmpty() && onlineScores==null) {
-            scoreTable.add(new Label("No Top Scores", new Label.LabelStyle(rankingFont, Color.WHITE)))
-                    .colspan(4).padTop(20);
-            scoreTable.row();
+        if (displayOnline) {
+            loadOnlineLeaderboard(scoreTable);
         } else {
-            int num = onlineScores==null ? topScores.size() : onlineScores.length;
-            for (int i = 0; i < num; i++) {
-                addScoreTable(onlineScores==null ? topScores.get(i) : onlineScores[i],i,scoreTable);
+            ArrayList<ScoreEntry> topScores = leaderboard.getTopScores(10);
+            if (topScores.isEmpty()) {
+                scoreTable.add(new Label("No Top Scores!", new Label.LabelStyle(rankingFont, Color.WHITE)))
+                        .colspan(4).padTop(20);
+                scoreTable.row();
+            } else {
+                int num = topScores.size();
+                for (int i = 0; i < num; i++) {
+                    addScoreTable(topScores.get(i),i,scoreTable);
+                }
             }
         }
 
         mainTable.add(scoreTable).padBottom(30).row();
+
+        if (displayOnline) {
+            pageField = new TextField(""+(currentPage+1),game.getSkin());
+            pageField.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
+            pageField.setTextFieldListener((textField, c) -> {
+                String s = textField.getText();
+                if (s.isEmpty()) return;
+                try {
+                    int i = Integer.parseInt(s);
+                    setCurrentPage(i-1);
+                } catch (NumberFormatException ignored) {}
+
+            });
+            Button prevButton = new TextButton("<--",game.getButtonSkin());
+            prevButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    setCurrentPage(currentPage-1);
+                    pageField.setText(""+(currentPage+1));
+                }
+            });
+            Button nextButton = new TextButton("-->",game.getButtonSkin());
+            nextButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    setCurrentPage(currentPage+1);
+                    pageField.setText(""+(currentPage+1));
+                }
+            });
+
+            Table t = new Table();
+
+            t.add(prevButton).width(100).height(40).padRight(10);
+            t.add(pageField).width(120).height(40).padRight(10);
+            t.add(nextButton).width(100).height(40);
+
+            mainTable.add(t).padBottom(20);
+            mainTable.row();
+        }
 
 
         TextButton backButton = new TextButton("Back", skin);
@@ -162,9 +204,7 @@ public class LeaderboardScreen implements Screen {
                 leaderboard.clearScores();
                 stage.clear();
 
-                Image overlayImage = new Image(overlayTexture);
-                overlayImage.setFillParent(true);
-                stage.addActor(overlayImage);
+
                 createLeaderboard();
             }
         });
@@ -176,23 +216,69 @@ public class LeaderboardScreen implements Screen {
 
         stage.addActor(mainTable);
     }
+    public void setCurrentPage(int i) {
+        if (i>=0) {
+            int maxVal = 99999;
+            currentPage = Math.min(i,maxVal);
+            scoreTable.clear();
+            insertLabels(scoreTable);
+            loadOnlineLeaderboard(scoreTable);
+            if (i>maxVal) {
+                pageField.setText(""+(currentPage+1));
+            }
+        } else {
+            pageField.setText(""+(currentPage+1));
+        }
+    }
+
+    public void insertLabels(Table scoreTable) {
+        BitmapFont font = new BitmapFont();
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        font.getData().setScale(2f);
+        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
+        scoreTable.add(new Label("Rank", style)).width(100).padBottom(10);
+        scoreTable.add(new Label("Player", style)).width(150).padBottom(10);
+        scoreTable.add(new Label("Time", style)).width(120).padBottom(10);
+        scoreTable.add(new Label("Score", style)).width(120).padBottom(10);
+        scoreTable.add(new Label("Lvl", style)).width(80).padBottom(10);
+        scoreTable.add(new Label("Date", style)).width(80).padBottom(10);
+        scoreTable.row();
+    }
+
+    public void loadOnlineLeaderboard(Table scoreTable) {
+        ScoreEntry[] onlineScores = game.getNetworker().getOnlineScorePage(currentPage);
+        if (onlineScores == null) {
+            scoreTable.add(new Label("Could not load scores", new Label.LabelStyle(rankingFont, Color.WHITE)))
+                    .colspan(4).padTop(20);
+            scoreTable.row();
+        } else {
+
+            for (int i = 0; i<onlineScores.length; i++) {
+                addScoreTable(onlineScores[i],i+currentPage*10,scoreTable);
+            }
+        }
+    }
 
     private void addScoreTable(ScoreEntry e,int rank,Table scoreTable) {
-        if(e==null) return;
         Color rowColor = Color.WHITE;
         if (rank == 0) rowColor = Color.GOLD;
         else if (rank == 1) rowColor = Color.valueOf("C0C0C0");
         else if (rank == 2) rowColor = Color.valueOf("CD7F32");
-
-        Label rankLabel = new Label("#" + (rank + 1), new Label.LabelStyle(rankingFont, rowColor));
-        Label nameLabel = new Label(e.playerName, new Label.LabelStyle(rankingFont, rowColor));
-        Label timeLabel = new Label(e.getFormattedTime(), new Label.LabelStyle(rankingFont, rowColor));
-        Label scoreLabel = new Label(String.valueOf(e.score), new Label.LabelStyle(rankingFont, rowColor));
+        else if (rank %2 == 1) rowColor = new Color(0.96f,0.90f,0.90f,1f);
+        Label.LabelStyle style = new Label.LabelStyle(rankingFont, rowColor);
+        Label rankLabel = new Label("#" + (rank + 1), style);
+        Label nameLabel = new Label(e == null ? "---" : e.playerName, style);
+        Label timeLabel = new Label(e== null ? "---" : e.getFormattedTime(), style);
+        Label scoreLabel = new Label(e==null ? "---" : String.valueOf(e.score), style);
+        Label lvlLabel = new Label(e==null ? "---" : String.valueOf(e.level),style);
+        Label dateLabel = new Label(e==null ? "---" : e.getNiceDateString(),style);
 
         scoreTable.add(rankLabel).width(100);
         scoreTable.add(nameLabel).width(150);
         scoreTable.add(timeLabel).width(120);
         scoreTable.add(scoreLabel).width(120);
+        scoreTable.add(lvlLabel).width(80);
+        scoreTable.add(dateLabel).width(80);
         scoreTable.row();
     }
 }

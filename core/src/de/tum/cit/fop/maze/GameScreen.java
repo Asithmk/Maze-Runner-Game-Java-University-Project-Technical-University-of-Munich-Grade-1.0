@@ -102,6 +102,7 @@ private static Texture backgroundback;
     private boolean showConsole = false;
 
     private Random rng;
+    public boolean evaluated = false;
 
     private final String disintegrationVertexShader = """
             attribute vec4 a_position;

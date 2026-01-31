@@ -128,7 +128,9 @@ public class SkillTreeScreen implements Screen {
                     cursorX,
                     cursorY) < 64 * 64) {
                 toolTipVisible = true;
-                tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
+                tipLabel.setText(node.isUnlocked() ?
+                        "Already Unlocked: "+node.getDescription()
+                        : node.getDescription() + " Cost: " + node.getCost());
 
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                     if (progression.getSkillPoints() >= node.getCost() && node.canUnlock()) {

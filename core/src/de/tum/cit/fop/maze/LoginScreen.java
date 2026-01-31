@@ -2,23 +2,18 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.helpers.FieldManager;
-import de.tum.cit.fop.maze.progression.PlayerProgression;
-import de.tum.cit.fop.maze.progression.SkillTreeScreen;
 import de.tum.cit.fop.network.LoginPackage;
+import de.tum.cit.fop.network.RegisterPackage;
+
+import java.util.Locale;
 
 
 public class LoginScreen implements Screen {
@@ -29,52 +24,38 @@ public class LoginScreen implements Screen {
 
     private TextField emailField;
     private TextField passwordField;
+    private TextField usernameField;
+    private TextField activationField;
     private Label errText;
+
+    private TextButton toggleButton;
+
+    private Table loginTable;
+
+    private int visualState = 0;
 
     public LoginScreen() {
         this.backgroundTexturelob = new Texture(Gdx.files.internal("NewBack_.png"));
+        stage = new Stage(new ScreenViewport());
     }
+
 
 
 
     @Override
     public void show() {
-        stage = new Stage(new ScreenViewport());
+        stage.clear();
         Gdx.input.setInputProcessor(stage);
-
-        Image background = new Image(backgroundTexturelob);
-        background.setFillParent(true);
-        stage.addActor(background);
-
+        visualState = FieldManager.game.getNetworker().shouldVerify() ? 2:0;
+        FieldManager.game.getNetworker().testToken();
         createMenu();
     }
 
     private void createMenu() {
-        Table table = new Table();
-        table.setFillParent(true);
+        Image background = new Image(backgroundTexturelob);
+        background.setFillParent(true);
+        stage.addActor(background);
 
-        Label title = new Label("Login", FieldManager.game.getSkin(), "title");
-
-
-        emailField = new TextField("",FieldManager.game.getSkin());
-        emailField.setMessageText("Enter your email, TUM identifier or username ...");
-
-        passwordField = new TextField("",FieldManager.game.getSkin());
-        passwordField.setMessageText("Enter your password ...");
-        passwordField.setPasswordMode(true);
-        passwordField.setPasswordCharacter('*');
-
-        errText = new Label("",FieldManager.game.getSkin());
-        errText.setColor(0.8f,0.2f,0.2f,1.0f);
-        errText.setWrap(true);
-
-        TextButton button = new TextButton("Login",FieldManager.game.getButtonSkin());
-        button.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                loginPressed();
-            }
-        });
 
         TextButton back = new TextButton("Back",FieldManager.game.getButtonSkin());
         back.addListener(new ClickListener() {
@@ -83,34 +64,131 @@ public class LoginScreen implements Screen {
                 FieldManager.game.goToLobby();
             }
         });
+        boolean loggedIn = FieldManager.game.getNetworker().isLoggedIn() && FieldManager.game.getNetworker().isConnectable();
+        if (!loggedIn) {
 
-        table.add(title).padBottom(50).row();
-        table.add(emailField).padBottom(20).minWidth(300).prefWidth(500).row();
-        table.add(passwordField).minWidth(300).prefWidth(500).padBottom(30).row();
-        table.add(errText).minWidth(300).prefWidth(500).padBottom(30).row();
-        table.add(button).minWidth(200).prefWidth(300).padBottom(20).row();
-        table.add(back).minWidth(200).prefWidth(300);
+            Table topRight = new Table();
+            toggleButton = new TextButton(switch(visualState) {
+                case 0->"Register instead";
+                case 1->"Activate instead";
+                default->"Login instead";
+            },FieldManager.game.getButtonSkin());
+            toggleButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    visualState = (visualState+1)%3;
+                    stage.clear();
+                    createMenu();
+                }
+            });
+            topRight.setFillParent(true);
+            topRight.add(toggleButton).width(120).height(50).padTop(30).padRight(20);
+            topRight.top().right();
+            stage.addActor(topRight);
 
 
-        stage.addActor(table);
+            loginTable = new Table();
+            loginTable.setFillParent(true);
+            String titleText = switch(visualState) {
+                case 0->"Login";
+                case 1->"Register";
+                default->"Activate";
+            };
+            Label title = new Label(titleText, FieldManager.game.getSkin(), "title");
+
+
+            emailField = new TextField("",FieldManager.game.getSkin());
+            emailField.setMessageText(visualState==1 ? "Enter your TUM-Email ..." :
+                    "Enter your email, TUM identifier or username ...");
+
+            passwordField = new TextField("",FieldManager.game.getSkin());
+            passwordField.setMessageText("Enter your password ...");
+            passwordField.setPasswordMode(true);
+            passwordField.setPasswordCharacter('*');
+
+            usernameField = new TextField("",FieldManager.game.getSkin());
+            usernameField.setMessageText("Enter wanted username ...");
+
+            errText = new Label("",FieldManager.game.getSkin());
+            errText.setColor(0.8f,0.2f,0.2f,1.0f);
+            errText.setWrap(true);
+
+            activationField = new TextField("",FieldManager.game.getSkin());
+            activationField.setMessageText("Enter the activation code here ...");
+            activationField.setTextFieldListener((textField, c) -> {
+                if (textField.getText().length() == 8) {
+                    String s = FieldManager.game.getNetworker().activateWithCode(textField.getText().toLowerCase(Locale.ROOT));
+                    errText.setText(s);
+                }
+            });
+
+            TextButton button = new TextButton(titleText,FieldManager.game.getButtonSkin());
+            button.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    loginPressed();
+                }
+            });
+            if (visualState==2) {
+                loginTable.add(activationField).minWidth(200).padBottom(30).row();
+                loginTable.add(errText).minWidth(300).prefWidth(500).padBottom(30).row();
+            } else {
+                loginTable.add(title).padBottom(50).row();
+                loginTable.add(emailField).padBottom(20).minWidth(300).prefWidth(500).row();
+                loginTable.add(passwordField).minWidth(300).prefWidth(500).padBottom(30).row();
+                if (visualState==1) loginTable.add(usernameField).minWidth(300).prefWidth(500).padBottom(30).row();
+                loginTable.add(errText).minWidth(300).prefWidth(500).padBottom(30).row();
+                loginTable.add(button).minWidth(200).prefWidth(300).padBottom(20).row();
+                loginTable.add(back).minWidth(200).prefWidth(300);
+            }
+
+
+            stage.addActor(loginTable);
+
+        } else {
+            Table t = new Table();
+            t.setFillParent(true);
+            t.add(new Label("You are already logged in!",FieldManager.game.getSkin())).padBottom(30).row();
+            t.add(back);
+            stage.addActor(t);
+        }
     }
 
-    public String getErrorMessage() {
+    public String getErrorMessage_login() {
         if (emailField.getText().isBlank() || passwordField.getText().isBlank()) {
             return "Can not login: Please check your input!";
         }
         return "";
     }
+    public String getErrorMessage_register() {
+        if (usernameField.getText().isBlank()) {
+            return "Can not login: Please check your input!";
+        }
+        return getErrorMessage_login();
+    }
 
     public void loginPressed() {
-        String errMessage = getErrorMessage();
-        errText.setText(getErrorMessage());
-        if (errMessage.isEmpty()) {
-            LoginPackage loginPackage = new LoginPackage();
-            loginPackage.setEmailText(emailField.getText());
-            loginPackage.setPassword(passwordField.getText());
-            errText.setText(FieldManager.game.getNetworker().login(loginPackage));
+        if (visualState==1) {
+            String errMessage = getErrorMessage_register();
+            errText.setText(getErrorMessage_login());
+            if (errMessage.isEmpty()) {
+                RegisterPackage p = new RegisterPackage();
+                p.setUsername(usernameField.getText());
+                p.setPassword(passwordField.getText());
+                p.setEmailText(emailField.getText());
+                errText.setText(FieldManager.game.getNetworker().register(p));
+            }
+        } else {
+            String errMessage = getErrorMessage_login();
+            errText.setText(getErrorMessage_login());
+            if (errMessage.isEmpty()) {
+                LoginPackage loginPackage = new LoginPackage();
+                loginPackage.setEmailText(emailField.getText());
+                loginPackage.setPassword(passwordField.getText());
+                errText.setText(FieldManager.game.getNetworker().login(loginPackage));
+            }
         }
+
 
     }
 

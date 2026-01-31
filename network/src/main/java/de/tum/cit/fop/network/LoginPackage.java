@@ -5,9 +5,6 @@ import java.util.Date;
 
 public class LoginPackage extends NetworkPackage {
 
-    // Start socket with semi-secret key stored in program to protect the server
-
-
     private String emailText;
     private String password;
 
@@ -16,10 +13,6 @@ public class LoginPackage extends NetworkPackage {
     }
     public LoginPackage() {
         super();
-    }
-
-    public static void test() {
-        LoginPackage p = new LoginPackage(new Date());
     }
 
     public String getEmailText() {

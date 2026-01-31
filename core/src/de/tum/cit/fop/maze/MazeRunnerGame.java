@@ -20,8 +20,6 @@ import de.tum.cit.fop.maze.progression.PlayerProgression;
 import de.tum.cit.fop.network.ScoreEntry;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
-import java.io.PrintWriter;
-import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -83,6 +81,7 @@ public class MazeRunnerGame extends Game {
     private NetworkHandler networker;
 
     private int lastScoreRank = -1;
+
 
 
 
@@ -345,10 +344,12 @@ public class MazeRunnerGame extends Game {
             }
         } else {
             if (currentGameMode == GameMode.ENDLESS) {
-                endlessModeScore += gameScreen.getCurrentScore();
-                if (cleanEndlessMode) {
-                    networker.submitScore(new ScoreEntry("",(long)gameScreen.getCurrentTime(),endlessModeScore,levelEndless));
+                if (!gameScreen.evaluated)
+                    endlessModeScore += gameScreen.getCurrentScore();
+                if (cleanEndlessMode && !gameScreen.evaluated) {
+                    networker.scheduleScoreSubmission(new ScoreEntry("",(long)gameScreen.getCurrentTime(),endlessModeScore,levelEndless));
                 }
+                gameScreen.evaluated = true;
                 setScreen(new GameOverScreen(this, gameScreen, true,endlessModeScore));
 
             } else {

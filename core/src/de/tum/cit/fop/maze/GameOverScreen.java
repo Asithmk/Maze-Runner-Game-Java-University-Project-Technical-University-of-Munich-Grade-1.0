@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.KeyType;
 
 public class GameOverScreen implements Screen {
 
@@ -28,6 +29,7 @@ public class GameOverScreen implements Screen {
     private Image backgroundImage;
     private Texture overlayTexture;
     private Image overlayImage;
+    private final String stoneOrGauntlet;
 
     public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode, int score) {
         this.game = game;
@@ -35,6 +37,7 @@ public class GameOverScreen implements Screen {
         this.score = score;
         this.lobby = new Lobby(game);
         this.isEndlessMode = isEndlessMode;
+        stoneOrGauntlet = gameScreen.getCurrentKeyType() == KeyType.Gauntlet ? "Gauntlet" : "Infinity Stone";
     }
 
     @Override
@@ -76,7 +79,7 @@ public class GameOverScreen implements Screen {
                 .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         Label subtitle = new Label(
-                "Thanos died! The Infinity Stone was not retrieved",
+                "Thanos died! The "+(stoneOrGauntlet)+" was not retrieved",
                 new Label.LabelStyle(font, Color.WHITE)
         );
         subtitle.setFontScale(2f);

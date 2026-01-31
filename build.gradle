@@ -88,4 +88,7 @@ project(":leaderboardserver") {
     dependencies {
         implementation project(":network")
     }
+    manifest {
+        attributes 'Main-Class': 'de.tum.cit.fop.mazeserver.Main'
+    }
 }

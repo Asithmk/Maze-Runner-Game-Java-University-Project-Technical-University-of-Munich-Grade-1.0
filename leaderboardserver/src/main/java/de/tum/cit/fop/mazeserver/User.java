@@ -13,7 +13,8 @@ public class User implements Serializable {
     private final String id;
     private String userName;
 
-    private String token;
+    private transient String token;
+    private transient String activationCode;
 
     public User(String email, String hash, String id, String userName) {
         this.email = email;
@@ -26,14 +27,6 @@ public class User implements Serializable {
         return email;
     }
 
-    public String getHash() {
-        return hash;
-    }
-
-    public void setHash(String hash) {
-        this.hash = hash;
-    }
-
     public String getId() {
         return id;
     }
@@ -42,11 +35,15 @@ public class User implements Serializable {
         return userName;
     }
 
+    public String getHash() {
+        return hash;
+    }
+
     public void setUserName(String userName) {
         this.userName = userName;
     }
 
-    private static String bytesToHex(byte[] hash) {
+    public static String bytesToHex(byte[] hash) {
         StringBuilder hexString = new StringBuilder(2 * hash.length);
         for (int i = 0; i < hash.length; i++) {
             String hex = Integer.toHexString(0xff & hash[i]);
@@ -83,5 +80,13 @@ public class User implements Serializable {
 
         }
         return token;
+    }
+
+    public String getActivationCode() {
+        return activationCode;
+    }
+
+    public void setActivationCode(String activationCode) {
+        this.activationCode = activationCode;
     }
 }

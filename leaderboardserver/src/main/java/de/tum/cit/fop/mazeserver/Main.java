@@ -2,6 +2,7 @@ package de.tum.cit.fop.mazeserver;
 import java.net.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -9,19 +10,23 @@ import java.util.regex.Pattern;
 import de.tum.cit.fop.network.*;
 
 
-
-
 public class Main {
 
     private final Map<String,User> users = new HashMap<>(); // ID -> User
+    private final Map<String,User> newPendingUsers = new HashMap<>();
 
     private ScoreContainer rootContainer;
 
     private static final Pattern emailPattern = Pattern.compile("^[a-z]{2}\\d{2}[a-z]{3}@((my)?tum.de)$");
     private static final Pattern tumIdentifierPattern = Pattern.compile("^[a-z]{2}\\d{2}[a-z]{3}$");
-    private static final String secretKey = "Test123";
-    private static final String usersPath = "users.bin";
+    private static final Pattern usernamePattern = Pattern.compile("^[a-zA-Z0-9_]{3,24}$");
+    private static final String secretKey = "BBt95YhKE7YccE7jVzmDFHMFPwsHqGG6";
+    private static final String usersPath = "users.csv";
     private static final String scoresPath = "scores.bin";
+    private static final String validationOutput = "codes.txt";
+    private static final Random rng = new Random();
+
+    private boolean automaticEmailRegistering = false;
 
     private Date lastSave;
     private static final int saveIntervalSec = 60;
@@ -32,6 +37,9 @@ public class Main {
     private Thread thread;
 
     private boolean running = true;
+
+    private Queue<String> validationQueue = new LinkedList<>();
+
 
     public User findUserWithMail(String mail) {
         for (User u :users.values()) {
@@ -64,53 +72,81 @@ public class Main {
     private void handleSocket(Socket clientSocket) throws IOException {
         try {
             ObjectOutputStream out = new ObjectOutputStream(clientSocket.getOutputStream());
-            System.out.println("Created output stream");
             ObjectInputStream in = new ObjectInputStream(clientSocket.getInputStream());
-            System.out.println("Created input stream");
 
             byte[] correctArr = secretKey.getBytes(StandardCharsets.UTF_8);
             byte[] arr = new byte[correctArr.length];
             int length = in.read(arr);
 
             if (length != correctArr.length || Arrays.compare(arr,correctArr)!=0) {
-                System.err.println("Invalid secret key");
+                System.err.println("Invalid secret key!!!");
                 clientSocket.close();
                 return;
             }
 
             Object o = in.readObject();
-            System.out.println("Received object: "+o);
+            System.out.println("Received object: "+o.getClass());
             if (o instanceof LoginPackage login) {
-                String enteredText = login.getEmailText();
-                Matcher emailMatcher = emailPattern.matcher(enteredText);
-                Matcher tumIdentMatcher = tumIdentifierPattern.matcher(enteredText);
-                User user;
-                if (emailMatcher.matches()) {
-                    System.out.println("Matches mail pattern");
-                    user = findUserWithMail(enteredText);
-                } else if (tumIdentMatcher.matches()) {
-                    System.out.println("Matches tum ident pattern");
-                    user = findUserWithIdent(enteredText);
-                } else {
-                    user = findUserWithName(enteredText);
-                    System.out.println("Trying to find by name: "+enteredText+" User: "+user);
-                }
-                LoginResponsePackage.LoginState lState;
-                boolean login_ok = false;
-                if (user != null) {
-                    login_ok = user.passwordCorrect(login.getPassword());
-                    lState = login_ok ? LoginResponsePackage.LoginState.SUCCESS : LoginResponsePackage.LoginState.INVALID_PASSWORD;
-                } else {
-                    lState = LoginResponsePackage.LoginState.UNKNOWN_USER;
-                }
-                LoginResponsePackage response = new LoginResponsePackage();
-                response.setUid(user == null ? null : user.getId());
-                response.setState(lState);
-                if (login_ok) response.setToken(user.getToken());
-                System.out.println("ResponsePackage:"+response);
-                out.writeObject(response);
-                out.flush();
+                if (o instanceof RegisterPackage register) {
+                    String email = register.getEmailText();
+                    Matcher emailMatcher = emailPattern.matcher(email);
+                    RegisterResponsePackage response = new RegisterResponsePackage();
+                    if (!emailMatcher.matches()) {
+                        response.setState(RegisterResponsePackage.RegisterState.INVALID_MAIL);
+                    } else if (findUserWithMail(email) != null) {
+                        response.setState(RegisterResponsePackage.RegisterState.ALREADY_REGISTERED);
+                    }else if (register.getPassword().length() < 6) {
+                        response.setState(RegisterResponsePackage.RegisterState.INVALID_PASSWORD);
+                    } else if (!usernamePattern.matcher(register.getUsername()).matches()) {
+                        response.setState(RegisterResponsePackage.RegisterState.INVALID_USERNAME);
+                    } else if (findUserWithName(register.getUsername()) != null) {
+                        response.setState(RegisterResponsePackage.RegisterState.TAKEN_USERNAME);
+                    } else {
+                        response.setState(automaticEmailRegistering ? RegisterResponsePackage.RegisterState.SUCCESS :
+                                RegisterResponsePackage.RegisterState.AUTOMATIC_DISABLED);
+                        try {
+                            User u = new User(email, User.hash(register.getPassword()), UUID.randomUUID().toString(), register.getUsername());
+                            byte[] random = new byte[4];
+                            rng.nextBytes(random);
+                            u.setActivationCode(User.bytesToHex(random));
+                            newPendingUsers.put(u.getActivationCode(),u);
+                            if (automaticEmailRegistering) {
+                                System.err.println("Automatic email registering is not implemented yet!");
+                            }
+                            validationQueue.add(ScoreEntry.dateFormatter.format(new Date())+
+                                    ": "+u.getEmail() +" - '"+u.getUserName()+"': "+u.getActivationCode());
+                        } catch (NoSuchAlgorithmException ignored) {}
+                    }
+                    out.writeObject(response);
+                    out.flush();
 
+                } else {
+                    String enteredText = login.getEmailText();
+                    Matcher emailMatcher = emailPattern.matcher(enteredText);
+                    Matcher tumIdentMatcher = tumIdentifierPattern.matcher(enteredText);
+                    User user;
+                    if (emailMatcher.matches()) {
+                        user = findUserWithMail(enteredText);
+                    } else if (tumIdentMatcher.matches()) {
+                        user = findUserWithIdent(enteredText);
+                    } else {
+                        user = findUserWithName(enteredText);
+                    }
+                    LoginResponsePackage.LoginState lState;
+                    boolean login_ok = false;
+                    if (user != null) {
+                        login_ok = user.passwordCorrect(login.getPassword());
+                        lState = login_ok ? LoginResponsePackage.LoginState.SUCCESS : LoginResponsePackage.LoginState.INVALID_PASSWORD;
+                    } else {
+                        lState = LoginResponsePackage.LoginState.UNKNOWN_USER;
+                    }
+                    LoginResponsePackage response = new LoginResponsePackage();
+                    response.setUid(user == null ? null : user.getId());
+                    response.setState(lState);
+                    if (login_ok) response.setToken(user.getToken());
+                    out.writeObject(response);
+                    out.flush();
+                }
             } else if (o instanceof AuthenticatedPackage authP) {
                 User u = users.get(authP.getUid());
                 boolean userExists = u!=null;
@@ -142,6 +178,20 @@ public class Main {
                     out.writeObject(response);
                     out.flush();
                 }
+            } else if (o instanceof ActivationPackage activate) {
+                User u = newPendingUsers.get(activate.getActivationCode());
+                LoginResponsePackage response = new LoginResponsePackage();
+                if (u == null) {
+                    response.setState(LoginResponsePackage.LoginState.UNKNOWN_USER);
+                } else {
+                    response.setState(LoginResponsePackage.LoginState.SUCCESS);
+                    response.setToken(u.getToken());
+                    response.setUid(u.getId());
+                    newPendingUsers.remove(activate.getActivationCode());
+                    users.put(u.getId(),u);
+                }
+                out.writeObject(response);
+                out.flush();
             }
 
 
@@ -150,7 +200,6 @@ public class Main {
         } finally {
             clientSocket.close();
         }
-        System.out.println("Ended handling of socket!");
     }
 
     public void setModified() {
@@ -165,7 +214,7 @@ public class Main {
             loop();
             if (modified) {
                 saveScores();
-                saveUsers();
+                saveUsers_csv();
             }
             try {
                 serverSocket.close();
@@ -183,20 +232,33 @@ public class Main {
         while (running) {
             Date currDate = new Date();
             if (currDate.toInstant().getEpochSecond() - lastSave.toInstant().getEpochSecond() > saveIntervalSec && modified) {
-                saveUsers();
+                saveUsers_csv();
                 saveScores();
                 modified = false;
             }
             try {
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("New socket opened! "+clientSocket);
+                clientSocket.setSoTimeout(1000);
+                System.out.println("New socket: "+clientSocket.getRemoteSocketAddress());
                 handleSocket(clientSocket);
 
             } catch (SocketTimeoutException ignored) {
-
+                if (!validationQueue.isEmpty()) {
+                    try {
+                        FileWriter fW = new FileWriter(validationOutput);
+                        while (!validationQueue.isEmpty()) {
+                            String line = validationQueue.poll();
+                            fW.append(line);
+                        }
+                        fW.close();
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
             } catch (IOException e){
                 System.out.println("IO exception!");
                 e.printStackTrace();
+
             }
         }
     }
@@ -258,34 +320,37 @@ public class Main {
         }
     }
 
-    public void saveUsers() {
+    public void saveUsers_csv() {
+
         try {
-            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(usersPath));
-            for (User u : users.values()) {
-                out.writeObject(u);
+            StringBuilder builder = new StringBuilder();
+            for (User u: users.values()) {
+                builder.append(u.getId()).append(",").append(u.getEmail()).append(",").append(u.getUserName()).append(",").append(u.getHash()).append("\n");
             }
-            out.flush();
-            out.close();
+            FileWriter fW = new FileWriter(usersPath);
+            fW.write(builder.toString());
+            fW.close();
         } catch (IOException e) {
             System.err.println("Could not save users: "+e);
         }
     }
 
-    public void loadUsers() {
+    public void loadUsers_csv() {
         try {
-            ObjectInputStream in = new ObjectInputStream(new FileInputStream(usersPath));
-            Object o;
-            while (( o = in.readObject()) != null) {
-
-                if (o instanceof User u) {
-                    String id = u.getId();
-                    users.put(id,u);
+            FileReader reader = new FileReader(usersPath);
+            BufferedReader r2 = new BufferedReader(reader);
+            String nextLine = r2.readLine();
+            while (nextLine != null && !nextLine.isEmpty()) {
+                String[] a = nextLine.split(",");
+                if (a.length==4) {
+                    User u = new User(a[1],a[3],a[0],a[2]);
+                    users.put(u.getId(),u);
                 }
+                nextLine = r2.readLine();
             }
+
         } catch (IOException e) {
             System.err.println("Could not load users: "+e.getMessage());
-        } catch (ClassNotFoundException ignored) {
-
         }
     }
 
@@ -298,12 +363,13 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Main m = new Main();
         m.serverSocket = new ServerSocket(9090);
-        m.loadUsers();
+        m.loadUsers_csv();
         m.loadScores();
         System.out.println("Loaded score count: "+m.rootContainer.getLength());
         m.lastSave = new Date();
         m.thread = new Thread(m.getSocketAccepter());
         m.thread.start();
+
 
         BufferedReader inReader = new BufferedReader(new InputStreamReader(System.in));
 

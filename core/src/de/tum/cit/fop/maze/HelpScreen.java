@@ -26,7 +26,7 @@ public class HelpScreen implements Screen {
 
     private static final String GOAL_TEXT =
             "Thanos must retrieve the Infinity Stones to restore balance to the Universe. However, retrieving the Stones won't be easy. They are lost deep in a dangerous magical Maze filled with traps and evil earthlings called the Avengers. Your job is to help Thanos navigate the Maze safely, retrieve the Infinity Stones and exit the Maze.\n\n" +
-            "There are 5 level games where Thanos  is required to retrieve the Gauntlet in Level 1 game and Infinity STones in the Levels 2, 3, 4 and 5.\n\n" +
+            "There are 5 level games where Thanos  is required to retrieve the Gauntlet in Level 1 game and Infinity Stones in the Levels 2, 3, 4 and 5.\n\n" +
             "In Survival Mode Thanos will have to go through one maze after another collecting first the Gauntlet and next the 6 Infinity Stones\n\n" +
             "After every 7 games in the Survival Mode Thanos will snap his fingers and enter a new universe where he will begin the quest over again";
     private static final String CONTROLS_TEXT =
@@ -35,7 +35,7 @@ public class HelpScreen implements Screen {
             "A, S, D and F keys can be used to defend one's self against specific attacks from the enemies. The keys able to use to attack or defend wil be displayed when Thanos is being attacked by the enemies.\n\n" +
             "I and O keys can be used to Zoom in and Out respectively";
     private static final String ENEMIES_TEXT =
-            "The Avengers act as the enemies of the maze whm Thanos will have to defend himself against. The weakest to strongest Avengers are the following: Tony Stark, Captain America without the helmet, Captain America with the helmet, Thor, Iron man, Thor with one eye \n\n" +
+            "The Avengers act as the enemies of the maze who Thanos will have to defend himself against. The weakest to strongest Avengers are the following: Tony Stark, Captain America without the helmet, Captain America with the helmet, Thor, Iron man, Thor with one eye \n\n" +
             "The strength of the enemies will increase as Thanos progresses through each level of the game and also through the Survival Mode.\n\n" +
             "Traps Thanos will encounter include the Lightning Storm, which will randomly form throughout the game and will cause damage to Thanos as well as any Avenger within its range, and The Iron Man Shield Trap, which will cause damage to Thanos if he steps on it.";
     private static final String POWERUPS_TEXT =
