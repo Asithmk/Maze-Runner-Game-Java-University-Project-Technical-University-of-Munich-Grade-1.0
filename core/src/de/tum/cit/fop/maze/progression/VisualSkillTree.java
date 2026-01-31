@@ -86,8 +86,8 @@ public class VisualSkillTree {
             levels.computeIfAbsent(depth, k -> new ArrayList<>()).add(node);
         }
 
-        float startY = 650;
-        float ySpacing = 150;
+        float startY = 850;
+        float ySpacing = 200;
 
         for (Map.Entry<Integer, List<SkillTreeNode>> entry : levels.entrySet()) {
             int depth = entry.getKey();

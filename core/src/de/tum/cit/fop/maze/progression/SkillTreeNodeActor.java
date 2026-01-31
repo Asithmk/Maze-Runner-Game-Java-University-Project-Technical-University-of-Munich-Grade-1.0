@@ -70,6 +70,10 @@ public class SkillTreeNodeActor extends Actor {
     @Override
     public void draw(Batch batch, float parentAlpha) {
         Gdx.gl20.glEnable(GL20.GL_BLEND);
+        batch.setColor(node.isUnlocked() ? 1f : 0.3f, node.isUnlocked() ? 1f : 0.3f, node.isUnlocked() ? 1f : 0.3f, 1f);
+        batch.draw(node.getTexture(), getX()+Gdx.graphics.getWidth()/2f-64, getY()-64, getWidth(), getHeight());
+        batch.setColor(1,1,1,1);
+
 
         float brightness = node.isUnlocked() ? 1f : 0.3f;
         batch.setColor(brightness, brightness, brightness, 1f);
