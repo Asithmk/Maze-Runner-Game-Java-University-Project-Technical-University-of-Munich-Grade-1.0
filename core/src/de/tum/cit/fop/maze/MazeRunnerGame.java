@@ -112,7 +112,6 @@ public class MazeRunnerGame extends Game {
         this.achievementManager = new AchievementManager();
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
-        this.loadCharacterAnimation(); // Load character animation
         Animations.loadAnimations();
         KeyBindings.load();
         initializeButtonSkin();
@@ -151,13 +150,17 @@ public class MazeRunnerGame extends Game {
         return networker;
     }
 
+    /**
+     * Start playing some given music
+     * @param music: The music to play
+     */
     public void playMusic(Music music) {
-        if (music == backgroundMusic && backgroundMusic.isPlaying()) return;
-        if (backgroundMusic != null) {
+        if (music == backgroundMusic && backgroundMusic.isPlaying()) return; // Dont reset the music if already running
+        if (backgroundMusic != null) { // pause music if possible
             if (backgroundMusic == menuMusic)  backgroundMusic.stop(); else backgroundMusic.pause();
         }
         backgroundMusic = music;
-        backgroundMusic.setVolume(musicVolumne);
+        backgroundMusic.setVolume(musicVolumne); // adjust the volume to the general musicVolume
         backgroundMusic.setLooping(false);
         backgroundMusic.play();
         backgroundMusic.setOnCompletionListener(music1 -> musicDone());
@@ -167,6 +170,9 @@ public class MazeRunnerGame extends Game {
         if (backgroundMusic!=null) backgroundMusic.setVolume(musicVolumne);
     }
 
+    /**
+     * Choose an in-game music track
+     */
     public void playIngameMusic() {
         if ((backgroundMusic != menuMusic && backgroundMusic!= null && !backgroundMusic.isPlaying()) || currIngameMusicIndex == -1) {
             currIngameMusicIndex = new Random().nextInt(ingameMusic.length);
@@ -252,22 +258,36 @@ public class MazeRunnerGame extends Game {
     }
 
     /**
-     * Switches to the game screen.
+     * Starting a new level using a file path
+     * Supporting both internal and external files which could be outside a packed jar to support custom level loading1
+     * @param path: The path where the file should be found
+     * @param external: Indicating if the file is internal or external
      */
-
     public void startLevelFromFile(String path,boolean external) {
         zoom = getCurrentZoom();
         GameScreen nGS = GameScreen.fromFilePath(this,path,zoom,external);
         currentLoadedPath = path;
         collectedStones.clear();
+        levelEndless = -1;
         disposeAll();
         gameScreen = nGS;
         currentGameMode = GameMode.SINGLE_LEVEL;
         this.setScreen(new LevelPreviewScreen(this,path));
     }
+
+    /**
+     * Default for internal files
+     * @param path: Internal path to load
+     */
     public void startLevelFromFile(String path) {
         startLevelFromFile(path,false);
     }
+
+    /**
+     * The endless/survival mode with scaling difficulty is started here.
+     * Clear / reset variables, needed for tracking of score, difficulty and time.
+     * Reset the currently played music to mark a difference to before.
+     */
     public void startEndlessMode() {
         zoom = getCurrentZoom();
         disposeAll();
@@ -300,6 +320,10 @@ public class MazeRunnerGame extends Game {
         collectedStones.add(type);
     }
 
+    /**
+     * Tries to copy the zoom from a current gameScreen, if not possible use default value
+     * @return The zoom to use for next gameScreens to come
+     */
     public float getCurrentZoom() {
         if (gameScreen != null) {
             return gameScreen.getCurrentZoom();
@@ -307,6 +331,9 @@ public class MazeRunnerGame extends Game {
         return 0.75f;
     }
 
+    /**
+     * Used to delete old gameScreens. Should be called after the next gameScreen definitely started to prevent problems due to disposed textures
+     */
     public void disposePreviousScreen() {
         if (oldGameScreen != null) {
             oldGameScreen.dispose();
@@ -314,6 +341,9 @@ public class MazeRunnerGame extends Game {
         oldGameScreen = null;
     }
 
+    /**
+     * Increase the difficulty for the next level and create the new gameScreen
+     */
     public void nextLevelEndlessMode() {
         disposeAll();
         difficulty += FieldManager.getFloatValueFromPath(FieldManager.Field.DIFFICULTY_STEP.path);
@@ -324,10 +354,21 @@ public class MazeRunnerGame extends Game {
 
     }
 
+    /**
+     * Checks whether a game is actually running right now. In contrast to hasActiveGame, which just checks if a gameScreen exists
+     * @return
+     */
     public boolean hasRunningGame() {
         return (gameScreen != null && !gameScreen.isGameOver());
     }
 
+    /**
+     * Called from gameScreen whenever a level should be done.
+     * Either the player won or lost.
+     * Decide using this information and whether in endless mode or not how to proceed.
+     * After a preset level the according Screen (GameOver / Victory) is shown
+     * After an endless-mode level, either proceed if won or show the GameOverScreen.
+     */
     public void levelDone() {
         zoom = getCurrentZoom();
         if (gameScreen.hasWon()) {
@@ -363,10 +404,17 @@ public class MazeRunnerGame extends Game {
 
     }
 
+    /**
+     * Access to the current endless level
+     * @return Current endless level
+     */
     public int getEndlessLevel() {
         return levelEndless;
     }
 
+    /**
+     * Will simply restart the current game. Endless mode will start with a new seed though
+     */
     public void replay() {
         if (currentGameMode == GameMode.SINGLE_LEVEL) {
             startLevelFromFile(currentLoadedPath);
@@ -375,6 +423,9 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Go to the game Menu
+     */
     public void showGameMenu(){
         setScreen(new GameMenu(this,gameScreen));
         playMusic(menuMusic);
@@ -388,6 +439,10 @@ public class MazeRunnerGame extends Game {
         oldGameScreen = gameScreen;
     }
 
+    /**
+     * Go to the gameScreen that is active.
+     * Only if the game actually is still running, play the in-game music
+     */
     public void goToGame() {
         this.setScreen(gameScreen);
         if (hasRunningGame()) playIngameMusic();
@@ -402,6 +457,11 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Trivially checks whether a gameScreen exists and could be displayed.
+     * View in contrast to hasRunningGame - that method also verifies that the game is still running and not won/over
+     * @return Whether a gameScreen exists
+     */
     public boolean hasActiveGame(){
         return gameScreen != null;
     }
@@ -425,27 +485,6 @@ public class MazeRunnerGame extends Game {
     }
 
     /**
-     * Loads the character animation from the character.png file.
-     */
-    private void loadCharacterAnimation() {
-        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
-
-        int frameWidth = 16;
-        int frameHeight = 32;
-        int animationFrames = 4;
-
-        // libGDX internal Array instead of ArrayList because of performance
-        Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
-
-        // Add all frames to the animation
-        for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
-        }
-
-        characterDownAnimation = new Animation<>(0.1f, walkFrames);
-    }
-
-    /**
      * Cleans up resources when the game is disposed.
      */
     @Override
@@ -463,9 +502,6 @@ public class MazeRunnerGame extends Game {
         return skin;
     }
 
-    public Animation<TextureRegion> getCharacterDownAnimation() {
-        return characterDownAnimation;
-    }
 
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;

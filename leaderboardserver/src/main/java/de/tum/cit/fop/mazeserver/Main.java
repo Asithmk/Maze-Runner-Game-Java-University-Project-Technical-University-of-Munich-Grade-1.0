@@ -9,7 +9,9 @@ import java.util.regex.Pattern;
 
 import de.tum.cit.fop.network.*;
 
-
+/**
+ * Leaderboardserver
+ */
 public class Main {
 
     private final Map<String,User> users = new HashMap<>(); // ID -> User
@@ -41,6 +43,11 @@ public class Main {
     private Queue<String> validationQueue = new LinkedList<>();
 
 
+    /**
+     * Search in registered users for a mail address
+     * @param mail: Address to look for
+     * @return The user with this email address if found
+     */
     public User findUserWithMail(String mail) {
         for (User u :users.values()) {
             if (u.getEmail().equals(mail)) {
@@ -50,6 +57,11 @@ public class Main {
         return null;
     }
 
+    /**
+     * Search in registered users for a username
+     * @param name: Name to look for
+     * @return The user with this name if found
+     */
     public User findUserWithName(String name) {
         for (User u :users.values()) {
             if (u.getUserName().equals(name)) {
@@ -59,6 +71,11 @@ public class Main {
         return null;
     }
 
+    /**
+     * Search in registered users for a tum-identifier
+     * @param ident: TUM id to look for
+     * @return The user with this TUM id if found
+     */
     public User findUserWithIdent(String ident) {
         for (User u: users.values()) {
             if (u.getEmail().substring(0,7).equals(ident)) {
@@ -69,6 +86,11 @@ public class Main {
     }
 
 
+    /**
+     * Called for an incoming connection, deciding how to proceed depending on package type and send date.
+     * @param clientSocket: The socket over which the communication happens
+     * @throws IOException if some network error happens
+     */
     private void handleSocket(Socket clientSocket) throws IOException {
         try {
             ObjectOutputStream out = new ObjectOutputStream(clientSocket.getOutputStream());
@@ -201,11 +223,17 @@ public class Main {
         }
     }
 
+    /**
+     * Remember to save!
+     */
     public void setModified() {
         modified = true;
         lastSave = new Date();
     }
 
+    /**
+     * Runnable, used for the second thread, who handles the connections
+     */
     private final class SocketAccepter implements Runnable {
 
         @Override
@@ -222,6 +250,9 @@ public class Main {
         }
     }
 
+    /**
+     * Thread main loop
+     */
     public void loop() {
         try {
             serverSocket.setSoTimeout(1000);
@@ -262,6 +293,9 @@ public class Main {
         }
     }
 
+    /**
+     * Save all scores to a file
+     */
     public void saveScores() {
         try {
             ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(scoresPath));
@@ -280,6 +314,9 @@ public class Main {
         }
     }
 
+    /**
+     * Try to load scores from the file
+     */
     public void loadScores() {
         ScoreEntry[] arr = new ScoreEntry[ScoreContainer.SIZE*2];
         ScoreContainer prevCont = null;
@@ -319,6 +356,9 @@ public class Main {
         }
     }
 
+    /**
+     * Users are saved in a csv format to be human-readable
+     */
     public void saveUsers_csv() {
 
         try {
@@ -334,6 +374,9 @@ public class Main {
         }
     }
 
+    /**
+     * Load users on startup
+     */
     public void loadUsers_csv() {
         try {
             FileReader reader = new FileReader(usersPath);
@@ -357,6 +400,11 @@ public class Main {
         return new SocketAccepter();
     }
 
+    /**
+     * Start of server, can be stopped by typing "stop" to the input
+     * @param args: Arguments are ignored
+     * @throws Exception
+     */
     public static void main(String[] args) throws Exception {
         Main m = new Main();
         m.serverSocket = new ServerSocket(9090);

@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 
 public class HelpScreen implements Screen {
@@ -23,6 +24,7 @@ public class HelpScreen implements Screen {
     private Image backgroundOverlay;
     private Texture backgroundTexture;
     private Image backgroundImage;
+    private Label contentLabel;
 
     private static final String GOAL_TEXT =
             "Thanos must retrieve the Infinity Stones to restore balance to the Universe. However, retrieving the Stones won't be easy. They are lost deep in a dangerous magical Maze filled with traps and evil earthlings called the Avengers. Your job is to help Thanos navigate the Maze safely, retrieve the Infinity Stones and exit the Maze.\n\n" +
@@ -52,7 +54,7 @@ public class HelpScreen implements Screen {
     }
 
     private void createHelpScreen() {
-        stage = new Stage();
+        stage = new Stage(new ScreenViewport());
         skin = lobby.getSkin();
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         backgroundImage = new Image(backgroundTexture);
@@ -104,7 +106,7 @@ public class HelpScreen implements Screen {
         Table contentTable = new Table();
         contentTable.pad(30);
 
-        Label contentLabel = new Label("", skin);
+        contentLabel = new Label("", skin);
         contentLabel.setWrap(true);
         contentLabel.setAlignment(Align.topLeft);
         contentLabel.setFontScale(1.2f);
@@ -149,7 +151,7 @@ public class HelpScreen implements Screen {
         table.add(title).top().colspan(45).padTop(50).row();
         table.add(sideMenu).left().padLeft(30);
         table.add(contentTable).expand().fill().top().row();
-        contentTable.add(contentLabel).width(900).row();
+        contentTable.add(contentLabel).prefWidth(900).row();
         table.add(backButton).width(100).height(45).colspan(45).padBottom(40);
         stage.addActor(table);
     }

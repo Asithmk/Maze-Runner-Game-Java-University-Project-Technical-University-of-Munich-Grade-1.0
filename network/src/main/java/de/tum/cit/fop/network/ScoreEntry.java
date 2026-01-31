@@ -5,6 +5,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
+/**
+ * Modeling one score entry from an endless mode.
+ * Shared over both server and client and serialized for the way in between
+ */
 public class ScoreEntry implements Comparable<ScoreEntry>, Serializable {
     public String playerName;
     public long survivalTime;
@@ -14,8 +18,6 @@ public class ScoreEntry implements Comparable<ScoreEntry>, Serializable {
 
     public static SimpleDateFormat dateFormatter = new  SimpleDateFormat("dd.MM.yyyy");
     public static SimpleDateFormat hourFormatter = new SimpleDateFormat("HH:mm");
-
-    public ScoreEntry(){}
 
     public ScoreEntry(String playerName, long survivalTime, int score, int level){
         this.playerName = playerName;

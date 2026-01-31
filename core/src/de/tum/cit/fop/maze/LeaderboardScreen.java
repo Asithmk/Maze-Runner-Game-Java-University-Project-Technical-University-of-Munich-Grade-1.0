@@ -37,6 +37,11 @@ public class LeaderboardScreen implements Screen {
     private String requestId;
     private Label networkFeedbackLabel;
 
+
+    /**
+     * Contains both the leaderboard for local high scores that were manually submitted and the display for online scores.
+     * @param game: The game instance
+     */
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
         this.leaderboard = game.getLeaderboardManager();
@@ -69,6 +74,10 @@ public class LeaderboardScreen implements Screen {
         layout();
     }
 
+    /**
+     * Act, draw and update if new data arrived
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         FieldManager.game.getNetworker().checkResponses();
@@ -77,8 +86,8 @@ public class LeaderboardScreen implements Screen {
             if (request instanceof LeaderboardRequest lR) {
                 if (lR.isDone()) {
                     scoreTable.clear();
-                    insertLabels(scoreTable);
-                    loadOnlineLeaderboard(scoreTable);
+                    insertLabels();
+                    loadOnlineLeaderboard();
                     game.getNetworker().cancelRequest(requestId);
                     requestId = null;
                 }
@@ -123,7 +132,9 @@ public class LeaderboardScreen implements Screen {
     }
 
 
-
+    /**
+     * UI layout depending on online | offline mode
+     */
     private void layout() {
         Image overlayImage = new Image(overlayTexture);
         overlayImage.setFillParent(true);
@@ -144,16 +155,17 @@ public class LeaderboardScreen implements Screen {
                 displayOnline = !displayOnline;
                 stage.clear();
                 layout();
+                requestLeaderboard();
             }
         });
         mainTable.add(serverClientScoreToggle).padBottom(20).width(100).height(40).row();
 
 
         scoreTable = new Table();
-        insertLabels(scoreTable);
+        insertLabels();
 
         if (displayOnline) {
-            loadOnlineLeaderboard(scoreTable);
+            loadOnlineLeaderboard();
         } else {
             ArrayList<ScoreEntry> topScores = leaderboard.getTopScores(10);
             if (topScores.isEmpty()) {
@@ -163,7 +175,7 @@ public class LeaderboardScreen implements Screen {
             } else {
                 int num = topScores.size();
                 for (int i = 0; i < num; i++) {
-                    addScoreTable(topScores.get(i),i,scoreTable);
+                    addScoreTable(topScores.get(i),i);
                 }
             }
         }
@@ -233,14 +245,20 @@ public class LeaderboardScreen implements Screen {
 
         stage.addActor(mainTable);
     }
+
+    /**
+     * Sets the currently viewed page for the online leaderboard
+     * Must be between 0 and 99,999 (10 scores per page. thus 1e6 scores viewable)
+     * @param i: The page to view
+     */
     public void setCurrentPage(int i) {
         int oldPage = currentPage;
         if (i>=0) {
             int maxVal = 99999;
             currentPage = Math.min(i,maxVal);
             scoreTable.clear();
-            insertLabels(scoreTable);
-            loadOnlineLeaderboard(scoreTable);
+            insertLabels();
+            loadOnlineLeaderboard();
             if (i>maxVal) {
                 pageField.setText(""+(currentPage+1));
             }
@@ -250,7 +268,10 @@ public class LeaderboardScreen implements Screen {
         if (currentPage != oldPage) requestLeaderboard();
     }
 
-    public void insertLabels(Table scoreTable) {
+    /**
+     * Add a line to the given table containing the description of columns
+     */
+    public void insertLabels() {
         BitmapFont font = new BitmapFont();
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         font.getData().setScale(2f);
@@ -264,6 +285,10 @@ public class LeaderboardScreen implements Screen {
         scoreTable.row();
     }
 
+    /**
+     * Insert the array of ScoreEntries into the leaderboard
+     * @param onlineScores: Given scores to insert
+     */
     public void updateOnlineLeaderboard(ScoreEntry[] onlineScores) {
         if (onlineScores == null) {
             scoreTable.add(new Label("Could not load scores", new Label.LabelStyle(rankingFont, Color.WHITE)))
@@ -272,17 +297,24 @@ public class LeaderboardScreen implements Screen {
 
         } else {
             for (int i = 0; i<onlineScores.length; i++) {
-                addScoreTable(onlineScores[i],i+currentPage*10,scoreTable);
+                addScoreTable(onlineScores[i],i+currentPage*10);
             }
         }
     }
 
+    /**
+     * Call the NetworkHandler to request scores for current page
+     */
     public void requestLeaderboard() {
         if (requestId != null)FieldManager.game.getNetworker().cancelRequest(requestId);
         requestId = game.getNetworker().getOnlineScorePage(currentPage);
     }
 
-    public void loadOnlineLeaderboard(Table scoreTable) {
+    /**
+     * If everything needed to display the leaderboard it fulfilled, call the method to fill the leaderboard with new online scores.
+     * Else show a waiting message to indicate the status for the user
+     */
+    public void loadOnlineLeaderboard() {
         NetworkRequest request;
         if (requestId != null && (request = FieldManager.game.getNetworker().getRequest(requestId)) != null && request instanceof LeaderboardRequest lR) {
             updateOnlineLeaderboard(lR.getScores());
@@ -299,7 +331,12 @@ public class LeaderboardScreen implements Screen {
         }
     }
 
-    private void addScoreTable(ScoreEntry e,int rank,Table scoreTable) {
+    /**
+     * Read values from ScoreEntry and use them to create a line in the scoreTable
+     * @param e: The ScoreEntry to display
+     * @param rank: The rank of the score
+     */
+    private void addScoreTable(ScoreEntry e,int rank) {
         Color rowColor = Color.WHITE;
         if (rank == 0) rowColor = Color.GOLD;
         else if (rank == 1) rowColor = Color.valueOf("C0C0C0");

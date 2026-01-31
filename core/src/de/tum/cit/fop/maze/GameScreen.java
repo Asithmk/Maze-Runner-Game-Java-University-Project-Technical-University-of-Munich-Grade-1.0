@@ -573,6 +573,10 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Process the player and tick all dynamic entities
+     * @param delta
+     */
     public void tickEntities(float delta) {
         if (player != null && !playerHidden) {
             player.handleCombat();
@@ -593,6 +597,10 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Draw the maze background and the texture surrounding the maze
+     * @param batch
+     */
     public void drawBackground(SpriteBatch batch) {
         batch.begin();
 
@@ -629,6 +637,11 @@ private static Texture backgroundback;
         batch.end();
     }
 
+    /**
+     * Render the blood particle effects and puddles on the floor
+     * @param batch: Batch to draw upon
+     * @param delta: Time since last frame for updating the effects
+     */
     public void renderBlood(SpriteBatch batch, float delta) {
         for(int i=activePuddles.size()-1;i>=0;i--) {
             BloodPuddle bP=activePuddles.get(i);
@@ -647,6 +660,11 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Render current player and enemy attack animations (the swords)
+     * @param attacksToDraw: List with all active attacks
+     * @param batch: Batch to draw upon
+     */
     public void renderAttackAnimations(List<Attack> attacksToDraw, SpriteBatch batch) {
         if (player != null && player.getCurrentAttack() != null && player.getHealth() > 0) {
             attacksToDraw.add(player.getCurrentAttack());
@@ -660,6 +678,11 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Draw dynamic objects with shader, which will disintegrate them when the time comes.
+     * @param batch: Batch to draw upon
+     * @param delta: Time since last call, for updating the shader
+     */
     public void renderDynamicGameObjects(SpriteBatch batch,float delta) {
         batch.setShader(disintegrationShaderProgram);
         // Draw dynamic objects
@@ -678,6 +701,11 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Process the active lighting zone if existent. Deal damage to enemies/player and draw it.
+     * @param batch: Batch to draw upon
+     * @param delta: Time since last frame for damage calculation
+     */
     public void handleLightingZone(SpriteBatch batch, float delta) {
         if (lightningZone != null && currentDisState == disintegrationState.NOTHING) {
             lightningZone.tick(delta);
@@ -693,6 +721,11 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Draw the circles with the attack/parry key
+     * @param batch: Batch to draw upon
+     * @param attacksToDraw: List of attacks, which need to be processed
+     */
     public void drawAttackSymbols(SpriteBatch batch, List<Attack> attacksToDraw) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
 
@@ -725,6 +758,10 @@ private static Texture backgroundback;
         batch.end();
     }
 
+    /**
+     * Render everything in the game, which needs to be seen and process the states
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         if (showConsole) {
@@ -829,6 +866,10 @@ private static Texture backgroundback;
 
     }
 
+    /**
+     * Render the fade in animation for the disintegration scene
+     * @param batch
+     */
     public void renderDisintegration(SpriteBatch batch) {
         if (currentDisState == disintegrationState.BLACK ||currentDisState == disintegrationState.FADE) {
             batch.begin();
@@ -841,6 +882,13 @@ private static Texture backgroundback;
         }
     }
 
+    /**
+     * Calculate the score using different parameters. The longer you take, the less score, decreasing smoothly with a exponential function
+     * @param t: Time taken
+     * @param base: Base score
+     * @param avgTime: Expected time for this level
+     * @return The score which will be granted for this level
+     */
     private static int scoreByTime(float t, float base, float avgTime) {
         float score = (float)(2f / (1 + Math.pow(2,(t-avgTime)/10f)));
         if (score>1) score = 1.1f;
@@ -849,10 +897,25 @@ private static Texture backgroundback;
         return (int)score;
     }
 
+    /**
+     * Determine bonus scores
+     * @return Bonus score to add on top
+     */
+    public int getAdditionalScore() {
+        int score = 0;
+        if (player != null && player.hasKey()) score += game.getEndlessLevel()>=0 ? 200 : 50;
+        return score;
+    }
 
+    /**
+     * Total score for this level
+     * The level-specific score is only added when won
+     * @return Total score for leaderboard and xp calculation
+     */
     public int getCurrentScore() {
-        if (!won) return enemiesScore;
+        if (!won) return enemiesScore+getAdditionalScore();
         int score = (scoreByTime(gameTime,generator.getMaxBaseScore(),generator.getEstimatedTime()));
+        score += getAdditionalScore();
 
         return score + enemiesScore;
     }

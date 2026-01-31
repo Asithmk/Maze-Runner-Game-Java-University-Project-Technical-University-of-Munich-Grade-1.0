@@ -15,7 +15,12 @@ import de.tum.cit.fop.network.RegisterPackage;
 
 import java.util.Locale;
 
-
+/**
+ * The screen for login. It differentiates between 3 display modes: Login, Registration and Account-Activation
+ * Strongly dependent on network connection. Will send request and update regularly to see if a new response came in.
+ * Currently, the registration is not automated on the backend with email sending for verification of the email address.
+ * Therefor in order to register, one must somehow receive the verification code manually from the server output.
+ */
 public class LoginScreen implements Screen {
 
     private Stage stage;
@@ -36,14 +41,19 @@ public class LoginScreen implements Screen {
 
     private String currentRunningRequestId;
 
+    /**
+     * Initialize background and the stage
+     */
     public LoginScreen() {
         this.backgroundTexturelob = new Texture(Gdx.files.internal("NewBack_.png"));
         stage = new Stage(new ScreenViewport());
     }
 
 
-
-
+    /**
+     * If a registration was successful, the activation page will be displayed to make it faster to reach.
+     * Otherwise, the login page is shown as this will be the most frequently used (although a session token is saved and new login will only be needed on a server restart).
+     */
     @Override
     public void show() {
         stage.clear();
@@ -53,6 +63,9 @@ public class LoginScreen implements Screen {
         createMenu();
     }
 
+    /**
+     * Set up the UI
+     */
     private void createMenu() {
         Image background = new Image(backgroundTexturelob);
         background.setFillParent(true);
@@ -66,7 +79,6 @@ public class LoginScreen implements Screen {
         warningTable.add(warningLabel).padTop(20).prefWidth(800);
         warningTable.top();
         stage.addActor(warningTable);
-
 
         TextButton back = new TextButton("Back",FieldManager.game.getButtonSkin());
         back.addListener(new ClickListener() {
@@ -165,19 +177,32 @@ public class LoginScreen implements Screen {
         }
     }
 
+    /**
+     * Can check the local input insofar, that it needs to be not empty, otherwise the user will be notified about his mistake.
+     * @return An error message indicating the input problem if wrong input.
+     */
     public String getErrorMessage_login() {
         if (emailField.getText().isBlank() || passwordField.getText().isBlank()) {
             return "Can not login: Please check your input!";
         }
         return "";
     }
+
+    /**
+     * For registration also the username needs to be checked.
+     * @return An error message indicating the input problem if wrong input.
+     */
     public String getErrorMessage_register() {
         if (usernameField.getText().isBlank()) {
             return "Can not login: Please check your input!";
         }
-        return getErrorMessage_login();
+        return getErrorMessage_login(); // Check email and password as well
     }
 
+    /**
+     * Called from the control button (Login/Register)
+     * Differentiates again between visual states, creates the package for login and initiates the communication with the server using NetworkHandler
+     */
     public void loginPressed() {
         if (visualState==1) {
             String errMessage = getErrorMessage_register();
@@ -205,6 +230,10 @@ public class LoginScreen implements Screen {
 
     }
 
+    /**
+     * Act and draw stage and update the displayed text if new insight came in
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         FieldManager.game.getNetworker().checkResponses();
