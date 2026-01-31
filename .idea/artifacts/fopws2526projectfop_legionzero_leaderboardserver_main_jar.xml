@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="fopws2526projectfop-legionzero.leaderboardserver.main:jar">
+    <output-path>$PROJECT_DIR$/server/artifacts/fopws2526projectfop_legionzero_leaderboardserver_main_jar</output-path>
+    <root id="archive" name="fopws2526projectfop-legionzero.leaderboardserver.main.jar">
+      <element id="module-output" name="fopws2526projectfop-legionzero.leaderboardserver.main" />
+    </root>
+  </artifact>
+</component>

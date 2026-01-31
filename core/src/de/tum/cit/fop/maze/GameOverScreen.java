@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -12,6 +13,8 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.FieldManager;
+import de.tum.cit.fop.maze.helpers.KeyType;
 
 /**
  * Screen displayed when the player dies and fails the current game session.
@@ -41,6 +44,9 @@ public class GameOverScreen implements Screen {
     private Image backgroundImage;
     private Texture overlayTexture;
     private Image overlayImage;
+    private final String stoneOrGauntlet;
+
+    private Label rankLabel;
 
     /**
      * Constructs a new Game Over screen with the results of the completed game.
@@ -56,6 +62,7 @@ public class GameOverScreen implements Screen {
         this.score = score;
         this.lobby = new Lobby(game);
         this.isEndlessMode = isEndlessMode;
+        stoneOrGauntlet = gameScreen.getCurrentKeyType() == KeyType.Gauntlet ? "Gauntlet" : "Infinity Stone";
     }
 
     /**
@@ -70,6 +77,11 @@ public class GameOverScreen implements Screen {
     public void show() {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
+
+        BitmapFont font = new BitmapFont();
+        font.getRegion().getTexture()
+                .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
 
 
         backgroundTexture = new Texture(Gdx.files.internal("GameOver.png"));
@@ -100,30 +112,32 @@ public class GameOverScreen implements Screen {
         title.setColor(Color.RED);
         mainTable.add(title).padBottom(50).row();
 
-        BitmapFont font = new BitmapFont();
-        font.getRegion().getTexture()
-                .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         Label subtitle = new Label(
-                "Thanos died! The Infinity Stone was not retrieved",
-                new Label.LabelStyle(font, Color.WHITE)
+                "Thanos died! The "+(stoneOrGauntlet)+" was not retrieved",
+                style
         );
         subtitle.setFontScale(2f);
         mainTable.add(subtitle).padBottom(30).row();
 
         Label timeLabel = new Label(
                 "Survived Time: " + formatTime(survivalTime),
-                new Label.LabelStyle(font, Color.WHITE)
+                style
         );
         timeLabel.setFontScale(2f);
         mainTable.add(timeLabel).padBottom(10).row();
 
         Label scoreLabel = new Label(
                 "Score: " + score,
-                new Label.LabelStyle(font, Color.WHITE)
+                style
         );
         scoreLabel.setFontScale(2f);
         mainTable.add(scoreLabel).padBottom(10).row();
+
+
+        rankLabel = new Label(getRankLabelText(),style);
+        rankLabel.setFontScale(2f);
+        if (isEndlessMode) mainTable.add(rankLabel).padBottom(10).row();
 
         if(isEndlessMode) {
             TextField nameTextField = new TextField("", game.getSkin());
@@ -139,7 +153,7 @@ public class GameOverScreen implements Screen {
                     String playerName = nameTextField.getText().trim();
                     if (playerName.isEmpty()) playerName = "Player";
 
-                    game.getLeaderboardManager().addScore(playerName, survivalTime, score);
+                    game.getLeaderboardManager().addScore(playerName, survivalTime, score,game.getEndlessLevel());
                     submitButton.setDisabled(true);
                     nameTextField.setDisabled(true);
                 }
@@ -186,8 +200,17 @@ public class GameOverScreen implements Screen {
         stage.addActor(mainTable);
     }
 
+    public String getRankLabelText() {
+        if (!FieldManager.onlineMode) return "Offline";
+        int rank = FieldManager.game.getLastScoreRank();
+        return "Rank: " + (rank<=0 ? "???" : ""+rank);
+    }
+
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
+        if (FieldManager.onlineMode) rankLabel.setText(getRankLabelText());
+
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);
         stage.draw();

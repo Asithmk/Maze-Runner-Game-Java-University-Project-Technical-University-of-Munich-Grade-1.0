@@ -7,10 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import de.tum.cit.fop.maze.exceptions.CommandSyntaxException;
-import de.tum.cit.fop.maze.exceptions.InvalidValueException;
-import de.tum.cit.fop.maze.exceptions.NoPermissionException;
-import de.tum.cit.fop.maze.exceptions.UnknownVariableException;
+import de.tum.cit.fop.maze.exceptions.*;
 import de.tum.cit.fop.maze.helpers.FieldManager;
 
 import java.io.FileNotFoundException;
@@ -80,7 +77,7 @@ public class DevConsole extends Window {
         helpMap.put("nocheats","nocheats -> Disable cheats");
         helpMap.put("stoptime","stoptime -> Disable avenger movement");
         helpMap.put("starttime","starttime -> Enable avenger movement");
-        helpMap.put("kill","kill -> Shortcut vor 'sethealth 0'");
+        helpMap.put("kill","kill -> Shortcut for 'sethealth 0'");
         helpMap.put("givekey","givekey -> Gives the key for this level");
         helpMap.put("tpexit","tpexit -> Teleports Thanos to the exit");
         helpMap.put("skip","skip -> Shortcut for 'givekey' and 'tpexit'");
@@ -240,12 +237,7 @@ public class DevConsole extends Window {
     private String execCommand(String command) {
         commandIndex = -1;
         currentTypingCommand = "";
-        try {
-            game.pW.println(command);
 
-        } catch (Exception e) {
-            System.out.println("Did not write");
-        };
 
         String[] words =  command.split("\\x20");
         try {
@@ -259,6 +251,7 @@ public class DevConsole extends Window {
                 // var command for viewing and manipulating variables
                 if (words[0].equals("var")) { // var
                     if (words.length <= 1) return helpMap.get("var");
+                    if (onlineMode) throw new OnlineModeException();
                     if (words[1].equals("set")) { // var set
                         if (words.length == 4) {
                             String path = words[2];
@@ -312,6 +305,7 @@ public class DevConsole extends Window {
 
                 // instantly give the key to the player and remove it from the map
                 else if (words[0].equals("givekey")) {
+                    if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
                     if (words.length == 1) {
                         gameScreen.giveKey();
@@ -322,6 +316,7 @@ public class DevConsole extends Window {
 
                 // teleport to the exit
                 else if (words[0].equals("tpexit")) {
+                    if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
                     if (words.length == 1) {
                         gameScreen.tpExit();
@@ -332,6 +327,7 @@ public class DevConsole extends Window {
 
                 // teleport to given position
                 else if (words[0].equals("tp")) {
+                    if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
                     if (words.length == 3) {
                         try {
@@ -348,10 +344,12 @@ public class DevConsole extends Window {
                 }
 
                 else if (words[0].equals("sethealth")) {
-                    if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
+
                     if (words.length == 2) {
                         try {
                             int h = Integer.parseInt(words[1]);
+                            if (onlineMode && h>0) throw new OnlineModeException();
+                            if (getIntValueFromPath(Field.Cheats.path)==0 && h>0) throw new NoPermissionException();
                             gameScreen.setHealth(h);
                             return "Set health!";
                         } catch (NumberFormatException e) {
@@ -363,6 +361,7 @@ public class DevConsole extends Window {
                 }
 
                 else if (words[0].equals("skip")) {
+                    if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
                     if (words.length == 1) {
                         String s = execCommand("givekey");
@@ -429,7 +428,7 @@ public class DevConsole extends Window {
                 }
 
             }
-        } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException e) {
+        } catch (InvalidValueException | UnknownVariableException | CommandSyntaxException | NoPermissionException | OnlineModeException e) {
             return e.getMessage();
         }
         return "Unknown command: \""+command+"\"";

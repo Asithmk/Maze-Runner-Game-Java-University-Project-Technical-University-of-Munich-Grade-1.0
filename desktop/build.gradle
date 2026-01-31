@@ -1,49 +1,58 @@
-sourceCompatibility = 17
-sourceSets.main.java.srcDirs = [ "src/" ]
-sourceSets.main.resources.srcDirs = ["../assets"]
+plugins {
+    id 'application'       // for executable apps
+    id 'com.github.johnrengelman.shadow' version '8.1.1'  // for fat JARs
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
-project.ext.mainClassName = "de.tum.cit.fop.maze.DesktopLauncher"
-project.ext.assetsDir = new File("../assets")
-
+sourceSets.main {
+    java.srcDirs = ["src/"]
+    resources.srcDirs = ["../assets"]   // assets folder outside of src
+}
+application {
+    mainClass = 'de.tum.cit.fop.maze.DesktopLauncher'
+}
 import org.gradle.internal.os.OperatingSystem
 
-tasks.register('run', JavaExec) {
+tasks.register('runDesktop', JavaExec) {
     dependsOn classes
-    mainClass = project.mainClassName
+    mainClass.set(application.mainClass)
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
-    workingDir = project.assetsDir
+    workingDir = file("../assets")  // working dir for your assets
     ignoreExitValue = true
 
     if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
-        // Required to run on macOS
         jvmArgs += "-XstartOnFirstThread"
     }
 }
 
-tasks.register('debug', JavaExec) {
+tasks.register('debugDesktop', JavaExec) {
     dependsOn classes
-    mainClass = project.mainClassName
+    mainClass.set(application.mainClass)
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
-    workingDir = project.assetsDir
+    workingDir = file("../assets")
     ignoreExitValue = true
     debug = true
 }
-
-tasks.register('dist', Jar) {
+shadowJar {
+    archiveFileName = "desktop-${version}-all.jar"
     duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+
     manifest {
-        attributes 'Main-Class': project.mainClassName
+        attributes 'Main-Class': application.mainClass.get()
     }
-    dependsOn configurations.runtimeClasspath
-    from {
-        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+
+    mergeServiceFiles()
+
+    // Copy all assets at the root of the JAR (LibGDX expects this)
+    from(sourceSets.main.resources.srcDirs)
+    from("../maps") {
+        into "maps"
     }
-    with jar
 }
 
 
-dist.dependsOn classes
-
-eclipse.project.name = appName + "-desktop"

@@ -3,4 +3,8 @@ sourceCompatibility = 17
 
 sourceSets.main.java.srcDirs = [ "src/" ]
 
+dependencies {
+    implementation(project(":network"))
+}
+
 eclipse.project.name = appName + "-core"

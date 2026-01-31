@@ -60,12 +60,8 @@ public class SkillTreeScreen implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
 
-        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
-        Image background = new Image(backgroundTexture);
-        background.setFillParent(true);
-        stage.addActor(background);
-
         batch = new SpriteBatch();
+        backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(0, 0, 0, 0.5f);
@@ -96,12 +92,14 @@ public class SkillTreeScreen implements Screen {
         tooltip.bottom().padBottom(100);
         stage.addActor(tooltip);
 
+
         for (SkillTreeNode node : tree.getNodes()) {
             SkillTreeNodeActor actor = new SkillTreeNodeActor(node);
             actor.setWidth(128);
             actor.setHeight(128);
             stage.addActor(actor);
         }
+
 
         TextButton back = new TextButton("Back", game.getButtonSkin());
         back.addListener(new ClickListener() {
@@ -140,25 +138,29 @@ public class SkillTreeScreen implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, 2048, 1152);
+        batch.end();
+
         int cursorX = Gdx.input.getX();
         int cursorY = Gdx.graphics.getHeight() - Gdx.input.getY();
 
         stage.act(delta);
-        stage.draw();
 
         shapeRenderer.setProjectionMatrix(stage.getCamera().combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(1, 1, 1, 1);
 
         boolean toolTipVisible = false;
-
         for (SkillTreeNode node : tree.getNodes()) {
             float nodeX = node.getPosition().x + Gdx.graphics.getWidth() / 2f;
             float nodeY = node.getPosition().y;
 
             if (distanceSq(nodeX, nodeY, cursorX, cursorY) < 64 * 64) {
                 toolTipVisible = true;
-                tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
+                tipLabel.setText(node.isUnlocked() ?
+                        "Already Unlocked: "+node.getDescription()
+                        : node.getDescription() + " Cost: " + node.getCost());
 
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                     if (progression.getSkillPoints() >= node.getCost() && node.canUnlock()) {
@@ -180,6 +182,8 @@ public class SkillTreeScreen implements Screen {
 
         tooltip.setVisible(toolTipVisible);
         shapeRenderer.end();
+
+        stage.draw();
     }
 
     /**

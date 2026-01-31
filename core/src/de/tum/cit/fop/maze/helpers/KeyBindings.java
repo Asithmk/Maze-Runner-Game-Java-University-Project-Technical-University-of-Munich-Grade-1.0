@@ -122,17 +122,17 @@ public class KeyBindings {
     public static void load(){
         FileHandle file = Gdx.files.internal(FILENAME);
         if(!file.exists()){
-            return;
-        }
-        for(String line : file.readString().split("\n")){
-            String[] parts = line.split("=");
-            if(parts.length == 2){
-                if (parts[0].equals("MUSIC_VOLUME")) {
-                    FieldManager.game.musicVolumne = getVolume(parts[1])/100f;
-                } else if (parts[0].equals("SOUND_VOLUME")) {
-                    FieldManager.game.soundVolume = getVolume(parts[1])/100f;
-                } else {
-                    keys.put(KeyBind.valueOf(parts[0]), Integer.valueOf(parts[1]));
+        } else {
+            for(String line : file.readString().split("\n")){
+                String[] parts = line.split("=");
+                if(parts.length == 2){
+                    if (parts[0].equals("MUSIC_VOLUME")) {
+                        FieldManager.game.musicVolumne = getVolume(parts[1])/100f;
+                    } else if (parts[0].equals("SOUND_VOLUME")) {
+                        FieldManager.game.soundVolume = getVolume(parts[1])/100f;
+                    } else {
+                        keys.put(KeyBind.valueOf(parts[0]), Integer.valueOf(parts[1]));
+                    }
                 }
             }
         }

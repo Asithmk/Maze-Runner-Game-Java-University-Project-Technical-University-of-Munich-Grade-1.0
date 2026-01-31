@@ -3,21 +3,11 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.network.ScoreEntry;
 
 import java.util.ArrayList;
 import java.util.Collections;
 
-/**
- * The {@code LeaderboardManager} is responsible for managing high scores
- * achieved by players during gameplay.
- *
- * <p>Scores are stored persistently in a local JSON file and automatically
- * loaded when the manager is created. The leaderboard maintains a sorted
- * list of {@link ScoreEntry} objects, keeping only the top entries.</p>
- *
- * <p>This class handles loading, saving, sorting, trimming, and clearing
- * leaderboard data.</p>
- */
 public class LeaderboardManager {
 
     /**
@@ -82,11 +72,12 @@ public class LeaderboardManager {
      * only the top ten entries.</p>
      *
      * @param playerName   name of the player
-     * @param survivalTime time survived in milliseconds
+     * @param survivalTime time survived in seconds
      * @param score        numerical score achieved
+     * @param level        level the player reached
      */
-    public void addScore(String playerName, long survivalTime, int score){
-        ScoreEntry newEntry = new ScoreEntry(playerName, survivalTime, score);
+    public void addScore(String playerName, long survivalTime, int score, int level){
+        ScoreEntry newEntry = new ScoreEntry(playerName, survivalTime, score, level);
         scores.add(newEntry);
         Collections.sort(scores);
 

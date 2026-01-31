@@ -1,5 +1,7 @@
+
 buildscript {
-    
+
+
 
     repositories {
         mavenLocal()
@@ -9,10 +11,14 @@ buildscript {
         google()
     }
     dependencies {
-        
+
 
     }
+
+
 }
+
+
 
 allprojects {
     apply plugin: "eclipse"
@@ -48,7 +54,11 @@ allprojects {
 
 project(":desktop") {
     apply plugin: "java-library"
-
+    jar {
+        manifest {
+            attributes 'Main-Class': 'de.tum.cit.fop.maze.DesktopLauncher'
+        }
+    }
 
     dependencies {
         implementation project(":core")
@@ -56,6 +66,7 @@ project(":desktop") {
         api "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
         api "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
         implementation "games.spooky.gdx:gdx-nativefilechooser-desktop-lwjgl:$gdxNativefilechooserVersion"
+
     }
 }
 
@@ -68,5 +79,16 @@ project(":core") {
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
         implementation "games.spooky.gdx:gdx-nativefilechooser:$gdxNativefilechooserVersion"
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+        implementation project(":network")
+    }
+}
+
+project(":leaderboardserver") {
+    apply plugin: "java-library"
+    dependencies {
+        implementation project(":network")
+    }
+    manifest {
+        attributes 'Main-Class': 'de.tum.cit.fop.mazeserver.Main'
     }
 }

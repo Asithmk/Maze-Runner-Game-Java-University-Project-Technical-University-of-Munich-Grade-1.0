@@ -7,14 +7,12 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 
 import java.util.ArrayList;
 
@@ -43,6 +41,10 @@ public class MapSelection implements Screen {
      */
     private ArrayList<String> maps;
     private Lobby lobby;
+
+    private final static TextureRegionDrawable checkboxChecked = new TextureRegionDrawable(new Texture(Gdx.files.internal("Checkbox2_checked.png")));
+    private final static TextureRegionDrawable checkboxUnckecked = new TextureRegionDrawable(new Texture(Gdx.files.internal("Checkbox2_unchecked.png")));
+    private final static TextureRegionDrawable checkboxDisabled = new TextureRegionDrawable(new Texture(Gdx.files.internal("Checkbox2_disabled.png")));
 
 
     private Texture backgroundTexture;
@@ -107,6 +109,26 @@ public class MapSelection implements Screen {
         TextButton level4 = new TextButton("Level 4", skin);
         TextButton level5 = new TextButton("Level 5", skin);
         TextButton survivalMode = new TextButton("Survival Mode", skin);
+
+
+        CheckBox.CheckBoxStyle style = new CheckBox.CheckBoxStyle();
+        style.checkboxOn =checkboxChecked;
+        style.checkboxOff=checkboxUnckecked;
+        style.disabled=checkboxDisabled;
+        style.font = level1.getStyle().font;
+        Skin checkBoxSkin = new Skin();
+        checkBoxSkin.add("checkbox",style);
+        CheckBox onlineMode = new CheckBox("Online-Mode",checkBoxSkin,"checkbox");
+        onlineMode.getImage().setScale(0.6f);
+        onlineMode.setChecked(FieldManager.onlineMode && game.getNetworker().isLoggedIn() && game.getNetworker().isConnectable());
+        onlineMode.setDisabled(!game.getNetworker().isLoggedIn() || !game.getNetworker().isConnectable());
+        onlineMode.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                FieldManager.onlineMode = onlineMode.isChecked();
+            }
+        });
+        onlineMode.addListener(new TextTooltip("Enable online mode to submit your scores! You can not cheat in online mode!",game.getSkin()));
         TextButton backButton = new TextButton("Back", skin);
 
         table.add(level1).width(200).height(50).padBottom(10).row();
@@ -114,7 +136,8 @@ public class MapSelection implements Screen {
         table.add(level3).width(200).height(50).padBottom(10).row();
         table.add(level4).width(200).height(50).padBottom(10).row();
         table.add(level5).width(200).height(50).padBottom(30).row();
-        table.add(survivalMode).width(200).height(50).padBottom(50).row();
+        table.add(survivalMode).width(200).height(50).padBottom(30).row();
+        table.add(onlineMode).width(200).height(50).padBottom(50).row();
         table.add(backButton).width(80).height(30).padBottom(10).row();
 
 

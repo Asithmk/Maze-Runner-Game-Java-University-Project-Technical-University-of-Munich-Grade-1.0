@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.maze.progression.PlayerProgression;
 import de.tum.cit.fop.maze.progression.SkillTreeScreen;
 
@@ -134,6 +135,17 @@ public class Lobby implements Screen {
         createMenu();
     }
 
+    public ImageButton.ImageButtonStyle getStyleFromPath(String path) {
+        Texture circleTex = new Texture(path);
+        TextureRegionDrawable circleDrawable =
+                new TextureRegionDrawable(new TextureRegion(circleTex));
+        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
+        style.up = circleDrawable;
+        style.down = circleDrawable.tint(Color.GRAY);
+        style.over = circleDrawable.tint(Color.LIGHT_GRAY);
+        return style;
+    }
+
     /**
      * Builds and lays out all lobby UI elements.
      * <p>
@@ -156,8 +168,9 @@ public class Lobby implements Screen {
 
         Label progressionLabel = new Label(
                 "Level: " + progression.getLevel()
-                        + "   XP: " + progression.getXP()
-                        + "   Skill Points: " + progression.getSkillPoints(),
+                        + "  XP: " + progression.getXP()
+                        + "  Skill Points: " + progression.getSkillPoints()
+                        + "  Essence: "+progression.getEssenceAmount(),
                 skin
         );
         progressionLabel.setFontScale(1.5f);
@@ -167,28 +180,16 @@ public class Lobby implements Screen {
         table.add(title).padBottom(50).row();
 
         // Inventory Button (Top Right)
-        Texture circleTex = new Texture("skillTreeButton.png");
-        TextureRegionDrawable circleDrawable =
-                new TextureRegionDrawable(new TextureRegion(circleTex));
-        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
-        style.up = circleDrawable;
-        style.down = circleDrawable.tint(Color.GRAY);
-        style.over = circleDrawable.tint(Color.LIGHT_GRAY);
 
-        ImageButton circleButton = new ImageButton(style);
+
+        ImageButton circleButton = new ImageButton(getStyleFromPath("skillTreeButton.png"));
         circleButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new SkillTreeScreen(game));
             }
         });
-        Texture circleTex2 = new Texture("boosterButton.png");
-        TextureRegionDrawable circleDrawable2 = new TextureRegionDrawable(new TextureRegion(circleTex2));
-        ImageButton.ImageButtonStyle style2 = new ImageButton.ImageButtonStyle();
-        style2.up = circleDrawable2;
-        style2.down = circleDrawable2.tint(Color.GRAY);
-        style2.over = circleDrawable2.tint(Color.LIGHT_GRAY);
-        ImageButton circleButton2 = new ImageButton(style2);
+        ImageButton circleButton2 = new ImageButton(getStyleFromPath("boosterButton.png"));
 
         circleButton2.addListener(new ClickListener() {
             @Override
@@ -196,6 +197,20 @@ public class Lobby implements Screen {
                 game.setScreen(game.getBoosters());
             }
         });
+
+        Table bottomRightTable = new Table();
+        bottomRightTable.bottom().right().setFillParent(true);
+        String pathForButton = game.getNetworker().isConnectable() ? (game.getNetworker().isLoggedIn() ? "connectedNetworkImage.png" : "networkButton.png") : "noNetworkImage.png";
+        ImageButton networkButton = new ImageButton(getStyleFromPath(pathForButton));
+        networkButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (game.loginScreen == null) game.loginScreen = new LoginScreen();
+                game.setScreen(game.loginScreen);
+            }
+        });
+        bottomRightTable.add(networkButton).maxWidth(120).maxHeight(120);
+
 
         Table toprightTable = new Table();
         toprightTable.setFillParent(true);
@@ -288,12 +303,14 @@ public class Lobby implements Screen {
         table.add(exitButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
 
         stage.addActor(toprightTable);
+        stage.addActor(bottomRightTable);
         stage.addActor(t);
         stage.addActor(table);
     }
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);

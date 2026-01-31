@@ -1,2 +1,3 @@
 include 'desktop', 'core'
 include 'leaderboardserver'
+include 'network'
