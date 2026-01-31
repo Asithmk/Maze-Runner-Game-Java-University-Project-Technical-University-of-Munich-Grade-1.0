@@ -121,7 +121,38 @@ This Screen includes sliders to adjust the volume of the background music and th
 
 ## Hud
 
-The Hud contains the green colour Health bar in the top right corner and right below that is the blue colour stamina bar. On the right side will be the time of the game, compass and the power up countdowns. The compass points to the key if the key is not picked up. If the key is picked up the compass will point to the nearest exit. The power-up countdown will appear when the power-up is picked up by the player. The hud will also indicate whether the key is picked up or not. In the bottom right corner the Hud will display the picked up items such as the gauntlet and the Stones. Each time a stone is picked up it will be displayed on the Gauntlet.
+The Hud contains the green colour Health bar in the top right corner and below that is the blue colour stamina bar. Below the stamina bar will be the combo. Combo will increase as you kill enemies or counter their attacks without receiving damage yourself, and with each increase in combo the player will be able to cause more damage faster. Additionally the combo will start to decay if the player dosn't engage in combat with an enemy for a long time. The starting combo can be increased to X5 by purchasing it from the Skill Tree. 
+
+On the left side will be the time of the game, compass and the power up countdowns. The compass points to the key if the key is not picked up. If the key is picked up the compass will point to the nearest exit. The power-up countdown will appear when the power-up is picked up by the player. The hud will also indicate whether the key is picked up or not. In the bottom right corner the Hud will display the picked up items such as the gauntlet and the Stones. Each time a stone is picked up it will be displayed on the Gauntlet.
+
+## Console
+
+By pressing `Tab` when playing the game the player can access the Developer Console of the game. There are a number of commands which can be executed on the console.
+
+1. `var` - The game provides a set of game variables that can be inspected, modified, and reset using the `var` command. Each variable is identified by a variable path, and all variables are organized in a tree structure. 
+    - You can view detailed information about any variable using `var ? [path]`, which shows its description and allowed value range. 
+    - To read the current value of a variable, use `var get [path]`. 
+    - If cheats are enabled, you can change a variable’s value with `var set [path] [value]`, as long as the new value stays within the permitted range shown by `var ?`. 
+    - Variables can be reset individually with `var reset [path]`, which restores the specified variable to its default state. 
+    - You can reset the entire variable system by running `var reset` with no path, which restores every variable in the tree to its default value.
+2. `sethealth [Health]` - Sets the health in the health bar
+3. `god` - Set Thanos invincible/ god-mode.
+4. `human` - Deactivates god mode.
+5. `cheats` - Enables cheats.
+6. `nocheats` - Disables cheats.
+7. `stoptime` - Disable Avenger movement.
+8. `starttime` - Enable Avenger movement.
+9. `kill` - Sets the health in the health bar to 0 and kills Thanos.
+10. `givekey` - Gives the key for this level.
+11. `tpexit` - Teleports Thanos to the exit
+12. `skip` - Shortcut for `givekey` and `tpexit`
+13. `tp [X] [Y]` - Teleport to the corresponding X and Y coordinates.
+14. `help` - Display command options.
+15. `clear` - Clears the console.
+16. `map [Path]` - Try to load the map file at given path.
+17. `status` - Display the validity of the current run (if submissible for online leaderboard)
+18. `online` - Enable online mode for leaderboard submission.
+19. `offline` - Enable local variable tree, disabling leaderboard submission
 
 ## Obstacles
 
@@ -135,7 +166,7 @@ There are 3 types of obstacles Thanos will encounter in the game.
 - Lobby - Contains all the buttons directing to other Screens. `New Game`, `Resume`, `Achievements`, `Leaderboard`, `Help` and `Exit` are he buttons included in the Lobby.
 - Game Menu - This is accessed when the escape button on the keyboard is pressed while playing the game. `Resume`, `Restart`, `Maps`,`Settings`, `Help`, `Maps` are the buttons available in the in Game Menu.
 - Map Selection - The level games as well as the Survival Mode can be selected to play in this Screen.
-- Preview Screens -  Give a instructions and context related to the Story line.
+- Preview Screens -  Give instructions and context related to the Story line.
 
 ---
 
