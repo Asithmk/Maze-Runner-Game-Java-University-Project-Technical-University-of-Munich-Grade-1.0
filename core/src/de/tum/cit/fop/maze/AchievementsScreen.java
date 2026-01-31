@@ -417,6 +417,6 @@ public class AchievementsScreen implements Screen {
     public void resume() {}
 
     public Skin getSkin() {
-        return skin;
+        return initializeSkin();
     }
 }
