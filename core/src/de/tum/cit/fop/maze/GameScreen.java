@@ -1270,46 +1270,6 @@ private static Texture backgroundback;
         }
     }
 
-    public void triggerGauntletFreeze(float duration) {
-        this.freezer = duration;
-    }
-
-    public boolean isTimeFrozen() {
-        return freezer > 0;
-    }
-    public void handleKeyPower(KeyType type) { // ToDO: Fix or take out
-        switch (type) {
-            case Gauntlet:
-            case Green:
-                this.freezer = 5.0f;
-                Gdx.app.log("POWER", "Time Frozen!");
-                break;
-            case Red:
-            case Blue:
-                teleportPlayer();
-
-                break;
-
-            case Purple:
-                for (DynamicGameObject dyn : dynamicObjects) {
-                    if (dyn instanceof Enemy e) {
-                        e.takeDamage(20);
-
-                    }
-                }
-                break;
-
-            case Yellow:
-                for (DynamicGameObject dyn : dynamicObjects) {
-                    if (dyn instanceof Enemy e) {int dist = e.calcManhattan(player.getGridPos(), e.getGridPos());
-                    e.terrify(dist);}
-                }
-                break;
-
-
-        }
-    }
-
     private void teleportPlayer() {
         GridPos exitPos = null;
 

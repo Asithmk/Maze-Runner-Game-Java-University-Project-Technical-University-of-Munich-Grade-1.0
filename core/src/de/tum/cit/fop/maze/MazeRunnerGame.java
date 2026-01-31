@@ -104,7 +104,6 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
-        Gdx.app.setLogLevel(1);
         networker = new NetworkHandler();
         FieldManager.init(false);
         FieldManager.game = this;
