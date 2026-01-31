@@ -303,7 +303,7 @@ public class AchievementsScreen implements Screen {
 
         ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
         scrollStyle.vScroll = skin.newDrawable("scrollbar", new Color(0.2f, 0.2f, 0.2f, 0.6f));
-        scrollStyle.vScrollKnob = skin.newDrawable("scrollbar", Color.GOLD);
+        scrollStyle.vScrollKnob = skin.newDrawable("scrollbar", Color.LIGHT_GRAY);
         skin.add("default", scrollStyle);
 
         return skin;

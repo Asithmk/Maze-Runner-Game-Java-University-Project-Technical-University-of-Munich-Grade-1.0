@@ -100,13 +100,6 @@ public abstract class Animations {
     public static Animation<TextureRegion> getPlayerAnimation(Direction facing) {
         return characterMoveAnimations.get(facing);
     }
-    public static Animation<TextureRegion> getEnemyAnimation(
-            EnemyState state, Direction dir) {
-        return enemyAnimations[state.ordinal()][dir.ordinal()];
-    }
-    public static Animation<TextureRegion> getRedZoneAnimation() {
-        return redZoneAnimation;
-    }
 
     public static Animation<TextureRegion> getEnemyAnimation(Enemy.EnemyType enemyType, Direction facing) {
         int dirIndex = switch (facing) {
