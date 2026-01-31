@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.maze.progression.PlayerProgression;
 import de.tum.cit.fop.maze.progression.SkillTreeScreen;
 
@@ -148,7 +149,8 @@ public class Lobby implements Screen {
         networkButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new LoginScreen());
+                if (game.loginScreen == null) game.loginScreen = new LoginScreen();
+                game.setScreen(game.loginScreen);
             }
         });
         bottomRightTable.add(networkButton).maxWidth(120).maxHeight(120);
@@ -252,6 +254,7 @@ public class Lobby implements Screen {
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);

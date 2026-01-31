@@ -8,9 +8,9 @@ public abstract class NetworkPackage implements Serializable {
     private final Date date;
     private final UUID id;
 
-    public NetworkPackage(Date date) {
-        this.date = date;
-        this.id = UUID.randomUUID();
+    public NetworkPackage(UUID id) {
+        this.date = new Date();
+        this.id = id;
     }
 
     public NetworkPackage() {

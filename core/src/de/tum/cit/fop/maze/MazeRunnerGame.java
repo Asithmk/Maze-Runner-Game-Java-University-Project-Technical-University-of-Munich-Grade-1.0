@@ -79,6 +79,7 @@ public class MazeRunnerGame extends Game {
     private int currIngameMusicIndex = -1;
 
     private NetworkHandler networker;
+    public LoginScreen loginScreen;
 
     private int lastScoreRank = -1;
 
@@ -94,6 +95,7 @@ public class MazeRunnerGame extends Game {
         super();
         this.fileChooser = fileChooser;
 
+
     }
 
 
@@ -102,6 +104,7 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void create() {
+        Gdx.app.setLogLevel(1);
         networker = new NetworkHandler();
         FieldManager.init(false);
         FieldManager.game = this;
@@ -452,6 +455,7 @@ public class MazeRunnerGame extends Game {
         spriteBatch.dispose(); // Dispose the spriteBatch
         skin.dispose(); // Dispose the skin
         backgroundMusic.dispose();
+        if (networker != null) networker.stop();
     }
 
     // Getter methods

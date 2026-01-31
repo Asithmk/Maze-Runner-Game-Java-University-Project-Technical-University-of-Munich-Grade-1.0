@@ -826,6 +826,7 @@ private static Texture backgroundback;
 
             }
         }
+
     }
 
     public void renderDisintegration(SpriteBatch batch) {
@@ -959,6 +960,10 @@ private static Texture backgroundback;
     }
 
     @Override public void show() {
+        if(won) {
+            game.levelDone();
+            return;
+        }
         updateConsole();
         if (lightningZone != null) lightningZone.resumeSound();
         else lightningZone = new LightningZone(this);

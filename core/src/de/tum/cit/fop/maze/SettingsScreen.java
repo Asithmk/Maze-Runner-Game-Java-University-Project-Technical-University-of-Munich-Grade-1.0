@@ -318,6 +318,7 @@ public class SettingsScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
         if (saveTimer > 0) saveTimer -=delta;
         if (saveTimer<= 0 && needsSave) {
             KeyBindings.save();

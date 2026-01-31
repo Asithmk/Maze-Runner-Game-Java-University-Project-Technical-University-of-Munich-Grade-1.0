@@ -50,7 +50,7 @@ public abstract class FieldManager {
 
     private static JsonReader reader = new JsonReader();
 
-    public static boolean onlineMode = false;
+    public static boolean onlineMode = true;
 
 
     public static final int CELL_SIZE = 32;

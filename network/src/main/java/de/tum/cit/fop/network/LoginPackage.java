@@ -2,14 +2,15 @@ package de.tum.cit.fop.network;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.UUID;
 
 public class LoginPackage extends NetworkPackage {
 
     private String emailText;
     private String password;
 
-    public LoginPackage(Date date) {
-        super(date);
+    public LoginPackage(UUID id) {
+        super(id);
     }
     public LoginPackage() {
         super();

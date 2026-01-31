@@ -13,7 +13,7 @@ public class ScoreEntry implements Comparable<ScoreEntry>, Serializable {
     public Date date;
 
     public static SimpleDateFormat dateFormatter = new  SimpleDateFormat("dd.MM.yyyy");
-    public static SimpleDateFormat hourFormatter = new SimpleDateFormat("hh:mm");
+    public static SimpleDateFormat hourFormatter = new SimpleDateFormat("HH:mm");
 
     public ScoreEntry(){}
 

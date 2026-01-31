@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -12,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.maze.helpers.KeyType;
 
 public class GameOverScreen implements Screen {
@@ -31,6 +33,8 @@ public class GameOverScreen implements Screen {
     private Image overlayImage;
     private final String stoneOrGauntlet;
 
+    private Label rankLabel;
+
     public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode, int score) {
         this.game = game;
         this.survivalTime = (int) gameScreen.getCurrentTime();
@@ -44,6 +48,11 @@ public class GameOverScreen implements Screen {
     public void show() {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
+
+        BitmapFont font = new BitmapFont();
+        font.getRegion().getTexture()
+                .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
 
 
         backgroundTexture = new Texture(Gdx.files.internal("GameOver.png"));
@@ -74,31 +83,32 @@ public class GameOverScreen implements Screen {
         title.setColor(Color.RED);
         mainTable.add(title).padBottom(50).row();
 
-        BitmapFont font = new BitmapFont();
-        font.getRegion().getTexture()
-                .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         Label subtitle = new Label(
                 "Thanos died! The "+(stoneOrGauntlet)+" was not retrieved",
-                new Label.LabelStyle(font, Color.WHITE)
+                style
         );
         subtitle.setFontScale(2f);
         mainTable.add(subtitle).padBottom(30).row();
 
         Label timeLabel = new Label(
                 "Survived Time: " + formatTime(survivalTime),
-                new Label.LabelStyle(font, Color.WHITE)
+                style
         );
         timeLabel.setFontScale(2f);
         mainTable.add(timeLabel).padBottom(10).row();
 
-        int rank = game.getLastScoreRank();
         Label scoreLabel = new Label(
-                "Score: " + score+(rank>0 ? " -> Rank: "+rank : ""),
-                new Label.LabelStyle(font, Color.WHITE)
+                "Score: " + score,
+                style
         );
         scoreLabel.setFontScale(2f);
         mainTable.add(scoreLabel).padBottom(10).row();
+
+
+        rankLabel = new Label(getRankLabelText(),style);
+        rankLabel.setFontScale(2f);
+        if (isEndlessMode) mainTable.add(rankLabel).padBottom(10).row();
 
         if(isEndlessMode) {
             TextField nameTextField = new TextField("", game.getSkin());
@@ -161,8 +171,17 @@ public class GameOverScreen implements Screen {
         stage.addActor(mainTable);
     }
 
+    public String getRankLabelText() {
+        if (!FieldManager.onlineMode) return "Offline";
+        int rank = FieldManager.game.getLastScoreRank();
+        return "Rank: " + (rank<=0 ? "???" : ""+rank);
+    }
+
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
+        if (FieldManager.onlineMode) rankLabel.setText(getRankLabelText());
+
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);
         stage.draw();

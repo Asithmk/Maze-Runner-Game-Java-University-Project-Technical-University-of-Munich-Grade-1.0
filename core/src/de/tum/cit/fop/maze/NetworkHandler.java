@@ -2,27 +2,21 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import de.tum.cit.fop.maze.exceptions.NetworkConnectionError;
+import de.tum.cit.fop.maze.exceptions.OldTaskException;
 import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.network.*;
 
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 public class NetworkHandler {
-
-    public NetworkHandler() {
-        loadToken();
-        if (!testToken()) {
-            Gdx.app.debug("Network","Token invalid, login needed");
-            token = null;
-            loggedIn = false;
-        } else {
-            Gdx.app.debug("Network","Token valid, already logged in!");
-            loggedIn = true;
-        }
-    }
-
 
     private final String secretKey = "BBt95YhKE7YccE7jVzmDFHMFPwsHqGG6"; // ToDo: change!
     //private final String address = "localhost";
@@ -45,8 +39,182 @@ public class NetworkHandler {
 
     private boolean shouldVerify = false;
 
+    private boolean shutDown = false;
+
+    private final ConcurrentLinkedDeque<Task> scheduledTasks = new ConcurrentLinkedDeque<>();
+    private final ConcurrentLinkedDeque<NetworkPackage> incomingPackages = new ConcurrentLinkedDeque<>();
+
+    private final ConcurrentLinkedDeque<String> cancelledIds = new ConcurrentLinkedDeque<>();
+
+    private final Map<String,NetworkRequest> requestMap = new HashMap<>();
+
+    private Thread networkThread;
+    private TaskHandler taskHandler = new TaskHandler();
 
 
+    private class NetworkCallable implements Callable<NetworkPackage> {
+        private NetworkPackage sendPackage;
+        public NetworkCallable(NetworkPackage s) {
+            sendPackage = s;
+        }
+        @Override
+        public NetworkPackage call() throws Exception {
+            if (new Date().toInstant().getEpochSecond() - sendPackage.getDate().toInstant().getEpochSecond() > 20) {
+                throw new OldTaskException();
+            }
+            if (startConnection()) {
+                printer.writeObject(sendPackage);
+                printer.flush();
+                Object o = reader.readObject();
+                if (o instanceof NetworkPackage p) return p;
+                else throw new Exception();
+            } else {
+                throw new NetworkConnectionError();
+            }
+        }
+    }
+
+    public enum TaskType {
+        LOGIN,
+        AUTHENTICATED,
+        USUAL
+    }
+    
+    private static class Task extends FutureTask<NetworkPackage> {
+        public TaskType taskType;
+        public String id;
+        public Task(Callable callable) {
+            super(callable);
+        }
+    }
+
+    private class TaskHandler implements Runnable {
+        private final LinkedList<Task> holdTasks = new LinkedList<>();
+        private final List<String> cancelIds = new LinkedList<>();
+        @Override
+        public void run() {
+            while (!shutDown) {
+                String str;
+                while ((str=cancelledIds.poll())!=null) {
+                    cancelIds.add(str);
+                }
+                if (!scheduledTasks.isEmpty()) {
+                    Task task = scheduledTasks.poll();
+                    cancelIds.forEach(s -> {
+                        if (s.equals(task.id)) task.cancel(true);
+                    });
+                    if (!task.isCancelled()) {
+                        if (task.taskType == TaskType.AUTHENTICATED && !loggedIn) {
+                            holdTasks.add(task);
+                        } else {
+                            task.run();
+                            if (task.isCancelled()) {
+                                continue;
+                            }
+                            try {
+                                NetworkPackage response = task.get();
+                                incomingPackages.add(response);
+                                connectable = true;
+                                if (response instanceof LoginResponsePackage p && p.success()) {
+                                    Task t;
+                                    while ((t=holdTasks.poll())!=null) {
+                                        scheduledTasks.add(t);
+                                    }
+                                }
+                            } catch (ExecutionException e) {
+                                if (e.getCause() instanceof NetworkConnectionError) {
+                                    connectable = false;
+                                } else if (e.getCause() instanceof OldTaskException) {
+                                    Gdx.app.debug("Network",e.getMessage());
+                                }else {
+                                    Gdx.app.error("Network","Encountered error: "+e);
+                                }
+                            } catch (InterruptedException interrupt) {
+                                Gdx.app.error("Network","Task was interrupted: "+interrupt);
+                            }
+                        }
+                    }
+                } else {
+                    cancelIds.clear();
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException ignored){}
+                }
+            }
+        }
+    }
+
+
+    public NetworkHandler() {
+        networkThread = new Thread(taskHandler);
+        networkThread.start();
+        loadToken();
+        testToken();
+    }
+
+
+    public String sendPackage(NetworkPackage pack, TaskType type) {
+        NetworkCallable nC = new NetworkCallable(pack);
+        Task task = new Task(nC);
+        task.id = pack.getId().toString();
+        task.taskType = type;
+        scheduledTasks.add(task);
+        NetworkRequest request = pack instanceof ScoreRequestPackage? new LeaderboardRequest(pack) : new NetworkRequest(pack);
+        String id = request.getId().toString();
+        requestMap.put(id,request);
+        networkThread.interrupt();
+        return id;
+    }
+
+    public void checkResponses() {
+        while (!incomingPackages.isEmpty()) {
+            handleResponse(incomingPackages.poll());
+        }
+    }
+
+    public void handleResponse(NetworkPackage pack) {
+        Gdx.app.debug("Network","Handling response: "+pack);
+        if (pack instanceof TokenTestResponsePackage tTRP) {
+            loggedIn = tTRP.valid;
+            if (!tTRP.valid) {
+                token = null;
+                uid = null;
+            }
+        } else if (pack instanceof RegisterResponsePackage rRP) {
+            if (rRP.getState() == RegisterResponsePackage.RegisterState.SUCCESS || rRP.getState() == RegisterResponsePackage.RegisterState.AUTOMATIC_DISABLED) {
+                shouldVerify = true;
+            }
+            NetworkRequest request = requestMap.get(rRP.getId().toString());
+            if (request == null) return;
+            request.setErrMessage(switch (rRP.getState()) {
+                case SUCCESS -> "Please check your mails for the verification code!";
+                case AUTOMATIC_DISABLED -> "Automatic registration is disabled! Write a mail to go35sen@tum.de";
+                case INVALID_MAIL -> "Your mail address was considered invalid!";
+                case INVALID_PASSWORD -> "Your password must at least have a length of 6 characters";
+                case INVALID_USERNAME -> "Your username contains invalid characters! (Only letters, digits or underscore and within 3 to 24 long)";
+                case TAKEN_USERNAME -> "Your username is already taken ... sorry";
+                case ALREADY_REGISTERED -> "You are already registered. Just login!";
+            });
+            request.setDone(true);
+        } else if (pack instanceof LoginResponsePackage lRP) {
+            NetworkRequest request = requestMap.get(lRP.getId().toString());
+            if (request == null) return;
+            request.setErrMessage(handleLoginResponse(lRP));
+            request.setDone(true);
+        } else if (pack instanceof ScoreRankingPackage sRP) {
+            FieldManager.game.setLastScoreRank(sRP.rank);
+        } else if (pack instanceof ScoreDeliveryPackage sDP) {
+            NetworkRequest request = requestMap.get(sDP.getId().toString());
+            if (request == null) return;
+            if (request instanceof LeaderboardRequest lR) {
+                lR.setScores(sDP.scores);
+                lR.setErrMessage("Success");
+                lR.setDone(true);
+            } else {
+                Gdx.app.error("Network","Could not insert leaderboard scores into a usual NetworkRequest!");
+            }
+        }
+    }
 
     public void saveToken() {
         if (token != null && !token.isBlank()) {
@@ -71,29 +239,11 @@ public class NetworkHandler {
         }
     }
 
-    public boolean testToken() {
-        if (!startConnection()) return false;
+    public void testToken() {
         if (token != null && !token.isBlank()) {
-            try {
-                printer.writeObject(new TokenTestPackage(token,uid));
-                printer.flush();
-                Object o = reader.readObject();
-                if (o instanceof TokenTestResponsePackage p) {
-                    return p.valid;
-                }
-
-            } catch (IOException | ClassNotFoundException e) {
-                e.printStackTrace();
-                return false;
-            } finally {
-                try {
-                    socket.close();
-                } catch (IOException ignored){}
-            }
+            sendPackage(new TokenTestPackage(token,uid),TaskType.LOGIN);
         }
-        return false;
     }
-
 
     public boolean startConnection() {
         Gdx.app.debug("Network","Opening new socket");
@@ -113,70 +263,11 @@ public class NetworkHandler {
     }
 
     public String register(RegisterPackage rPack) {
-        if (!loggedIn && startConnection()) {
-            try {
-                printer.writeObject(rPack);
-                printer.flush();
-                Gdx.app.debug("Network","Sent register data!");
-                Object o = reader.readObject();
-                if (o instanceof RegisterResponsePackage p) {
-                    socket = null;
-                    if (p.getState() == RegisterResponsePackage.RegisterState.SUCCESS || p.getState() == RegisterResponsePackage.RegisterState.AUTOMATIC_DISABLED) {
-                        shouldVerify = true;
-                    }
-                    return switch (p.getState()) {
-                        case SUCCESS -> "Please check your mails for the verification code!";
-                        case AUTOMATIC_DISABLED -> "Automatic registration is disabled! Write a mail to go35sen@tum.de";
-                        case INVALID_MAIL -> "Your mail address was considered invalid!";
-                        case INVALID_PASSWORD -> "Your password must at least have a length of 6 characters";
-                        case INVALID_USERNAME -> "Your username contains invalid characters! (Only letters, digits or underscore and within 3 to 24 long)";
-                        case TAKEN_USERNAME -> "Your username is already taken ... sorry";
-                        case ALREADY_REGISTERED -> "You are already registered. Just login!";
-                    };
-
-                } else return "Network error!";
-
-            } catch(IOException io) {
-                Gdx.app.error("Network","Could not send register package! "+io.getMessage());
-                return "Network error!";
-            } catch (ClassNotFoundException e) {
-                Gdx.app.error("Network","Received register response could not be understood!");
-                return "Network error!";
-            } finally {
-                socket = null;
-            }
-        } else if (token != null) {
-            return "Already logged in!";
-        }else {
-            return "Could not establish a connection!";
-        }
+        return sendPackage(rPack,TaskType.LOGIN);
     }
 
     public String login(LoginPackage lPack) {
-        if (!loggedIn && startConnection()) {
-            try {
-                printer.writeObject(lPack);
-                printer.flush();
-                Gdx.app.debug("Network","Sent login data!");
-                Object o = reader.readObject();
-                if (o instanceof LoginResponsePackage p) {
-                    return handleLoginResponse(p);
-                } else return "Network error!";
-
-            } catch(IOException io) {
-                Gdx.app.error("Network","Could not send login! "+io.getMessage());
-                return "Network error!";
-            } catch (ClassNotFoundException e) {
-                Gdx.app.error("Network","Received login response could not be understood!");
-                return "Network error!";
-            } finally {
-                socket = null;
-            }
-        } else if (token != null) {
-            return "Already logged in!";
-        }else {
-            return "Could not establish a connection!";
-        }
+        return sendPackage(lPack,TaskType.LOGIN);
     }
 
     public void scheduleScoreSubmission(ScoreEntry entry) {
@@ -195,52 +286,16 @@ public class NetworkHandler {
     }
 
     public void submitScore(ScoreEntry entry) throws IOException {
-        if (token!=null) {
-            ScorePackage sP = new ScorePackage(token,uid,entry);
-            if (startConnection()) {
-                try {
-                    printer.writeObject(sP);
-                    printer.flush();
-                    Gdx.app.debug("Network","Submitted new score!");
-                    Object response = reader.readObject();
-                    if (response instanceof TokenTestResponsePackage tTRP) {
-                        token = null;
-                        loggedIn = false;
-                    } else if (response instanceof ScoreRankingPackage sRP) {
-                        FieldManager.game.setLastScoreRank(sRP.rank);
-                    }
-                }catch (ClassNotFoundException e) {
-                    Gdx.app.error("Network","Error receiving response after submitting score: "+e.getMessage());
-                }
-            }
+        if (token != null && uid != null) {
+            sendPackage(new ScorePackage(token,uid,entry),TaskType.AUTHENTICATED);
         }
     }
 
-    public ScoreEntry[] getOnlineScorePage(int page) {
-        if (token!=null) {
-            ScoreRequestPackage sRP = new ScoreRequestPackage(token,uid);
-            sRP.page = page;
-            if (startConnection()) {
-                try {
-                    printer.writeObject(sRP);
-                    printer.flush();
-                    Gdx.app.debug("Network","Requesting scoreboard page: "+page);
-                    Object response = reader.readObject();
-                    if (response instanceof TokenTestResponsePackage tTRP) {
-                        token = null;
-                        loggedIn = false;
-                        return null;
-                    } else if (response instanceof ScoreDeliveryPackage sDP) {
-                        Gdx.app.debug("Network","Received scores!");
-                        return sDP.scores;
-                    }
-                } catch (IOException e) {
-                    Gdx.app.error("Network","Error requesting score!");
-                    e.printStackTrace();
-                } catch (ClassNotFoundException e) {
-                    Gdx.app.error("Network","Error receiving requested scores: "+e.getMessage());
-                }
-            }
+    public String getOnlineScorePage(int page) {
+        if (token!=null && uid != null) {
+            ScoreRequestPackage p = new ScoreRequestPackage(token,uid);
+            p.page = page;
+            return sendPackage(p,TaskType.AUTHENTICATED);
         }
         return null;
     }
@@ -265,31 +320,22 @@ public class NetworkHandler {
     }
 
     public String activateWithCode(String code) {
-        if (startConnection()) {
-            try {ActivationPackage aP = new ActivationPackage();
-                aP.setActivationCode(code);
-                printer.writeObject(aP);
-                printer.flush();
-                Gdx.app.debug("Network","Sent activation code!");
-                Object o = reader.readObject();
-                if (o instanceof LoginResponsePackage p) {
-                    return handleLoginResponse(p);
-                } else return "Network Error!";
-
-            } catch(IOException io) {
-                Gdx.app.error("Network","Could not send activation code! "+io.getMessage());
-                return "Network error!";
-            } catch (ClassNotFoundException e) {
-                Gdx.app.error("Network","Received activation response could not be understood!");
-                return "Network error!";
-            } finally {
-                socket = null;
-            }
-        } else if (token != null) {
-            return "Already logged in!";
-        }else {
-            return "Could not establish a connection!";
-        }
+        ActivationPackage aP = new ActivationPackage();
+        aP.setActivationCode(code);
+        return sendPackage(aP,TaskType.LOGIN);
     }
 
+    public NetworkRequest getRequest(String id) {
+        NetworkRequest request = requestMap.get(id);
+        if (request != null) request.networkError = !connectable;
+        return request;
+    }
+    public void cancelRequest(String id) {
+        cancelledIds.add(id);
+        requestMap.remove(id);
+    }
+    public void stop() {
+        shutDown = true;
+        networkThread.interrupt();
+    }
 }

@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.network.ScoreEntry;
 
 import java.util.ArrayList;
@@ -33,6 +34,8 @@ public class LeaderboardScreen implements Screen {
 
     private boolean displayOnline;
     private int currentPage = 0;
+    private String requestId;
+    private Label networkFeedbackLabel;
 
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
@@ -53,7 +56,7 @@ public class LeaderboardScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
         skin = lobby.getSkin();
 
-
+        if (displayOnline && requestId==null) requestLeaderboard();
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
 
 
@@ -63,11 +66,25 @@ public class LeaderboardScreen implements Screen {
         overlayTexture = new Texture(pixmap);
         pixmap.dispose();
 
-        createLeaderboard();
+        layout();
     }
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
+        NetworkRequest request;
+        if (requestId != null && (request = game.getNetworker().getRequest(requestId)) != null) {
+            if (request instanceof LeaderboardRequest lR) {
+                if (lR.isDone()) {
+                    scoreTable.clear();
+                    insertLabels(scoreTable);
+                    loadOnlineLeaderboard(scoreTable);
+                    game.getNetworker().cancelRequest(requestId);
+                    requestId = null;
+                }
+            }
+        }
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -105,7 +122,9 @@ public class LeaderboardScreen implements Screen {
         if (batch != null) batch.dispose();
     }
 
-    private void createLeaderboard() {
+
+
+    private void layout() {
         Image overlayImage = new Image(overlayTexture);
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
@@ -124,7 +143,7 @@ public class LeaderboardScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 displayOnline = !displayOnline;
                 stage.clear();
-                createLeaderboard();
+                layout();
             }
         });
         mainTable.add(serverClientScoreToggle).padBottom(20).width(100).height(40).row();
@@ -203,9 +222,7 @@ public class LeaderboardScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 leaderboard.clearScores();
                 stage.clear();
-
-
-                createLeaderboard();
+                layout();
             }
         });
 
@@ -217,6 +234,7 @@ public class LeaderboardScreen implements Screen {
         stage.addActor(mainTable);
     }
     public void setCurrentPage(int i) {
+        int oldPage = currentPage;
         if (i>=0) {
             int maxVal = 99999;
             currentPage = Math.min(i,maxVal);
@@ -229,6 +247,7 @@ public class LeaderboardScreen implements Screen {
         } else {
             pageField.setText(""+(currentPage+1));
         }
+        if (currentPage != oldPage) requestLeaderboard();
     }
 
     public void insertLabels(Table scoreTable) {
@@ -245,16 +264,37 @@ public class LeaderboardScreen implements Screen {
         scoreTable.row();
     }
 
-    public void loadOnlineLeaderboard(Table scoreTable) {
-        ScoreEntry[] onlineScores = game.getNetworker().getOnlineScorePage(currentPage);
+    public void updateOnlineLeaderboard(ScoreEntry[] onlineScores) {
         if (onlineScores == null) {
             scoreTable.add(new Label("Could not load scores", new Label.LabelStyle(rankingFont, Color.WHITE)))
                     .colspan(4).padTop(20);
             scoreTable.row();
-        } else {
 
+        } else {
             for (int i = 0; i<onlineScores.length; i++) {
                 addScoreTable(onlineScores[i],i+currentPage*10,scoreTable);
+            }
+        }
+    }
+
+    public void requestLeaderboard() {
+        if (requestId != null)FieldManager.game.getNetworker().cancelRequest(requestId);
+        requestId = game.getNetworker().getOnlineScorePage(currentPage);
+    }
+
+    public void loadOnlineLeaderboard(Table scoreTable) {
+        NetworkRequest request;
+        if (requestId != null && (request = FieldManager.game.getNetworker().getRequest(requestId)) != null && request instanceof LeaderboardRequest lR) {
+            updateOnlineLeaderboard(lR.getScores());
+        } else {
+            Label.LabelStyle style = new Label.LabelStyle(rankingFont, Color.WHITE);
+            networkFeedbackLabel = new Label("Waiting ...", style);
+            scoreTable.add(networkFeedbackLabel)
+                    .colspan(4).padTop(20);
+            scoreTable.row();
+            for (int i = 0; i<9;i++) {
+                scoreTable.add(new Label("  ...  ",style)).row();
+
             }
         }
     }

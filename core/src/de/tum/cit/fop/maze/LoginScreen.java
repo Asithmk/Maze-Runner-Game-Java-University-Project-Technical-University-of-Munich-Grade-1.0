@@ -34,6 +34,8 @@ public class LoginScreen implements Screen {
 
     private int visualState = 0;
 
+    private String currentRunningRequestId;
+
     public LoginScreen() {
         this.backgroundTexturelob = new Texture(Gdx.files.internal("NewBack_.png"));
         stage = new Stage(new ScreenViewport());
@@ -55,6 +57,15 @@ public class LoginScreen implements Screen {
         Image background = new Image(backgroundTexturelob);
         background.setFillParent(true);
         stage.addActor(background);
+
+        Label warningLabel = new Label("Do not enter your usual TUM-Password here!",FieldManager.game.getSkin());
+        warningLabel.setColor(1f,0f,0f,1f);
+        warningLabel.setWrap(true);
+        Table warningTable = new Table();
+        warningTable.setFillParent(true);
+        warningTable.add(warningLabel).padTop(20).prefWidth(800);
+        warningTable.top();
+        stage.addActor(warningTable);
 
 
         TextButton back = new TextButton("Back",FieldManager.game.getButtonSkin());
@@ -117,8 +128,8 @@ public class LoginScreen implements Screen {
             activationField.setMessageText("Enter the activation code here ...");
             activationField.setTextFieldListener((textField, c) -> {
                 if (textField.getText().length() == 8) {
-                    String s = FieldManager.game.getNetworker().activateWithCode(textField.getText().toLowerCase(Locale.ROOT));
-                    errText.setText(s);
+                    if (currentRunningRequestId != null)FieldManager.game.getNetworker().cancelRequest(currentRunningRequestId);
+                    currentRunningRequestId = FieldManager.game.getNetworker().activateWithCode(textField.getText().toLowerCase(Locale.ROOT));
                 }
             });
 
@@ -176,7 +187,8 @@ public class LoginScreen implements Screen {
                 p.setUsername(usernameField.getText());
                 p.setPassword(passwordField.getText());
                 p.setEmailText(emailField.getText());
-                errText.setText(FieldManager.game.getNetworker().register(p));
+                if (currentRunningRequestId != null)FieldManager.game.getNetworker().cancelRequest(currentRunningRequestId);
+                currentRunningRequestId = FieldManager.game.getNetworker().register(p);
             }
         } else {
             String errMessage = getErrorMessage_login();
@@ -185,7 +197,8 @@ public class LoginScreen implements Screen {
                 LoginPackage loginPackage = new LoginPackage();
                 loginPackage.setEmailText(emailField.getText());
                 loginPackage.setPassword(passwordField.getText());
-                errText.setText(FieldManager.game.getNetworker().login(loginPackage));
+                if (currentRunningRequestId != null)FieldManager.game.getNetworker().cancelRequest(currentRunningRequestId);
+                currentRunningRequestId = FieldManager.game.getNetworker().login(loginPackage);
             }
         }
 
@@ -194,6 +207,16 @@ public class LoginScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
+        if (currentRunningRequestId != null) {
+            NetworkRequest request = FieldManager.game.getNetworker().getRequest(currentRunningRequestId);
+            if (request == null) {
+                currentRunningRequestId = null;
+            } else {
+                errText.setText(request.getErrMessage());
+                errText.invalidate();
+            }
+        }
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);
@@ -217,5 +240,6 @@ public class LoginScreen implements Screen {
     public void dispose() {
         if (stage != null) stage.dispose();
         if (backgroundTexturelob != null) backgroundTexturelob.dispose();
+
     }
 }

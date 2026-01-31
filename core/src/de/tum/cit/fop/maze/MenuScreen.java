@@ -18,7 +18,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-
+import de.tum.cit.fop.maze.helpers.FieldManager;
 
 
 public class MenuScreen implements Screen {
@@ -271,6 +271,7 @@ public class MenuScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        FieldManager.game.getNetworker().checkResponses();
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 

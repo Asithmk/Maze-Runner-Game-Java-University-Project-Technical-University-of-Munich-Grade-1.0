@@ -85,12 +85,11 @@ public class Main {
             }
 
             Object o = in.readObject();
-            System.out.println("Received object: "+o.getClass());
             if (o instanceof LoginPackage login) {
                 if (o instanceof RegisterPackage register) {
                     String email = register.getEmailText();
                     Matcher emailMatcher = emailPattern.matcher(email);
-                    RegisterResponsePackage response = new RegisterResponsePackage();
+                    RegisterResponsePackage response = new RegisterResponsePackage(register.getId());
                     if (!emailMatcher.matches()) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_MAIL);
                     } else if (findUserWithMail(email) != null) {
@@ -140,7 +139,7 @@ public class Main {
                     } else {
                         lState = LoginResponsePackage.LoginState.UNKNOWN_USER;
                     }
-                    LoginResponsePackage response = new LoginResponsePackage();
+                    LoginResponsePackage response = new LoginResponsePackage(login.getId());
                     response.setUid(user == null ? null : user.getId());
                     response.setState(lState);
                     if (login_ok) response.setToken(user.getToken());
@@ -152,19 +151,19 @@ public class Main {
                 boolean userExists = u!=null;
                 boolean correctToken = userExists && u.getToken().equals(authP.getToken());
                 if (authP instanceof TokenTestPackage testP) {
-                    TokenTestResponsePackage response = new TokenTestResponsePackage();
+                    TokenTestResponsePackage response = new TokenTestResponsePackage(authP.getId());
                     response.valid = correctToken;
                     out.writeObject(response);
                     out.flush();
                 } else if (!correctToken) {
-                    TokenTestResponsePackage response = new TokenTestResponsePackage();
+                    TokenTestResponsePackage response = new TokenTestResponsePackage(authP.getId());
                     response.valid = false;
                     out.writeObject(response);
                     out.flush();
                 } else if (authP instanceof ScorePackage sP) {
                     ScoreEntry entry = sP.getScore();
                     entry.playerName = u.getUserName();
-                    ScoreRankingPackage response = new ScoreRankingPackage();
+                    ScoreRankingPackage response = new ScoreRankingPackage(sP.getId());
                     response.rank = rootContainer.addEntry(entry)+1;
                     setModified();
                     out.writeObject(response);
@@ -173,14 +172,14 @@ public class Main {
                     int page = srP.page;
                     ScoreEntry[] retArr = new ScoreEntry[10];
                     rootContainer.getScorePage(page*10,10,retArr);
-                    ScoreDeliveryPackage response = new ScoreDeliveryPackage();
+                    ScoreDeliveryPackage response = new ScoreDeliveryPackage(srP.getId());
                     response.scores = retArr;
                     out.writeObject(response);
                     out.flush();
                 }
             } else if (o instanceof ActivationPackage activate) {
                 User u = newPendingUsers.get(activate.getActivationCode());
-                LoginResponsePackage response = new LoginResponsePackage();
+                LoginResponsePackage response = new LoginResponsePackage(activate.getId());
                 if (u == null) {
                     response.setState(LoginResponsePackage.LoginState.UNKNOWN_USER);
                 } else {
@@ -357,8 +356,6 @@ public class Main {
     public SocketAccepter getSocketAccepter() {
         return new SocketAccepter();
     }
-
-
 
     public static void main(String[] args) throws Exception {
         Main m = new Main();

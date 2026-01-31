@@ -1,5 +1,7 @@
 package de.tum.cit.fop.network;
 
+import java.util.UUID;
+
 public class RegisterResponsePackage extends NetworkPackage {
 
     public enum RegisterState {
@@ -13,6 +15,10 @@ public class RegisterResponsePackage extends NetworkPackage {
     }
 
     private RegisterState state;
+
+    public RegisterResponsePackage(UUID id) {
+        super(id);
+    }
 
     public RegisterState getState() {
         return state;

@@ -1,6 +1,7 @@
 package de.tum.cit.fop.network;
 
 import java.util.Date;
+import java.util.UUID;
 
 public class LoginResponsePackage extends NetworkPackage {
 
@@ -14,8 +15,8 @@ public class LoginResponsePackage extends NetworkPackage {
     private String uid;
     private LoginState state;
 
-    public LoginResponsePackage(Date date) {
-        super(date);
+    public LoginResponsePackage(UUID id) {
+        super(id);
     }
     public LoginResponsePackage() {
         super();
