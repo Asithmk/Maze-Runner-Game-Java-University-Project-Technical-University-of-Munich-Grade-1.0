@@ -49,7 +49,7 @@ public class IronManShieldTrap extends Trap {
     public IronManShieldTrap(GameScreen gameScreen, int x, int y) {
         super(gameScreen, x, y);
         this.usesLeft = -1;       // unlimited uses
-        this.damageTickTime = -1; // no recurring damage
+        this.damageTickTime = -1.0f; // no recurring damage
         texture = new TextureRegion(new Texture(Gdx.files.internal("ironman.png")));
     }
 
