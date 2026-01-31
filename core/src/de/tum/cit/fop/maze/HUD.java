@@ -31,14 +31,18 @@ import de.tum.cit.fop.maze.progression.PlayerProgression;
  * </p>
  */
 public class HUD implements Disposable {
-    private Stage stage;
-    private Texture arrowTexture, whitePixel, shieldTexture, corvTexture, speedTexture;
+    private final Stage stage;
+    private final Texture arrowTexture;
+    private final Texture whitePixel;
+    private final Texture shieldTexture;
+    private final Texture corvTexture;
+    private final Texture speedTexture;
     private Label timeLabel, keysLabel, healthLabel, shieldCountdownLabel, speedCountdownLabel, coolDownLabel, comboLabel,pauseLabel;
     private Image healthBarFront, exitArrow, shield, speed, coolDownBarFront;
 
     private Table warningGroup;
 
-    private GameScreen gameScreen;
+    private final GameScreen gameScreen;
 
     private boolean hasShield = false;
     private float shieldTimeRemaining = 0;
@@ -168,14 +172,6 @@ public class HUD implements Disposable {
         leftColumn.add(shieldRow).left().padTop(15).row();
 
         rootTable.add(leftColumn).left().padLeft(32).expand().top();
-
-        levelLabel = new Label("Level: 1", labelStyle);
-        xpLabel = new Label("XP: 0", labelStyle);
-        levelLabel.setFontScale(2f);
-        xpLabel.setFontScale(2f);
-
-        rootTable.add(levelLabel).left().padLeft(32).row();
-        rootTable.add(xpLabel).left().padLeft(32).row();
 
         stage.addActor(rootTable);
     }
@@ -370,15 +366,6 @@ public class HUD implements Disposable {
     }
 
     /**
-     * Updates the level and XP labels based on player progression.
-     * * @param prog The player progression data object.
-     */
-    public void updateProgress(PlayerProgression prog) {
-        levelLabel.setText("Level: " + prog.getLevel());
-        xpLabel.setText("XP: " + prog.getXP());
-    }
-
-    /**
      * Releases all resources used by this HUD, including the stage and textures.
      */
     @Override
@@ -396,11 +383,6 @@ public class HUD implements Disposable {
         achievementLabel.setColor(Color.YELLOW);
         achievementTimer = achievementDuration;
         achievementLabel.toFront();
-    }
-
-
-    public void setunlocked(boolean unlocked) {
-
     }
 
     public TextureRegion getHudTexture(KeyType type) {

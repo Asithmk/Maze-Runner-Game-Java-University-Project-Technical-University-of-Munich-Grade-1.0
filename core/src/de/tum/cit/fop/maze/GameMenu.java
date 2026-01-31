@@ -28,8 +28,8 @@ public class GameMenu implements Screen {
     private Stage stage;
     private Skin skin;
     private Texture blankTexture;
-    private SpriteBatch batch;
-    private Lobby lobby;
+    private final SpriteBatch batch;
+    private final Lobby lobby;
 
     /**
      * Constructs a GameMenu overlay for the given game screen.

@@ -45,13 +45,13 @@ public abstract class DynamicGameObject extends GameObject {
 
     @Override
     public int getIntX() {
-        return (int)(posX);
+        return posX;
     }
 
 
     @Override
     public int getIntY() {
-        return (int)(posY);
+        return posY;
     }
 
 

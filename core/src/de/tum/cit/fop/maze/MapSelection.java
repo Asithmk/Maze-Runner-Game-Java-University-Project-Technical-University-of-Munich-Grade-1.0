@@ -29,7 +29,7 @@ import java.util.ArrayList;
  */
 public class MapSelection implements Screen {
 
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
 
@@ -39,8 +39,8 @@ public class MapSelection implements Screen {
      * <p>This is currently initialized but not dynamically populated,
      * allowing for future expansion.</p>
      */
-    private ArrayList<String> maps;
-    private Lobby lobby;
+    private final ArrayList<String> maps;
+    private final Lobby lobby;
 
     private final static TextureRegionDrawable checkboxChecked = new TextureRegionDrawable(new Texture(Gdx.files.internal("Checkbox2_checked.png")));
     private final static TextureRegionDrawable checkboxUnckecked = new TextureRegionDrawable(new Texture(Gdx.files.internal("Checkbox2_unchecked.png")));

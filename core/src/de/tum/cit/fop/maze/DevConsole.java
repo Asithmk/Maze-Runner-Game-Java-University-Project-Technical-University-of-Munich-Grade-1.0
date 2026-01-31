@@ -26,11 +26,11 @@ public class DevConsole extends Window {
 
 
     private Stage stage;
-    private Skin childSkin;
+    private final Skin childSkin;
 
-    private LinkedList<String> previousCommands = new LinkedList<>();
+    private final LinkedList<String> previousCommands = new LinkedList<>();
     private int commandIndex = -1;
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private GameScreen gameScreen;
     private String currentTypingCommand = "";
 
@@ -69,7 +69,8 @@ public class DevConsole extends Window {
                                 var set [path] [value]
                                 var ? [path]
                                 var get [path]
-                                var reset [path]\n-----------------------------------""");
+                                var reset [path]
+                                -----------------------------------""");
         helpMap.put("sethealth","sethealth [Health]");
         helpMap.put("god","god -> Set Thanos invincible / god-mode");
         helpMap.put("human","human -> Deactivate god-mode");

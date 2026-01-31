@@ -26,7 +26,7 @@ public abstract class GameVariable {
         UNKNOWN("UNKNOWN_TYPE")
         ;
         final String str;
-        VarType(String s){str = s;};
+        VarType(String s){str = s;}
     }
 
     public GameVariable(String key, String varPath) {

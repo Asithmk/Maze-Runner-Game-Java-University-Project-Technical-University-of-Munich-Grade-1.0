@@ -31,9 +31,7 @@ public class ScoreContainer {
     public void getScorePage(int start,int remainingCount,ScoreEntry[] arr) {
         if (start<length && start >= 0) { // Use scores from this container to fill arr
             int count = Math.min(length - start, remainingCount);
-            for (int i = 0; i < count; i++) {
-                arr[i + arr.length - remainingCount] = scores[start + i];
-            }
+            if (count >= 0) System.arraycopy(scores, start + 0, arr, 0 + arr.length - remainingCount, count);
             start = length;
             remainingCount = remainingCount - count;
         }

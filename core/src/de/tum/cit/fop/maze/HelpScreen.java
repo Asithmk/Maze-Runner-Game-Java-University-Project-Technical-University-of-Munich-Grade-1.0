@@ -26,11 +26,11 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
  * flexible navigation from different parts of the game.</p>
  */
 public class HelpScreen implements Screen {
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
-    private Lobby lobby;
-    private Screen returnScreen;
+    private final Lobby lobby;
+    private final Screen returnScreen;
     private Image backgroundOverlay;
     private Texture backgroundTexture;
     private Image backgroundImage;

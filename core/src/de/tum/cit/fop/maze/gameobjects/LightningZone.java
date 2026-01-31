@@ -49,7 +49,7 @@ public class LightningZone {
      * Radius of effect of the lightning zone measured in tile units.
      */
     private static final float RADIUS_TILES = 2.5f;
-    private ParticleEffect smog;
+    private final ParticleEffect smog;
 
     private final GameScreen gameScreen;
     private final Random random = new Random();

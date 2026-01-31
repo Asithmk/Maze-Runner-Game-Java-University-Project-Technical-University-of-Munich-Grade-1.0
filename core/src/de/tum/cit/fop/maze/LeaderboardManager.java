@@ -23,7 +23,7 @@ public class LeaderboardManager {
     /**
      * JSON utility used for serialization and deserialization of score data.
      */
-    private Json json;
+    private final Json json;
 
     /**
      * Creates a new {@code LeaderboardManager} and loads any previously

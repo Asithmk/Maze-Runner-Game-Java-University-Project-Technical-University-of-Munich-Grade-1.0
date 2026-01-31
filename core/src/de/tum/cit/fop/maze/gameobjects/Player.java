@@ -27,7 +27,7 @@ public class Player extends Fighter {
     private Direction facing = Direction.DOWN;
     private float damagetimer =0f;
     private final float flashduration=0.2f;
-    private static Sound hurtSound = Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
+    private static final Sound hurtSound = Gdx.audio.newSound(Gdx.files.internal("oof.mp3"));
 
     /**
      * The current progress of the player, when walking from one field to another - between 0 and 1
@@ -40,7 +40,7 @@ public class Player extends Fighter {
 
     private boolean isSprinting = false;
     private boolean hasShield=false;
-    private boolean hasspeed=false;
+    private final boolean hasspeed=false;
 
     private float health;
     private float maxHealth;

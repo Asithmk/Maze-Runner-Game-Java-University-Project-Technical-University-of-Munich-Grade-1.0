@@ -10,7 +10,7 @@ import de.tum.cit.fop.maze.GameScreen;
  */
 public class EntryPoint extends StaticGameObject {
 
-    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")),16,32,16,16);
+    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("entry.png")));
 
 
     /**

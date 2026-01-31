@@ -42,16 +42,16 @@ public class MenuScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
 
-    private Texture backgroundTexture;
-    private Image background;
+    private final Texture backgroundTexture;
+    private final Image background;
 
-    private Label titleLabel;
-    private Label storyLabel;
-    private Label finalLineLabel;
-    private TextButton startButton;
-    private Label skipLabel;
+    private final Label titleLabel;
+    private final Label storyLabel;
+    private final Label finalLineLabel;
+    private final TextButton startButton;
+    private final Label skipLabel;
     private Skin skin;
-    private Lobby lobby;
+    private final Lobby lobby;
 
     private final String storyText =
             "In a fractured universe on the brink of collapse, Thanos enters a shifting cosmic maze in search of the Infinity Stones. " +

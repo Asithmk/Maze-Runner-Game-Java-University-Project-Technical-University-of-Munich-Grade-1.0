@@ -35,7 +35,7 @@ public class Enemy extends Fighter {
     private Direction facing = Direction.DOWN;
 
     private boolean dead = false;
-    private int maxHealth;
+    private final int maxHealth;
     private int health;
     private final float moveInterval = 0.9f;
     private float moveTimer = 0f;
@@ -49,10 +49,10 @@ public class Enemy extends Fighter {
 
     private Direction currentDirection = Direction.DOWN;
 
-    private ParticleEffect dustEffect = new ParticleEffect();
+    private final ParticleEffect dustEffect = new ParticleEffect();
 
-    private Vector2 disintegrationPos;
-    private float disintegrationOffset;
+    private final Vector2 disintegrationPos;
+    private final float disintegrationOffset;
     private boolean willDisintegrate = false;
     private boolean startedDisintegrating = false;
 

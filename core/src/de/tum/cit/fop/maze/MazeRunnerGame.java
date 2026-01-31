@@ -56,7 +56,7 @@ public class MazeRunnerGame extends Game {
     private int endlessModeScore = 0;
     private int levelEndless = 0;
     private boolean cleanEndlessMode = true;
-    private List<KeyType> collectedStones = new ArrayList<>();
+    private final List<KeyType> collectedStones = new ArrayList<>();
 
     private Boosters boosters;
 

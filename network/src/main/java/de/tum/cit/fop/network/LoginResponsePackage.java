@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public class LoginResponsePackage extends NetworkPackage {
 
-    public static enum LoginState {
+    public enum LoginState {
         SUCCESS,
         UNKNOWN_USER,
         INVALID_PASSWORD

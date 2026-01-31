@@ -27,12 +27,12 @@ public class Boosters implements Screen {
 
     private static final int MAX_SELECTED_COUNT = 5;
 
-    private MazeRunnerGame game;
-    private List<BoosterCardPile> allBoosters;
+    private final MazeRunnerGame game;
+    private final List<BoosterCardPile> allBoosters;
 
-    private List<BoosterCardPile> selectedBoosters;
+    private final List<BoosterCardPile> selectedBoosters;
 
-    private Stage stage;
+    private final Stage stage;
     private Button backButton;
     private Image lootboxButton;
     private Table invTable;
@@ -74,9 +74,9 @@ public class Boosters implements Screen {
     }
     private Mode currentMode = Mode.LOADOUT;
 
-    private List<Lootbox> lootboxes = new ArrayList<>();
+    private final List<Lootbox> lootboxes = new ArrayList<>();
     private int currentLootbox = -1;
-    private BoosterCardPile[] lootboxSelectedCards = new BoosterCardPile[2];
+    private final BoosterCardPile[] lootboxSelectedCards = new BoosterCardPile[2];
 
     private enum AnimationState {
         OFF,
@@ -90,12 +90,12 @@ public class Boosters implements Screen {
     private static final float ANIMATION_AFTER_SPACE = 5f;
     private float animationTimeLeft = ANIMATION_AFTER_SPACE;
     private float spawnCooldown = 0f;
-    private LinkedList<BoosterCardPile> flyingCards = new LinkedList<>();
-    private Map<BoosterCardPile,Float> flyingCardsXMap = new HashMap();
+    private final LinkedList<BoosterCardPile> flyingCards = new LinkedList<>();
+    private final Map<BoosterCardPile,Float> flyingCardsXMap = new HashMap();
     private BoosterCardPile wonCard;
     private int currAnimLootbox = -1;
 
-    private Random rng = new Random();
+    private final Random rng = new Random();
 
 
 
@@ -894,7 +894,7 @@ public class Boosters implements Screen {
     @Override
     public void resize(int width, int height) {
         int columns = Math.max((width - 200) / BoosterCardPile.SIZE,1);
-        int rows = (int)Math.max((height-PADDING_TOP-PADDING_BOTTOM) / BoosterCardPile.SIZE,1);
+        int rows = Math.max((height-PADDING_TOP-PADDING_BOTTOM) / BoosterCardPile.SIZE,1);
         stage.getViewport().update(width,height,true);
         invTable.layout();
         if (columns != numColumns || rows != numRows) {

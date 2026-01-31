@@ -8,7 +8,7 @@ import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.maze.GameScreen;
 
 public class IronManShieldTrap extends Trap {
-    private TextureRegion texture;
+    private final TextureRegion texture;
     private float cooldown = 0;
     private final float COOLDOWN_TIME = 1.0f;
 

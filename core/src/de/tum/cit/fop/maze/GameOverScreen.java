@@ -30,7 +30,7 @@ public class GameOverScreen implements Screen {
     private final MazeRunnerGame game;
     private final int survivalTime;
     private final int score;
-    private Lobby lobby;
+    private final Lobby lobby;
 
     /**
      * Indicates if the game was played in endless mode.

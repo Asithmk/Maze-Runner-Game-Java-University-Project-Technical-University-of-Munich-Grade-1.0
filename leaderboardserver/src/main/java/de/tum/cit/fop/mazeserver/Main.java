@@ -28,7 +28,7 @@ public class Main {
     private static final String validationOutput = "codes.txt";
     private static final Random rng = new Random();
 
-    private boolean automaticEmailRegistering = false;
+    private final boolean automaticEmailRegistering = false;
 
     private Date lastSave;
     private static final int saveIntervalSec = 60;
@@ -40,7 +40,7 @@ public class Main {
 
     private boolean running = true;
 
-    private Queue<String> validationQueue = new LinkedList<>();
+    private final Queue<String> validationQueue = new LinkedList<>();
 
 
     /**

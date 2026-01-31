@@ -9,7 +9,7 @@ import java.util.Random;
 public class User implements Serializable {
 
     private final String email;
-    private String hash;
+    private final String hash;
     private final String id;
     private String userName;
 

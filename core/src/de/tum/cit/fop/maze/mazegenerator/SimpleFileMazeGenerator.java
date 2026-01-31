@@ -74,8 +74,7 @@ public class SimpleFileMazeGenerator extends MazeGenerator {
     }
 
     public boolean successfullyLoaded() {
-        if (maze_width <= 2 || maze_height <= 2) return false; // Can not be a valid maze
-        return true;
+        return maze_width > 2 && maze_height > 2; // Can not be a valid maze
 
     }
 

@@ -72,6 +72,7 @@ public abstract class GameObject {
     }
 
     public abstract TextureRegion getTexture(long millis);
-    public void tick(float delta) {};
+    public void tick(float delta) {}
+
     public abstract void draw(SpriteBatch batch);
 }

@@ -45,7 +45,7 @@ public class KeyBindings {
      * These values represent in-game actions rather than physical keys,
      * allowing the controls to be fully customizable.
      */
-    public static enum KeyBind {
+    public enum KeyBind {
         UP,
         DOWN,
         LEFT,
@@ -66,7 +66,7 @@ public class KeyBindings {
 
     /** Name of the configuration file used to store key bindings and volume settings. */
     private static final String FILENAME = "keys.cfg";
-    private static HashMap<KeyBind, Integer> keys = new HashMap<>();
+    private static final HashMap<KeyBind, Integer> keys = new HashMap<>();
 
     /**
      * Assigns default key bindings for all actions.

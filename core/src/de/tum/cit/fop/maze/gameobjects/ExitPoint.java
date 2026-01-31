@@ -12,7 +12,7 @@ import de.tum.cit.fop.maze.GameScreen;
 
 public class ExitPoint extends StaticGameObject {
 
-    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("basictiles.png")), 16, 16, 16, 16);
+    private static final TextureRegion texture = new TextureRegion(new Texture(Gdx.files.internal("exit.png")));
 
     private final ParticleEffect portalEffect;
     private boolean portalOpened = false;

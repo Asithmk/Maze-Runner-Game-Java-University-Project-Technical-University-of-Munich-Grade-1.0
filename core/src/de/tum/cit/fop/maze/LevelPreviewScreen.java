@@ -36,9 +36,11 @@ public class LevelPreviewScreen implements Screen {
     private final String mapPath;
     private final String levelName;
 
-    private Texture corvTexture, whitePixel;
-    private Texture backgroundTexture, overlayTexture;
-    private Image backgroundImage;
+    private final Texture corvTexture;
+    private final Texture whitePixel;
+    private final Texture backgroundTexture;
+    private final Texture overlayTexture;
+    private final Image backgroundImage;
     private Image corvImage;
     private Label dialogueLabel;
     private String fullDialogueText;

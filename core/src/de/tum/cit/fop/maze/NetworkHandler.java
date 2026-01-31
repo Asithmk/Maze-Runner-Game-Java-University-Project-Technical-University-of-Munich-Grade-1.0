@@ -48,12 +48,12 @@ public class NetworkHandler {
 
     private final Map<String,NetworkRequest> requestMap = new HashMap<>();
 
-    private Thread networkThread;
-    private TaskHandler taskHandler = new TaskHandler();
+    private final Thread networkThread;
+    private final TaskHandler taskHandler = new TaskHandler();
 
 
     private class NetworkCallable implements Callable<NetworkPackage> {
-        private NetworkPackage sendPackage;
+        private final NetworkPackage sendPackage;
         public NetworkCallable(NetworkPackage s) {
             sendPackage = s;
         }

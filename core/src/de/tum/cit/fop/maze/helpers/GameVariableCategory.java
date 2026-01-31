@@ -10,7 +10,7 @@ import java.util.Map;
  */
 public class GameVariableCategory extends GameVariable {
 
-    private Map<String,GameVariable> children;
+    private final Map<String,GameVariable> children;
 
 
     public GameVariableCategory(String key, String varPath) {

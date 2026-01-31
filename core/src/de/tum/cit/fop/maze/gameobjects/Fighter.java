@@ -29,7 +29,7 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
     private float comboDecay = 0f;
 
     private Attack outgoingAttack;
-    private List<Fighter> parriableAttackers = new LinkedList<>();
+    private final List<Fighter> parriableAttackers = new LinkedList<>();
     private float attackCooldown = 0f;
 
 

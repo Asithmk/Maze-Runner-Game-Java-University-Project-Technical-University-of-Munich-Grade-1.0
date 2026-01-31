@@ -48,7 +48,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private final float DIFFICULTY;
 
     private final float CELLS_PER_SHAPE_APPROX = 5.0f;
-    private int MAX_SHAPES_TO_PLACE;
+    private final int MAX_SHAPES_TO_PLACE;
     private final int MAX_TRIES = 10;
     private final int MAX_INTERRUPTIONS = 20;
     private int shapesPlaced = 0;
@@ -165,10 +165,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         if (gp.x() < 1 || gp.x() >= maze_width-1 || gp.y() < 1 || gp.y() >= maze_height-1) { // Account for the maze wall, which is one block in from the actual edge
             return false;
         }
-        if (placedObjects.contains(gp)) {
-            return false;
-        }
-        return true;
+        return !placedObjects.contains(gp);
     }
 
     /**

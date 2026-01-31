@@ -153,7 +153,7 @@ public class Attack {
         timePassed = Math.min(reactionTime,timePassed+delta);
         if (timePassed >= reactionTime) {
             cancelled = true;
-            Gdx.app.debug("FightingSystem",sender.toString()+" successfully hit "+receiver.toString()+ " with a "+attack+" dealing "+damage+" damage! "+sender.getComboDescription());
+            Gdx.app.debug("FightingSystem", sender +" successfully hit "+ receiver + " with a "+attack+" dealing "+damage+" damage! "+sender.getComboDescription());
             receiver.hit(sender, this);
             sender.notifyHitSuccess(this);
         }

@@ -30,11 +30,11 @@ import java.util.ArrayList;
  * directly from this screen.</p>
  */
 public class LeaderboardScreen implements Screen {
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
     private LeaderboardManager leaderboard;
-    private Lobby lobby;
+    private final Lobby lobby;
 
     private Texture backgroundTexture;
     private Texture overlayTexture;
@@ -100,7 +100,7 @@ public class LeaderboardScreen implements Screen {
     public void render(float delta) {
         FieldManager.game.getNetworker().checkResponses();
         NetworkRequest request;
-        if (requestId != null && (request = game.getNetworker().getRequest(requestId)) != null) {
+        if (displayOnline && requestId != null && (request = game.getNetworker().getRequest(requestId)) != null) {
             if (request instanceof LeaderboardRequest lR) {
                 if (lR.isDone()) {
                     scoreTable.clear();
@@ -298,7 +298,7 @@ public class LeaderboardScreen implements Screen {
         scoreTable.add(new Label("Player", style)).width(150).padBottom(10);
         scoreTable.add(new Label("Time", style)).width(120).padBottom(10);
         scoreTable.add(new Label("Score", style)).width(120).padBottom(10);
-        scoreTable.add(new Label("Lvl", style)).width(80).padBottom(10);
+        scoreTable.add(new Label("Mazes", style)).width(100).padBottom(10);
         scoreTable.add(new Label("Date", style)).width(80).padBottom(10);
         scoreTable.row();
     }
@@ -372,7 +372,7 @@ public class LeaderboardScreen implements Screen {
         scoreTable.add(nameLabel).width(150);
         scoreTable.add(timeLabel).width(120);
         scoreTable.add(scoreLabel).width(120);
-        scoreTable.add(lvlLabel).width(80);
+        scoreTable.add(lvlLabel).width(100);
         scoreTable.add(dateLabel).width(80);
         scoreTable.row();
     }

@@ -48,7 +48,7 @@ public abstract class FieldManager {
     public static GameVariable root;
     public static GameVariable reference; // Read only tree initialize from internal files
 
-    private static JsonReader reader = new JsonReader();
+    private static final JsonReader reader = new JsonReader();
 
     public static boolean onlineMode = true;
 

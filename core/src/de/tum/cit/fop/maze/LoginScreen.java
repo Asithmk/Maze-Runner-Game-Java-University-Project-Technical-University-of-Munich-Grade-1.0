@@ -23,8 +23,8 @@ import java.util.Locale;
  */
 public class LoginScreen implements Screen {
 
-    private Stage stage;
-    private Texture backgroundTexturelob;
+    private final Stage stage;
+    private final Texture backgroundTexturelob;
     private GameScreen gameScreen;
 
     private TextField emailField;

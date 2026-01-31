@@ -39,10 +39,10 @@ import de.tum.cit.fop.maze.progression.SkillTreeScreen;
  */
 public class Lobby implements Screen {
 
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
-    private Texture backgroundTexturelob;
+    private final Texture backgroundTexturelob;
     private GameScreen gameScreen;
 
     /**

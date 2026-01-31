@@ -19,7 +19,7 @@ public class SkillTree {
     /**
      * Mapping of skill names to their current levels.
      */
-    private HashMap<String, Integer> skills;
+    private final HashMap<String, Integer> skills;
 
     /**
      * Initializes the skill tree with all skills set to level zero.

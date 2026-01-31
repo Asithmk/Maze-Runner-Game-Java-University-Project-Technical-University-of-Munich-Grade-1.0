@@ -34,11 +34,11 @@ import de.tum.cit.fop.maze.helpers.KeyBindings;
  * to avoid excessive disk writes.
  */
 public class SettingsScreen implements Screen {
-    private MazeRunnerGame game;
+    private final MazeRunnerGame game;
     private Stage stage;
     private Skin volumeskin;
     private Skin skin;
-    private Lobby lobby;
+    private final Lobby lobby;
 
     /**
      * Indicates which key binding is currently waiting for user input.

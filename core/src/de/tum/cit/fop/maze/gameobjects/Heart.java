@@ -78,8 +78,7 @@ public class Heart extends StaticGameObject implements Touchable {
 
     @Override
     public void touch(DynamicGameObject toucher) {
-        if (toucher instanceof Player) {
-            Player p = (Player) toucher;
+        if (toucher instanceof Player p) {
             if (p.getHealth() < p.getMaxHealth()) {
                 heartSound.play(FieldManager.game.soundVolume);
                 p.setHealth(Math.min(p.getMaxHealth(), p.getHealth() + HEAL_AMOUNT));
