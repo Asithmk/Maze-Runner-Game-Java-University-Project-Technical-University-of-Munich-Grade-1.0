@@ -5,24 +5,64 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
 import de.tum.cit.fop.maze.helpers.FieldManager;
 
+/**
+ * Manages the persistent progression state of the player.
+ * <p>
+ * This includes experience points, level progression, skill points,
+ * collected essence, skill upgrades, and booster configurations.
+ * </p>
+ * <p>
+ * Player progression is saved locally to disk and automatically
+ * reloaded when the game starts.
+ * </p>
+ */
 public class PlayerProgression {
 
     private int level = 1;
     private int xp = 0;
     private int skillPoints = 50;
     private int essence = 0;
+
+    /**
+     * Serialized booster upgrade data.
+     */
     private int[][] boosterArray;
+
+    /**
+     * Serialized booster selection data.
+     */
     private int[] boosterSelArray;
 
     private final SkillTree skillTree = new SkillTree();
+
+    /**
+     * File used to store player progression data.
+     */
     private static final String SAVE_FILE = "player_progress.json";
 
+    /**
+     * Creates a new progression instance with default values.
+     */
     public PlayerProgression() {}
 
+    /**
+     * Returns the number of available skill points.
+     *
+     * @return current skill point count
+     */
     public int getSkillPoints() {
         return skillPoints;
     }
 
+    /**
+     * Adds experience points and handles level-ups.
+     * <p>
+     * Each level-up grants additional skill points.
+     * Progress is saved automatically after updating.
+     * </p>
+     *
+     * @param amount amount of XP to add
+     */
     public void addXP(int amount) {
         Gdx.app.log("PlayerProgress","Adding XP: "+amount);
         xp += amount;
@@ -49,6 +89,16 @@ public class PlayerProgression {
         return (level*(level+1)/2)*10;
     }
 
+    /**
+     * Purchases and applies a skill upgrade.
+     * <p>
+     * If insufficient skill points are available,
+     * the upgrade is not applied.
+     * </p>
+     *
+     * @param type skill type to upgrade
+     * @param cost skill point cost
+     */
     public void buyUpgrade(SkillType type, int cost) {
         if (skillPoints < cost){
             return;
@@ -59,7 +109,13 @@ public class PlayerProgression {
     }
 
 
-
+    /**
+     * Saves the entire player progression to disk.
+     * <p>
+     * Booster configurations are collected from the game state
+     * before serialization.
+     * </p>
+     */
     public void save(){
         Json json = new Json();
         boosterArray = FieldManager.game.getBoosters().toBoosterArray();
@@ -68,6 +124,14 @@ public class PlayerProgression {
         file.writeString(json.prettyPrint(this), false);
     }
 
+    /**
+     * Loads player progression from disk.
+     * <p>
+     * If no save file exists, a new default progression is returned.
+     * </p>
+     *
+     * @return loaded or newly created player progression
+     */
     public static PlayerProgression load(){
         FileHandle file = Gdx.files.local(SAVE_FILE);
         if(!file.exists()){

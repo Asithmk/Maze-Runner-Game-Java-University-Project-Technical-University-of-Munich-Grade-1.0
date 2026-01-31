@@ -19,6 +19,16 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 import java.util.ArrayList;
 
+/**
+ * The {@code LeaderboardScreen} displays the highest ranked player scores
+ * in a visually formatted table.
+ *
+ * <p>This screen retrieves score data from the {@link LeaderboardManager}
+ * and presents it using LibGDX Scene2D UI elements.</p>
+ *
+ * <p>Players can return to the lobby or clear all leaderboard entries
+ * directly from this screen.</p>
+ */
 public class LeaderboardScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
@@ -30,12 +40,21 @@ public class LeaderboardScreen implements Screen {
     private Texture overlayTexture;
     private SpriteBatch batch;
 
+    /**
+     * Creates a new {@code LeaderboardScreen}.
+     *
+     * @param game the main game instance
+     */
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
         this.leaderboard = game.getLeaderboardManager();
         this.lobby = new Lobby(game);
     }
 
+    /**
+     * Initializes the screen, loads textures, prepares the stage,
+     * and builds the leaderboard UI.
+     */
     @Override
     public void show() {
         leaderboard = game.getLeaderboardManager();
@@ -100,6 +119,12 @@ public class LeaderboardScreen implements Screen {
         if (batch != null) batch.dispose();
     }
 
+    /**
+     * Builds and displays the leaderboard table and control buttons.
+     *
+     * <p>The top scores are color-coded based on rank, and buttons are
+     * provided for returning to the lobby or clearing the leaderboard.</p>
+     */
     private void createLeaderboard() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);

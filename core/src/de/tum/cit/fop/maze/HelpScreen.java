@@ -13,7 +13,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 
-
+/**
+ * The {@code HelpScreen} provides in-game documentation and instructions
+ * explaining the game's goal, controls, enemies, and power-ups.
+ *
+ * <p>This screen uses a side-menu layout where the player can switch
+ * between different help topics. The main content area updates dynamically
+ * based on the selected topic.</p>
+ *
+ * <p>The screen can return to any previously active screen, allowing
+ * flexible navigation from different parts of the game.</p>
+ */
 public class HelpScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
@@ -24,6 +34,11 @@ public class HelpScreen implements Screen {
     private Texture backgroundTexture;
     private Image backgroundImage;
 
+    /**
+     * Texts describing main objectives and story of the game,
+     * player movement, combat, defense cameral control, enemies and traps
+     * and power ups, upgrades and progression mechanics
+     */
     private static final String GOAL_TEXT =
             "Thanos must retrieve the Infinity Stones to restore balance to the Universe. However, retrieving the Stones won't be easy. They are lost deep in a dangerous magical Maze filled with traps and evil earthlings called the Avengers. Your job is to help Thanos navigate the Maze safely, retrieve the Infinity Stones and exit the Maze.\n\n" +
             "There are 5 level games where Thanos  is required to retrieve the Gauntlet in Level 1 game and Infinity STones in the Levels 2, 3, 4 and 5.\n\n" +
@@ -43,7 +58,12 @@ public class HelpScreen implements Screen {
             "The strength of the power ups and the duration can be changed based on the loot obtained from the Inventory available in the Lobby. Normal, Uncommon, Rare, Epic and Legendary type of upgrades will be available\n\n" +
             "Based on the players current level the number of power ups able to use will be unlocked in the Inventory. In addition new skills will also be able to purchased from the Skill Tree.";
 
-
+    /**
+     * Creates a new {@code HelpScreen}.
+     *
+     * @param game         the main game instance
+     * @param returnScreen the screen to return to when the back button is pressed
+     */
     public HelpScreen(MazeRunnerGame game, Screen returnScreen) {
         this.game = game;
         this.returnScreen = returnScreen;
@@ -51,6 +71,13 @@ public class HelpScreen implements Screen {
         createHelpScreen();
     }
 
+    /**
+     * Builds the UI layout for the help screen.
+     *
+     * <p>This method initializes the stage, background visuals, side menu,
+     * content area, and navigation buttons. It also assigns listeners to
+     * update the displayed help text dynamically.</p>
+     */
     private void createHelpScreen() {
         stage = new Stage();
         skin = lobby.getSkin();
@@ -154,6 +181,9 @@ public class HelpScreen implements Screen {
         stage.addActor(table);
     }
 
+    /**
+     * Sets this screen as the active input processor.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);

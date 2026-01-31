@@ -1,6 +1,6 @@
 # Infinity Hunt
   
-A 2D maze-based action game with LibGDX, featuring procedurally generated Mazes, enemies, power-ups, player progression, skills, lootboxes, achievements, and leaderboard.
+A 2D maze-based action game with LibGDX, featuring procedurally generated Mazes, enemies, power-ups, player progression, skills, toolboxes, achievements, and leaderboard.
 
 ## Storyline 
 

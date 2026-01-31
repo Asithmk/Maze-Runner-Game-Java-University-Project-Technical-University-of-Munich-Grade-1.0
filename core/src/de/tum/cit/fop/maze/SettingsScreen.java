@@ -17,12 +17,33 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import de.tum.cit.fop.maze.helpers.FieldManager;
 import de.tum.cit.fop.maze.helpers.KeyBindings;
 
+/**
+ * The {@code SettingsScreen} represents the settings menu of the game.
+ * <p>
+ * It allows the player to:
+ * <ul>
+ *     <li>Adjust music and sound volume</li>
+ *     <li>Rebind movement, utility, and combat keys</li>
+ *     <li>Return to the lobby</li>
+ * </ul>
+ *
+ * The screen uses LibGDX Scene2D UI elements such as {@link Stage},
+ * {@link Table}, {@link ScrollPane}, {@link Slider}, and {@link TextButton}.
+ * <p>
+ * Changes to key bindings and volume are saved automatically with a short delay
+ * to avoid excessive disk writes.
+ */
 public class SettingsScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
     private Skin volumeskin;
     private Skin skin;
     private Lobby lobby;
+
+    /**
+     * Indicates which key binding is currently waiting for user input.
+     * If {@code null}, no rebinding is in progress.
+     */
     private KeyBindings.KeyBind waitingForKey = null;
     private ScrollPane scrollPane;
 
@@ -31,10 +52,20 @@ public class SettingsScreen implements Screen {
 
     private Table mainTable;
 
+    /**
+     * Timer used to delay saving settings.
+     * This prevents saving on every small slider movement.
+     */
     private float saveTimer = 0f;
+
+    /** Whether there are unsaved changes that still need to be written. */
     private boolean needsSave = false;
 
-
+    /**
+     * Creates a new settings screen.
+     *
+     * @param game the main game instance
+     */
     public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
@@ -87,6 +118,11 @@ public class SettingsScreen implements Screen {
         Label attackKeysLabel = new Label("Attack keys", new Label.LabelStyle(font, Color.WHITE));
         attackKeysLabel.setFontScale(1.5f);
 
+        /**
+         * Each button below represents a key binding.
+         * Clicking a button sets {@code waitingForKey} and waits
+         * for the next key press in {@link #render(float)}.
+         */
         TextButton upButton = new TextButton("UP - " + KeyBindings.getAssignedName((KeyBindings.KeyBind.UP)), skin);
         upButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -215,6 +251,10 @@ public class SettingsScreen implements Screen {
             }
         });
 
+        /**
+         * Button that returns the player to the lobby.
+         * Ensures pending settings are saved before leaving.
+         */
         TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -227,7 +267,9 @@ public class SettingsScreen implements Screen {
             }
         });
 
-
+        /**
+         * Slider skin and style for volume controls
+         */
         volumeskin = new Skin();
         Pixmap sliderPix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         sliderPix.setColor(Color.ORANGE);
@@ -245,6 +287,9 @@ public class SettingsScreen implements Screen {
         sliderStyle.background.setMinWidth(10);
         sliderStyle.background.setMinHeight(10);
 
+        /**
+         * Slider controlling music volume.
+         */
         Slider musicSlider = new Slider(0.0f, 1.0f, 0.01f, false, volumeskin);
         musicSlider.setValue(game.musicVolumne);
         musicSlider.addListener(new ChangeListener() {
@@ -257,6 +302,9 @@ public class SettingsScreen implements Screen {
             }
         });
 
+        /**
+         * Slider controlling sound effects volume.
+         */
         Slider soundSlider = new Slider(0.01f, 1.0f, 0.01f, false, volumeskin);
         soundSlider.setValue(FieldManager.game.soundVolume);
         soundSlider.addListener(new ChangeListener() {
@@ -311,11 +359,27 @@ public class SettingsScreen implements Screen {
         mainTable = table;
     }
 
+    /**
+     * Rebuilds the settings UI by clearing the stage and recreating all elements.
+     * Used after key bindings change or the window is resized.
+     */
     private void rebuildSettings() {
         stage.clear();
         show();
     }
 
+    /**
+     * Main render loop.
+     * <p>
+     * Handles:
+     * <ul>
+     *     <li>Delayed saving of settings</li>
+     *     <li>Key rebinding logic</li>
+     *     <li>Rendering the stage</li>
+     * </ul>
+     *
+     * @param delta time elapsed since last frame
+     */
     @Override
     public void render(float delta) {
         if (saveTimer > 0) saveTimer -=delta;
@@ -340,7 +404,12 @@ public class SettingsScreen implements Screen {
         stage.act(delta);
         stage.draw();
     }
-
+    /**
+     * Called when the window is resized.
+     *
+     * @param width new window width
+     * @param height new window height
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);

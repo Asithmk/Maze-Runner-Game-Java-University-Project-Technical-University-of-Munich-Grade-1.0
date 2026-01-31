@@ -18,11 +18,29 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import java.util.ArrayList;
 
+/**
+ * The {@code MapSelection} screen allows the player to choose which level or
+ * game mode to play.
+ *
+ * <p>This screen is part of the LibGDX {@link Screen} lifecycle and is shown
+ * after the lobby. It displays a background image, a semi-transparent overlay,
+ * and a vertically arranged menu containing level buttons.</p>
+ *
+ * <p>Each button starts a specific map file or navigates to another screen
+ * such as Survival Mode or back to the lobby.</p>
+ */
 public class MapSelection implements Screen {
 
     private MazeRunnerGame game;
     private Stage stage;
     private Skin skin;
+
+    /**
+     * A list of available maps.
+     *
+     * <p>This is currently initialized but not dynamically populated,
+     * allowing for future expansion.</p>
+     */
     private ArrayList<String> maps;
     private Lobby lobby;
 
@@ -34,12 +52,23 @@ public class MapSelection implements Screen {
     private Texture overlayTexture;
     private Image overlayImage;
 
+    /**
+     * Creates a new {@code MapSelection} screen.
+     *
+     * @param game the main game instance used for navigation and level loading
+     */
     public MapSelection(MazeRunnerGame game) {
         this.game = game;
         this.maps = new ArrayList<>();
         this.lobby = new Lobby(game);
     }
 
+    /**
+     * Called when this screen becomes the active screen.
+     *
+     * <p>This method initializes the stage, loads textures, sets up
+     * UI elements, and registers input listeners for the buttons.</p>
+     */
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());

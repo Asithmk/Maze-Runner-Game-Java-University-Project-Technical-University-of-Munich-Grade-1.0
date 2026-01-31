@@ -10,23 +10,71 @@ import de.tum.cit.fop.maze.helpers.FieldManager;
 
 import java.util.Random;
 
+/**
+ * The {@code LightningZone} represents a hazardous area in the game world
+ * that periodically becomes active and damages nearby entities.
+ *
+ * <p>When active, the lightning zone emits a particle effect and plays
+ * a warning sound. Any {@link DynamicGameObject} implementing
+ * {@link Sufferable} that enters the zone’s radius will receive damage
+ * at a fixed cooldown interval.</p>
+ *
+ * <p>The zone alternates between active and inactive states and
+ * relocates to a random position whenever it becomes active again.</p>
+ */
 public class LightningZone {
 
+    /**
+     * Amount of damage dealt to an affected object per hit.
+     */
     private static final int DAMAGE = 5;
+
+    /**
+     * Minimum time interval between consecutive damage applications.
+     */
     private static final float DAMAGE_COOLDOWN = 0.5f;
+
+    /**
+     * Duration in seconds for which the lightning zone remains active.
+     */
     private static final float ACTIVE_TIME = 12f;
+
+    /**
+     * Duration in seconds for which the lightning zone remains inactive
+     * before relocating and activating again.
+     */
     private static final float INACTIVE_TIME = 7f;
+
+    /**
+     * Radius of effect of the lightning zone measured in tile units.
+     */
     private static final float RADIUS_TILES = 2.5f;
     private ParticleEffect smog;
 
     private final GameScreen gameScreen;
     private final Random random = new Random();
     private Vector2 center;
+
+    /**
+     * Timer used to control damage cooldown between hits.
+     */
     private float damageTimer = 0f;
+
+    /**
+     * Timer used to control transitions between active and inactive states.
+     */
     private float stateTimer = 0f;
     private boolean active = false;
     private Sound warningSound;
 
+    /**
+     * Creates a new {@code LightningZone} instance.
+     *
+     * <p>The particle effect and sound resources are loaded, and the
+     * lightning zone is placed at a random initial location.</p>
+     *
+     * @param gameScreen the game screen in which this lightning zone exists
+     */
     public LightningZone(GameScreen gameScreen) {
 
         this.gameScreen = gameScreen;
@@ -37,7 +85,7 @@ public class LightningZone {
             warningSound = Gdx.audio.newSound(Gdx.files.internal("lightning and thunder sound effect.mp3"));
         } catch (Exception e) {
             Gdx.app.error("LightningZone", "Sound file redzone.wav not found!", e);
-            warningSound = null; // Prevent crash if missing
+            warningSound = null;
         }
     }
 
@@ -51,7 +99,14 @@ public class LightningZone {
         if (warningSound != null) warningSound.stop();
     }
 
-
+    /**
+     * Updates the internal state of the lightning zone.
+     *
+     * <p>This method controls activation timing, damage cooldowns,
+     * particle animation updates, and sound playback.</p>
+     *
+     * @param delta time elapsed since the last frame in seconds
+     */
     public void tick(float delta) {
         stateTimer += delta;
         damageTimer -= delta;
@@ -73,6 +128,15 @@ public class LightningZone {
         }
     }
 
+    /**
+     * Applies damage to a game object if it is within the lightning zone.
+     *
+     * <p>Damage is only applied if the zone is active, the object is
+     * capable of receiving damage, and the damage cooldown has expired.</p>
+     *
+     * @param obj   the dynamic game object being evaluated
+     * @param delta time elapsed since the last frame
+     */
     public void affect(DynamicGameObject obj, float delta) {
         if(!active || !(obj instanceof Sufferable)){
             return;
@@ -89,6 +153,13 @@ public class LightningZone {
         }
     }
 
+    /**
+     * Renders the lightning zone particle effect.
+     *
+     * <p>The effect is only drawn while the zone is active.</p>
+     *
+     * @param batch the {@link SpriteBatch} used for rendering
+     */
     public void draw(SpriteBatch batch) {
         if(!active){
             return;
@@ -98,6 +169,12 @@ public class LightningZone {
         batch.setColor(1f, 1f, 1f, 1f);
     }
 
+    /**
+     * Relocates the lightning zone to a random position within the game map.
+     *
+     * <p>The particle effect position is updated to match the new location
+     * in world coordinates.</p>
+     */
     private void relocate(){
         int maxX = gameScreen.maxX;
         int maxY = gameScreen.maxY;

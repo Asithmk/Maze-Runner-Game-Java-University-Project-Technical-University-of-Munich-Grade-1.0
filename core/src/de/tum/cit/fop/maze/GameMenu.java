@@ -15,6 +15,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
+/**
+ * In-game pause menu displayed on top of the active game screen.
+ * <p>
+ * Provides options to resume the game, restart, access maps, lobby,
+ * settings, or help screens. Supports ESC key for quick resume.
+ * </p>
+ */
 public class GameMenu implements Screen {
     private final MazeRunnerGame game;
     private final GameScreen gameScreen;
@@ -22,19 +29,22 @@ public class GameMenu implements Screen {
     private Skin skin;
     private Texture blankTexture;
     private SpriteBatch batch;
+    private Lobby lobby;
 
+    /**
+     * Constructs a GameMenu overlay for the given game screen.
+     *
+     * @param game       main game instance
+     * @param gameScreen current game screen being paused
+     */
     public GameMenu(MazeRunnerGame game, GameScreen gameScreen) {
         this.game = game;
         this.gameScreen = gameScreen;
-        initializeSkin();
+        this.lobby = new Lobby(game);
         createBlankTexture();
         batch = new SpriteBatch();
     }
 
-    private Skin initializeSkin() {
-        skin = game.getButtonSkin();
-        return skin;
-    }
 
     /** Create a 1x1 white pixel texture for overlay */
     private void createBlankTexture() {
@@ -45,9 +55,13 @@ public class GameMenu implements Screen {
         pixmap.dispose();
     }
 
+    /**
+     * Initializes UI buttons, layout, and input handling for the pause menu.
+     */
     @Override
     public void show() {
         stage = new Stage();
+        skin = lobby.getSkin();
         Gdx.input.setInputProcessor(stage);
 
         Table table = new Table();

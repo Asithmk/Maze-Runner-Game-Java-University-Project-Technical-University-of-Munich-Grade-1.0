@@ -13,12 +13,25 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * Screen displayed when the player dies and fails the current game session.
+ * <p>
+ * The Game Over screen shows the player's survival time and final score,
+ * a thematic message describing failure, and provides options to retry,
+ * return to the lobby, or select another map. In endless mode, the player
+ * can submit their score to the leaderboard.
+ * </p>
+ */
 public class GameOverScreen implements Screen {
 
     private final MazeRunnerGame game;
     private final int survivalTime;
     private final int score;
     private Lobby lobby;
+
+    /**
+     * Indicates if the game was played in endless mode.
+     */
     private final boolean isEndlessMode;
 
     private Stage stage;
@@ -29,6 +42,14 @@ public class GameOverScreen implements Screen {
     private Texture overlayTexture;
     private Image overlayImage;
 
+    /**
+     * Constructs a new Game Over screen with the results of the completed game.
+     *
+     * @param game          main game instance
+     * @param gameScreen    the finished game screen
+     * @param isEndlessMode true if the game was played in endless mode
+     * @param score         final score to display
+     */
     public GameOverScreen(MazeRunnerGame game, GameScreen gameScreen, boolean isEndlessMode, int score) {
         this.game = game;
         this.survivalTime = (int) gameScreen.getCurrentTime();
@@ -37,6 +58,14 @@ public class GameOverScreen implements Screen {
         this.isEndlessMode = isEndlessMode;
     }
 
+    /**
+     * Initializes the UI elements, background visuals, and interactive buttons.
+     * <p>
+     * Constructs a stage containing the Game Over title, subtitle message,
+     * survival time, score, leaderboard input (if in endless mode), and
+     * navigation buttons for retrying, going to lobby, or selecting maps.
+     * </p>
+     */
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -180,6 +209,12 @@ public class GameOverScreen implements Screen {
         overlayTexture.dispose();
     }
 
+    /**
+     * Formats a time value in seconds as MM:SS.
+     *
+     * @param seconds time in seconds
+     * @return formatted time string
+     */
     private String formatTime(long seconds) {
         long minutes = seconds / 60;
         long secs = seconds % 60;
