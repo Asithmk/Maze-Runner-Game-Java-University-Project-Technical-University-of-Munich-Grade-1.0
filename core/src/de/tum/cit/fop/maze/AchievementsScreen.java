@@ -137,7 +137,7 @@ public class AchievementsScreen implements Screen {
         Label.LabelStyle titleStyle = new Label.LabelStyle();
         titleStyle.font = titleFont;
 
-        Label title = new Label("HALL OF FAME", titleStyle);
+        Label title = new Label("HALL OF FAME", game.getSkin(), "title");
         root.add(title).padTop(40).padBottom(30).row();
 
         listTable.clear();
