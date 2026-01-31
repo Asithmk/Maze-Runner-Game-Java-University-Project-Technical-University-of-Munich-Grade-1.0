@@ -57,6 +57,15 @@ public class Main {
         return null;
     }
 
+    public User findMailInPendingUsers(String mail) {
+        for (User u :newPendingUsers.values()) {
+            if (u.getEmail().equals(mail)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
     /**
      * Search in registered users for a username
      * @param name: Name to look for
@@ -114,7 +123,7 @@ public class Main {
                     RegisterResponsePackage response = new RegisterResponsePackage(register.getId());
                     if (!emailMatcher.matches()) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_MAIL);
-                    } else if (findUserWithMail(email) != null) {
+                    } else if (findUserWithMail(email) != null || findMailInPendingUsers(email) != null) {
                         response.setState(RegisterResponsePackage.RegisterState.ALREADY_REGISTERED);
                     }else if (register.getPassword().length() < 6) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_PASSWORD);
@@ -275,10 +284,10 @@ public class Main {
             } catch (SocketTimeoutException ignored) {
                 if (!validationQueue.isEmpty()) {
                     try {
-                        FileWriter fW = new FileWriter(validationOutput);
+                        FileWriter fW = new FileWriter(validationOutput,true);
                         while (!validationQueue.isEmpty()) {
                             String line = validationQueue.poll();
-                            fW.append(line);
+                            fW.append(line+"\n");
                         }
                         fW.close();
                     } catch (IOException e) {
