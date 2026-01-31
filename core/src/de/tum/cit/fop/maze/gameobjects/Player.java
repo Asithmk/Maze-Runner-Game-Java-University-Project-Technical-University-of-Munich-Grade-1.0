@@ -480,7 +480,8 @@ if (!active) {
         Gdx.app.log("POWER", "Reality Stone: Player is now invincible!");
     }
     public void snapTo(int x, int y) {
-        this.partialDistanceWalked = 0f;         this.setIntX(x);
+        this.partialDistanceWalked = 0f;
+        this.setIntX(x);
         this.setIntY(y);
 
     }

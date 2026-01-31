@@ -1277,7 +1277,7 @@ private static Texture backgroundback;
     public boolean isTimeFrozen() {
         return freezer > 0;
     }
-    public void handleKeyPower(KeyType type) {
+    public void handleKeyPower(KeyType type) { // ToDO: Fix or take out
         switch (type) {
             case Gauntlet:
             case Green:
