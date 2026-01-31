@@ -8,7 +8,9 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -26,6 +28,11 @@ public class LevelPreviewScreen implements Screen {
     private Texture corvTexture, whitePixel;
     private Texture backgroundTexture, overlayTexture;
     private Image backgroundImage;
+    private Image corvImage;
+    private Label dialogueLabel;
+    private String fullDialogueText;
+    private float typewriterTime;
+    private int displayedChars;
 
     public LevelPreviewScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -42,7 +49,7 @@ public class LevelPreviewScreen implements Screen {
         stage.addActor(backgroundImage);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(0, 0, 0, 0.45f); // 45% darkness
+        pixmap.setColor(0, 0, 0, 0.45f);
         pixmap.fill();
         overlayTexture = new Texture(pixmap);
         pixmap.dispose();
@@ -74,7 +81,8 @@ public class LevelPreviewScreen implements Screen {
         rootTable.center();
 
         Label.LabelStyle bubbleStyle = new Label.LabelStyle(new BitmapFont(), Color.BLACK);
-        Label dialogueLabel = new Label(getLevelDescription(), bubbleStyle);
+        fullDialogueText = getLevelDescription();
+        dialogueLabel = new Label("", bubbleStyle);
         dialogueLabel.setWrap(true);
         dialogueLabel.setAlignment(Align.center);
         dialogueLabel.setFontScale(1.5f);
@@ -88,7 +96,7 @@ public class LevelPreviewScreen implements Screen {
         tail.setOrigin(Align.center);
         tail.setRotation(45);
 
-        Image corvImage = new Image(corvTexture);
+        corvImage = new Image(corvTexture);
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(new BitmapFont(), Color.GOLD);
         Label title = new Label("MISSION: " + levelName.toUpperCase(), titleStyle);
@@ -97,7 +105,7 @@ public class LevelPreviewScreen implements Screen {
         rootTable.add(title).right().padRight(40).padBottom(20).row();
         rootTable.add(bubble).right().padRight(20).row();
         rootTable.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
-        rootTable.add(corvImage).size(400, 400).right().padRight(10).padBottom(10);
+        rootTable.add(corvImage).size(600, 600).right().padRight(10).padBottom(10);
 
         Image overlay = new Image(overlayTexture);
         overlay.setFillParent(true);
@@ -111,6 +119,18 @@ public class LevelPreviewScreen implements Screen {
         topTable.setFillParent(true);
         topTable.top().left().add(prompt).pad(20).size(50f);
         stage.addActor(topTable);
+
+
+        typewriterTime = 0;
+        displayedChars = 0;
+
+        // Start slow shaking of Corvus
+        corvImage.addAction(Actions.forever(
+                Actions.sequence(
+                        Actions.moveBy(15, 0, 1f),
+                        Actions.moveBy(-10, 0, 1f)
+                )
+        ));
     }
 
     private String getLevelDescription() {
@@ -129,6 +149,16 @@ public class LevelPreviewScreen implements Screen {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             game.goToGame();
+        }
+
+        // Typewriter effect
+        if (displayedChars < fullDialogueText.length()) {
+            typewriterTime += delta * 20; // characters per second
+            int charsToShow = Math.min(fullDialogueText.length(), (int) typewriterTime);
+            if (charsToShow > displayedChars) {
+                dialogueLabel.setText(fullDialogueText.substring(0, charsToShow));
+                displayedChars = charsToShow;
+            }
         }
 
         stage.act(delta);
