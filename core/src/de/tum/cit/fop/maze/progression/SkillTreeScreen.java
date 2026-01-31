@@ -15,6 +15,14 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.Lobby;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The {@code SkillTreeScreen} class displays the player's skill tree
+ * and manages skill unlocking.
+ * <p>
+ * Shows available skill points, visual skill nodes, prerequisites, and
+ * tooltips. Handles hover detection for displaying tooltips and click
+ * interactions for purchasing upgrades.
+ */
 public class SkillTreeScreen implements Screen {
 
     private final MazeRunnerGame game;
@@ -22,6 +30,7 @@ public class SkillTreeScreen implements Screen {
     private final VisualSkillTree tree;
     private final PlayerProgression progression;
     private final ShapeRenderer shapeRenderer;
+
     private Label pointsLabel;
     private Table tooltip;
     private Label tipLabel;
@@ -30,6 +39,11 @@ public class SkillTreeScreen implements Screen {
     private Texture overlayTexture;
     private SpriteBatch batch;
 
+    /**
+     * Constructs a new {@code SkillTreeScreen}.
+     *
+     * @param game the main game instance
+     */
     public SkillTreeScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new ScreenViewport());
@@ -38,6 +52,10 @@ public class SkillTreeScreen implements Screen {
         this.shapeRenderer = new ShapeRenderer();
     }
 
+    /**
+     * Sets up the UI elements for the skill tree, including background,
+     * overlay, skill nodes, tooltip, and back button.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
@@ -54,7 +72,6 @@ public class SkillTreeScreen implements Screen {
         pixmap.fill();
         overlayTexture = new Texture(pixmap);
         pixmap.dispose();
-
         Image overlayImage = new Image(overlayTexture);
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
@@ -62,26 +79,22 @@ public class SkillTreeScreen implements Screen {
         Table main = new Table();
         main.setFillParent(true);
 
-
         pointsLabel = new Label("Skill Points: " + progression.getSkillPoints(), game.getSkin());
         pointsLabel.setFontScale(1.2f);
         main.top().add(pointsLabel).pad(20).row();
-
 
         ScrollPane scrollPane = new ScrollPane(new Table());
         Table content = (Table) scrollPane.getActor();
         content.top();
         main.add(scrollPane).expand().fill().row();
 
-
         tooltip = new Table();
         tooltip.setVisible(false);
         tipLabel = new Label("", game.getSkin());
         tooltip.add(tipLabel);
         tooltip.setFillParent(true);
-        tooltip.bottom().padBottom(100); // tooltip slightly above bottom
+        tooltip.bottom().padBottom(100);
         stage.addActor(tooltip);
-
 
         for (SkillTreeNode node : tree.getNodes()) {
             SkillTreeNodeActor actor = new SkillTreeNodeActor(node);
@@ -89,7 +102,6 @@ public class SkillTreeScreen implements Screen {
             actor.setHeight(128);
             stage.addActor(actor);
         }
-
 
         TextButton back = new TextButton("Back", game.getButtonSkin());
         back.addListener(new ClickListener() {
@@ -99,14 +111,30 @@ public class SkillTreeScreen implements Screen {
             }
         });
         main.add(back).bottom().center().padBottom(20);
-
         stage.addActor(main);
     }
 
+    /**
+     * Computes the squared distance between two points.
+     * <p>
+     * Used for detecting if the cursor is near a skill node.
+     *
+     * @param x1 first point x-coordinate
+     * @param y1 first point y-coordinate
+     * @param x2 second point x-coordinate
+     * @param y2 second point y-coordinate
+     * @return the squared distance between the two points
+     */
     public static float distanceSq(float x1, float y1, float x2, float y2) {
-        return (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2);
+        return (x1 - x2)*(x1 - x2) + (y1 - y2)*(y1 - y2);
     }
 
+    /**
+     * Updates and renders the skill tree, handles hover detection for
+     * tooltips, and processes mouse clicks for unlocking skills.
+     *
+     * @param delta time in seconds since the last frame
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
@@ -123,11 +151,12 @@ public class SkillTreeScreen implements Screen {
         shapeRenderer.setColor(1, 1, 1, 1);
 
         boolean toolTipVisible = false;
+
         for (SkillTreeNode node : tree.getNodes()) {
-            if (distanceSq(node.getPosition().x + Gdx.graphics.getWidth() / 2f,
-                    node.getPosition().y,
-                    cursorX,
-                    cursorY) < 64 * 64) {
+            float nodeX = node.getPosition().x + Gdx.graphics.getWidth() / 2f;
+            float nodeY = node.getPosition().y;
+
+            if (distanceSq(nodeX, nodeY, cursorX, cursorY) < 64 * 64) {
                 toolTipVisible = true;
                 tipLabel.setText(node.getDescription() + " Cost: " + node.getCost());
 
@@ -151,25 +180,35 @@ public class SkillTreeScreen implements Screen {
 
         tooltip.setVisible(toolTipVisible);
         shapeRenderer.end();
-
     }
 
+    /**
+     * Updates the viewport when the window size changes.
+     *
+     * @param width new window width
+     * @param height new window height
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void pause() { }
+    @Override public void pause() { }
 
-    @Override
-    public void resume() { }
+    @Override public void resume() { }
 
+    /**
+     * Called when the skill tree screen is no longer active.
+     * Clears the input processor.
+     */
     @Override
     public void hide() {
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * Disposes all resources used by the skill tree screen.
+     */
     @Override
     public void dispose() {
         stage.dispose();

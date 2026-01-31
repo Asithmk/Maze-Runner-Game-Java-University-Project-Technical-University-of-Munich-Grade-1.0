@@ -8,16 +8,41 @@ import de.tum.cit.fop.maze.helpers.FieldManager;
 
 import java.util.*;
 
+/**
+ * Represents the visual and structural layout of the player's skill tree.
+ * <p>
+ * This class:
+ * <ul>
+ *     <li>Loads skill nodes and their properties from a JSON file.</li>
+ *     <li>Tracks prerequisites and unlock states for each node.</li>
+ *     <li>Automatically calculates node positions for visual rendering.</li>
+ *     <li>Provides access to the list of skill nodes.</li>
+ * </ul>
+ *
+ * Each {@link SkillTreeNode} contains its type, description, cost, prerequisites,
+ * and unlock state. The auto-layout algorithm arranges nodes in levels based
+ * on prerequisites, positioning them horizontally and vertically for display.
+ */
 public class VisualSkillTree {
 
     private final List<SkillTreeNode> nodes = new ArrayList<>();
     private final Map<String, SkillTreeNode> nodeMap = new HashMap<>();
 
+    /**
+     * Constructs a new {@code VisualSkillTree}, loading nodes from the JSON
+     * configuration and calculating their visual layout.
+     */
     public VisualSkillTree() {
         loadFromJson();
         autoLayout();
     }
 
+    /**
+     * Loads skill nodes and their prerequisites from {@code skill_tree.json}.
+     * <p>
+     * Each node is initialized with its type, description, cost, and unlock state
+     * based on the player's progression.
+     */
     private void loadFromJson() {
         JsonReader reader = new JsonReader();
         JsonValue root = reader.parse(Gdx.files.internal("skill_tree.json"));
@@ -30,7 +55,6 @@ public class VisualSkillTree {
                     nodeJson.getInt("cost")
             );
 
-            // Unlock based on player progression
             node.setUnlocked(FieldManager.game.getPlayerProgression()
                     .getSkillTree().getLevel(node.getType()) >= 1);
 
@@ -49,6 +73,12 @@ public class VisualSkillTree {
         }
     }
 
+    /**
+     * Automatically calculates the positions of each skill node for visual display.
+     * <p>
+     * Nodes are grouped by depth level based on prerequisites, then spaced evenly
+     * horizontally with fixed vertical spacing between levels.
+     */
     private void autoLayout() {
         Map<Integer, List<SkillTreeNode>> levels = new HashMap<>();
         for (SkillTreeNode node : nodes) {
@@ -71,6 +101,15 @@ public class VisualSkillTree {
         }
     }
 
+    /**
+     * Recursively calculates the depth of a node in the skill tree.
+     * <p>
+     * Depth is defined as the maximum number of prerequisite levels from
+     * this node to a root node.
+     *
+     * @param node the skill tree node
+     * @return the depth of the node
+     */
     private int getDepth(SkillTreeNode node) {
         if (node.getPrerequisites().isEmpty()) return 0;
         int max = 0;
@@ -81,6 +120,11 @@ public class VisualSkillTree {
         return max;
     }
 
+    /**
+     * Returns the list of all skill tree nodes in this visual tree.
+     *
+     * @return list of {@link SkillTreeNode} objects
+     */
     public List<SkillTreeNode> getNodes() {
         return nodes;
     }

@@ -17,6 +17,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * The {@code SurvivalModePreview} class displays a narrative introduction
+ * before the player enters Survival Mode.
+ * <p>
+ * It features dialogue between Thanos and Ebony Maw, using typewriter-style
+ * text animation, character scaling, and dialogue bubbles. The player can
+ * navigate dialogues using LEFT/RIGHT keys or skip the preview with SPACE.
+ */
 public class SurvivalModePreview implements Screen {
 
     private final MazeRunnerGame game;
@@ -39,6 +47,13 @@ public class SurvivalModePreview implements Screen {
 
     private BitmapFont font;
 
+    /**
+     * Constructs a new Survival Mode preview screen.
+     * <p>
+     * Loads assets, sets up dialogue lines, and initializes the UI.
+     *
+     * @param game the main game instance
+     */
     public SurvivalModePreview(MazeRunnerGame game) {
         this.game = game;
         stage = new Stage(new ScreenViewport());
@@ -49,6 +64,10 @@ public class SurvivalModePreview implements Screen {
         setupUI();
     }
 
+    /**
+     * Loads textures and font used for the preview, including background,
+     * characters, and dialogue bubble textures.
+     */
     private void loadAssets() {
         backgroundTexture = new Texture("NewBack_.png");
         thanosTexture = new Texture("thanos.png");
@@ -63,6 +82,9 @@ public class SurvivalModePreview implements Screen {
         font = new BitmapFont();
     }
 
+    /**
+     * Defines the sequence of dialogues between Thanos and Ebony Maw.
+     */
     private void setupDialogues() {
         dialogues = new DialogueLine[]{
                 new DialogueLine("Ebony", "Master, I see your vision is coming true. The humans have gathered all the stones."),
@@ -78,14 +100,15 @@ public class SurvivalModePreview implements Screen {
         };
     }
 
-
+    /**
+     * Initializes the user interface, including the background, overlay,
+     * character images, dialogue bubbles, and help text.
+     */
     private void setupUI() {
-        // Background
         Image bg = new Image(backgroundTexture);
         bg.setFillParent(true);
         stage.addActor(bg);
 
-        // Overlay
         Pixmap pix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pix.setColor(0, 0, 0, 0.45f);
         pix.fill();
@@ -95,7 +118,6 @@ public class SurvivalModePreview implements Screen {
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
 
-        // Characters
         ebonyImage = new Image(ebonyTexture);
         ebonyImage.setSize(500, 650);
         ebonyImage.setPosition(100, 30);
@@ -106,7 +128,6 @@ public class SurvivalModePreview implements Screen {
         thanosImage.setPosition(1200, 40);
         stage.addActor(thanosImage);
 
-        // Bubbles
         ebonyLabel = new Label("", new Label.LabelStyle(font, Color.BLACK));
         ebonyLabel.setWrap(true);
         ebonyLabel.setFontScale(1.8f);
@@ -127,7 +148,6 @@ public class SurvivalModePreview implements Screen {
         thanosBubble.pack();
         stage.addActor(thanosBubble);
 
-        // Help text
         Label help = new Label(
                 "LEFT = Previous | RIGHT = Next | SPACE = Skip",
                 new Label.LabelStyle(font, Color.WHITE)
@@ -140,6 +160,9 @@ public class SurvivalModePreview implements Screen {
         startDialogue();
     }
 
+    /**
+     * Starts or resets the dialogue typewriter animation.
+     */
     private void startDialogue() {
         visibleChars = 0;
         typeTimer = 0f;
@@ -147,6 +170,10 @@ public class SurvivalModePreview implements Screen {
         updateDialogueVisuals();
     }
 
+    /**
+     * Updates the visible dialogue bubble, character scaling, and colors
+     * depending on the current speaker.
+     */
     private void updateDialogueVisuals() {
         DialogueLine d = dialogues[currentDialogueIndex];
 
@@ -183,6 +210,12 @@ public class SurvivalModePreview implements Screen {
         }
     }
 
+    /**
+     * Renders the survival mode preview, updates the typewriter animation,
+     * and handles input for skipping or navigating dialogues.
+     *
+     * @param delta time in seconds since last frame
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -219,7 +252,6 @@ public class SurvivalModePreview implements Screen {
             );
         }
 
-        // Input for skip/next/previous
         if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
             if (typing) {
                 visibleChars = fullText.length();
@@ -228,7 +260,7 @@ public class SurvivalModePreview implements Screen {
                 currentDialogueIndex++;
                 startDialogue();
             } else {
-                game.startEndlessMode(); // Start Survival Mode after dialogue
+                game.startEndlessMode();
             }
         }
 
@@ -242,7 +274,7 @@ public class SurvivalModePreview implements Screen {
                 visibleChars = fullText.length();
                 typing = false;
             } else {
-                game.startEndlessMode(); // Start Survival Mode
+                game.startEndlessMode();
             }
         }
 
@@ -256,6 +288,9 @@ public class SurvivalModePreview implements Screen {
     @Override public void pause() {}
     @Override public void resume() {}
 
+    /**
+     * Disposes all assets used in the survival mode preview.
+     */
     @Override
     public void dispose() {
         stage.dispose();
@@ -266,6 +301,9 @@ public class SurvivalModePreview implements Screen {
         font.dispose();
     }
 
+    /**
+     * Represents a single dialogue line with a speaker and text.
+     */
     private static class DialogueLine {
         String speaker, text;
         DialogueLine(String speaker, String text) { this.speaker = speaker; this.text = text; }

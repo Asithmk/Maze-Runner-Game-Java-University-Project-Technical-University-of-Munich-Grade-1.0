@@ -19,8 +19,14 @@ import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 
-
-
+/**
+ * The {@code MenuScreen} class represents the main menu of the game.
+ * <p>
+ * It introduces the game through a short animated story sequence,
+ * including fade-in effects, a typewriter-style text animation,
+ * and interactive UI elements. The player can skip the intro or
+ * proceed to the lobby once the animation finishes.
+ */
 public class MenuScreen implements Screen {
 
     private final float NORMAL_TYPE_SPEED = 0.03f;
@@ -52,6 +58,12 @@ public class MenuScreen implements Screen {
     private final String FINAL_LINE =
             "The path is dangerous! The stakes are absolute!";
 
+    /**
+     * Creates a new {@code MenuScreen} and initializes all visual
+     * elements, animations, and UI components.
+     *
+     * @param game the main game instance
+     */
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
@@ -61,7 +73,6 @@ public class MenuScreen implements Screen {
         float virtualHeight = 1080;
 
         stage = new Stage(new StretchViewport(virtualWidth, virtualHeight), game.getSpriteBatch());
-
 
         backgroundTexture = new Texture(Gdx.files.internal("NewBack_.png"));
         background = new Image(backgroundTexture);
@@ -84,7 +95,6 @@ public class MenuScreen implements Screen {
         storyLabel.getColor().a = 0f;
         stage.addActor(storyLabel);
 
-
         startButton = new TextButton("Begin the Hunt", skin);
         startButton.setSize(250, 60);
         startButton.setPosition(860, 140);
@@ -101,7 +111,6 @@ public class MenuScreen implements Screen {
         skipLabel.setPosition(800, startButton.getY() - 80);
         stage.addActor(skipLabel);
 
-
         finalLineLabel = new Label(FINAL_LINE, new Label.LabelStyle(skin.getFont("default"), Color.RED));
         finalLineLabel.setFontScale(1.5f);
         finalLineLabel.setWrap(true);
@@ -115,10 +124,15 @@ public class MenuScreen implements Screen {
         finalLineLabel.getColor().a = 0f;
         stage.addActor(finalLineLabel);
 
-
         startIntroAnimation();
     }
 
+    /**
+     * Initializes and returns a {@link Skin} used for UI elements
+     * such as buttons and labels.
+     *
+     * @return the initialized UI skin
+     */
     public Skin initializeSkin() {
         skin = new Skin();
         int width = 200;
@@ -164,6 +178,9 @@ public class MenuScreen implements Screen {
         return skin;
     }
 
+    /**
+     * Starts the introductory animation sequence for the menu screen.
+     */
     private void startIntroAnimation() {
         titleLabel.addAction(Actions.sequence(
                 Actions.fadeIn(2.5f),
@@ -176,6 +193,11 @@ public class MenuScreen implements Screen {
         ));
     }
 
+    /**
+     * Updates the typewriter-style animation of the story text.
+     *
+     * @param delta time in seconds since the last frame
+     */
     private void updateTypewriter(float delta) {
         if (!startTyping) return;
 
@@ -192,6 +214,9 @@ public class MenuScreen implements Screen {
         }
     }
 
+    /**
+     * Displays a brief black flash effect before showing the final line.
+     */
     private void blackFlashAndFinalLine() {
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.BLACK);
@@ -202,7 +227,7 @@ public class MenuScreen implements Screen {
         Image blackFlash = new Image(blackTexture);
         blackFlash.setSize(1920, 1080);
         blackFlash.getColor().a = 0f;
-        blackFlash.setTouchable(Touchable.disabled); // prevent input blocking
+        blackFlash.setTouchable(Touchable.disabled);
         stage.addActor(blackFlash);
 
         blackFlash.addAction(Actions.sequence(
@@ -213,6 +238,9 @@ public class MenuScreen implements Screen {
         ));
     }
 
+    /**
+     * Reveals the final line and enables the start button.
+     */
     private void showFinalLine() {
         finalLineLabel.getColor().a = 1f;
         finalLineLabel.addAction(Actions.forever(Actions.sequence(
@@ -222,12 +250,10 @@ public class MenuScreen implements Screen {
                 Actions.delay(0.8f)
         )));
 
-
         startButton.addAction(Actions.sequence(
                 Actions.delay(0.5f),
                 Actions.fadeIn(2.5f)
         ));
-
 
         if (skipLabel != null && skipLabel.hasParent()) {
             skipLabel.addAction(Actions.sequence(
@@ -238,16 +264,17 @@ public class MenuScreen implements Screen {
         }
     }
 
-
+    /**
+     * Skips the intro animation and immediately displays the final UI state.
+     */
     private void skipIntro() {
-        if(introSkip) return;
+        if (introSkip) return;
         introSkip = true;
 
         startTyping = false;
         charIndex = storyText.length();
         storyLabel.setText(storyText);
         storyLabel.getColor().a = 1f;
-
 
         titleLabel.clearActions();
         titleLabel.getColor().a = 1f;
@@ -265,16 +292,17 @@ public class MenuScreen implements Screen {
         showFinalLine();
     }
 
-
-
-
-
+    /**
+     * Renders the menu screen and processes user input.
+     *
+     * @param delta time in seconds since the last frame
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.SPACE)){
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             skipIntro();
         }
 
@@ -283,18 +311,28 @@ public class MenuScreen implements Screen {
         stage.draw();
     }
 
+    /**
+     * Updates the viewport when the window size changes.
+     *
+     * @param width new window width
+     * @param height new window height
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
-
     }
 
+    /**
+     * Called when this screen becomes the active screen.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
-
     }
 
+    /**
+     * Disposes all resources used by the menu screen.
+     */
     @Override
     public void dispose() {
         stage.dispose();

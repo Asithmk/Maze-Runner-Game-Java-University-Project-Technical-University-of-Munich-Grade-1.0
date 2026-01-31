@@ -8,6 +8,13 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a single node (skill) in a skill tree.
+ * <p>
+ * Each node has a unique ID, a type, description, unlock cost, prerequisites,
+ * and a position in the skill tree UI. It also provides a method to check
+ * whether the node can currently be unlocked.
+ */
 public class SkillTreeNode {
 
     private final String id;
@@ -19,6 +26,14 @@ public class SkillTreeNode {
     private boolean unlocked = false;
     private Vector2 position = new Vector2(0, 0);
 
+    /**
+     * Constructs a new skill tree node with the specified parameters.
+     *
+     * @param id          Unique identifier for this skill node
+     * @param type        Type of the skill (affects icon and behavior)
+     * @param description Text description of the skill's effect
+     * @param cost        Skill points or currency required to unlock
+     */
     public SkillTreeNode(String id, SkillType type, String description, int cost) {
         this.id = id;
         this.type = type;
@@ -27,6 +42,15 @@ public class SkillTreeNode {
         this.texture = texFromID(type);
     }
 
+    /**
+     * Returns a {@link TextureRegion} corresponding to the given skill type.
+     * <p>
+     * This uses a predefined skill icon atlas ("SkillIconAtlas.png") and
+     * crops the correct region based on the skill type.
+     *
+     * @param type the skill type
+     * @return the corresponding {@link TextureRegion} for the icon
+     */
     public static TextureRegion texFromID(SkillType type) {
         final int size = 128;
         Texture tex = new Texture(Gdx.files.internal("SkillIconAtlas.png"));
@@ -46,25 +70,52 @@ public class SkillTreeNode {
         };
     }
 
+    /** Returns the unique ID of this skill node. */
     public String getId() { return id; }
+
+    /** Returns the type of this skill node. */
     public SkillType getType() { return type; }
+
+    /** Returns the description text for this skill node. */
     public String getDescription() { return description; }
+
+    /** Returns the cost required to unlock this skill node. */
     public int getCost() { return cost; }
+
+    /** Returns the icon texture for this skill node. */
     public TextureRegion getTexture() { return texture; }
 
+    /** Returns the position of this node in the skill tree UI. */
     public Vector2 getPosition() { return position; }
+
+    /** Sets the position of this node in the skill tree UI. */
     public void setPosition(Vector2 position) { this.position = position; }
 
+    /** Returns true if this skill node has been unlocked. */
     public boolean isUnlocked() { return unlocked; }
+
+    /** Sets the unlocked status of this skill node. */
     public void setUnlocked(boolean unlocked) { this.unlocked = unlocked; }
 
+    /** Returns the list of prerequisite skill nodes that must be unlocked first. */
     public List<SkillTreeNode> getPrerequisites() { return prerequisites; }
+
+    /** Adds a prerequisite skill node that must be unlocked before this one. */
     public void addPrerequisite(SkillTreeNode node) { prerequisites.add(node); }
 
+    /**
+     * Determines whether this skill node can currently be unlocked.
+     * <p>
+     * Returns false if any prerequisite nodes are still locked.
+     * Always allows unlocking if the node is of type {@link SkillType#MORE_STAM},
+     * even if already unlocked.
+     *
+     * @return true if this node can be unlocked, false otherwise
+     */
     public boolean canUnlock() {
         for (SkillTreeNode pre : prerequisites) {
             if (!pre.isUnlocked()) return false;
         }
-        return !isUnlocked() || type==SkillType.MORE_STAM;
+        return !isUnlocked() || type == SkillType.MORE_STAM;
     }
 }

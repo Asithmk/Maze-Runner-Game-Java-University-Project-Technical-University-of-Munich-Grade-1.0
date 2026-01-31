@@ -18,6 +18,17 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * The {@code LevelPreviewScreen} class displays a narrative preview
+ * before the start of a level.
+ * <p>
+ * This screen presents the level name, a short dialogue message,
+ * and visual elements to introduce the upcoming level. A typewriter
+ * effect is used to gradually reveal the dialogue text.
+ * <p>
+ * The player can proceed to the actual gameplay by pressing the
+ * space key.
+ */
 public class LevelPreviewScreen implements Screen {
 
     private final MazeRunnerGame game;
@@ -34,6 +45,12 @@ public class LevelPreviewScreen implements Screen {
     private float typewriterTime;
     private int displayedChars;
 
+    /**
+     * Creates a new {@code LevelPreviewScreen} for the given map.
+     *
+     * @param game the main game instance
+     * @param mapPath the file path of the level map
+     */
     public LevelPreviewScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
         this.levelName = getLevelNameFromPath(mapPath);
@@ -59,6 +76,11 @@ public class LevelPreviewScreen implements Screen {
         setupCorvusDialogue();
     }
 
+    /**
+     * Creates a single white pixel pixmap used for UI elements.
+     *
+     * @return a white {@link Pixmap}
+     */
     private Pixmap createWhitePixel() {
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -66,6 +88,12 @@ public class LevelPreviewScreen implements Screen {
         return pixmap;
     }
 
+    /**
+     * Determines the display name of the level based on the map path.
+     *
+     * @param path the map file path
+     * @return the display name of the level
+     */
     private static String getLevelNameFromPath(String path) {
         if (path.contains("1")) return "The Gauntlet";
         else if (path.contains("2")) return "Level 2";
@@ -75,6 +103,10 @@ public class LevelPreviewScreen implements Screen {
         return "The Gauntlet";
     }
 
+    /**
+     * Sets up the dialogue UI, character image, and animations
+     * shown during the level preview.
+     */
     private void setupCorvusDialogue() {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
@@ -120,11 +152,9 @@ public class LevelPreviewScreen implements Screen {
         topTable.top().left().add(prompt).pad(20).size(50f);
         stage.addActor(topTable);
 
-
         typewriterTime = 0;
         displayedChars = 0;
 
-        // Start slow shaking of Corvus
         corvImage.addAction(Actions.forever(
                 Actions.sequence(
                         Actions.moveBy(15, 0, 1f),
@@ -133,6 +163,11 @@ public class LevelPreviewScreen implements Screen {
         ));
     }
 
+    /**
+     * Returns the dialogue text shown for the current level.
+     *
+     * @return the level description text
+     */
     private String getLevelDescription() {
         if (mapPath.contains("level-1")) {
             return "Master, the Gauntlet is ancient and dangerous. Find the key and do not linger in the dark.";
@@ -142,6 +177,11 @@ public class LevelPreviewScreen implements Screen {
         return "The path ahead is unclear, but we must proceed. I will watch your back, Master.";
     }
 
+    /**
+     * Renders the level preview screen and updates the dialogue animation.
+     *
+     * @param delta time in seconds since the last frame
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0.05f, 0.05f, 0.1f, 1);
@@ -151,9 +191,8 @@ public class LevelPreviewScreen implements Screen {
             game.goToGame();
         }
 
-        // Typewriter effect
         if (displayedChars < fullDialogueText.length()) {
-            typewriterTime += delta * 20; // characters per second
+            typewriterTime += delta * 20;
             int charsToShow = Math.min(fullDialogueText.length(), (int) typewriterTime);
             if (charsToShow > displayedChars) {
                 dialogueLabel.setText(fullDialogueText.substring(0, charsToShow));
@@ -165,21 +204,37 @@ public class LevelPreviewScreen implements Screen {
         stage.draw();
     }
 
+    /**
+     * Updates the viewport when the window size changes.
+     *
+     * @param width new window width
+     * @param height new window height
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Called when this screen becomes the active screen.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * Called when this screen is no longer the active screen.
+     * Clears the input processor.
+     */
     @Override
     public void hide() {
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * Disposes all resources used by the level preview screen.
+     */
     @Override
     public void dispose() {
         stage.dispose();
