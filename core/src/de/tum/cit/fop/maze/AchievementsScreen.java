@@ -46,6 +46,7 @@ public class AchievementsScreen implements Screen {
     private Texture overlayTexture;
     private SpriteBatch batch;
     private Table listTable;
+    private Lobby lobby;
 
     /**
      * Constructs a new AchievementsScreen.
@@ -60,6 +61,7 @@ public class AchievementsScreen implements Screen {
     public AchievementsScreen(MazeRunnerGame game, AchievementManager manager) {
         this.game = game;
         this.manager = manager;
+        lobby = new Lobby(game);
     }
 
     /**
@@ -161,14 +163,14 @@ public class AchievementsScreen implements Screen {
 
         root.add(scroll).width(850).height(scrollHeight).pad(10).row();
 
-        TextButton back = new TextButton("RETURN TO LOBBY", skin);
+        TextButton back = new TextButton("Back", lobby.getSkin() );
         back.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.goToLobby();
             }
         });
-        root.add(back).width(300).height(60).padTop(30).padBottom(40);
+        root.add(back).width(100).height(45).padTop(30).padBottom(40);
     }
 
     /**
@@ -413,4 +415,8 @@ public class AchievementsScreen implements Screen {
      */
     @Override
     public void resume() {}
+
+    public Skin getSkin() {
+        return initializeSkin();
+    }
 }

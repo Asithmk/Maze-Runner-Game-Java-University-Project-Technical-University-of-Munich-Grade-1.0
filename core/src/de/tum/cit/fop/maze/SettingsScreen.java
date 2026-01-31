@@ -39,6 +39,7 @@ public class SettingsScreen implements Screen {
     private Skin volumeskin;
     private Skin skin;
     private final Lobby lobby;
+    private AchievementsScreen achievementsScreen;
 
     /**
      * Indicates which key binding is currently waiting for user input.
@@ -69,6 +70,7 @@ public class SettingsScreen implements Screen {
     public SettingsScreen(MazeRunnerGame game) {
         this.game = game;
         this.lobby = new Lobby(game);
+        this.achievementsScreen = new AchievementsScreen(game, new AchievementManager());
     }
 
     @Override
@@ -97,13 +99,17 @@ public class SettingsScreen implements Screen {
 
 
         Table table = new Table();
-        scrollPane = new ScrollPane(table);
+        scrollPane = new ScrollPane(table, achievementsScreen.getSkin());
+        scrollPane.setFadeScrollBars(false);
+        scrollPane.setScrollingDisabled(true, false);
+        scrollPane.setFlickScroll(true);
+        scrollPane.setSmoothScrolling(true);
+        scrollPane.setScrollBarPositions(false, true);
+        stage.setScrollFocus(scrollPane);
+
         scrollPane.setFillParent(true);
-        scrollPane.setScrollingDisabled(true,false);
-        scrollPane.setForceScroll(false,true);
-        scrollPane.setScrollbarsVisible(true);
-        scrollPane.setFlickScroll(false);
         table.padTop(100).padBottom(100);
+
 
         Label settingsLabel = new Label("Settings", game.getSkin(), "title");
         settingsLabel.setFontScale(0.6f);
