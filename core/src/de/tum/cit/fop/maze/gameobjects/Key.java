@@ -40,7 +40,7 @@ public class Key extends StaticGameObject implements Touchable {
     @Override
     public TextureRegion getTexture(long millis) {
         if(active!=textureGau){
-            if((millis%700)<400){  //speed n freq
+            if((millis%700)<400){
                 return active;
             }else {return textureEmpty;}
         }

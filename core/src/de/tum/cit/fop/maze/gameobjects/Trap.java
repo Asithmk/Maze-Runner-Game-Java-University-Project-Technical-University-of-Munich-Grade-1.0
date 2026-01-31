@@ -15,11 +15,6 @@ public abstract class Trap extends StaticGameObject implements Touchable {
     protected float damageTickTime;
 
     /**
-     * Damage to be inflicted at once
-     */
-    protected int damagePerTick;
-
-    /**
      * Default constructor for Trap
      *
      * @param gameScreen   : The screen, with which the object is associated

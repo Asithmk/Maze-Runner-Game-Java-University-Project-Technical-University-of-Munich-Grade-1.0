@@ -24,7 +24,6 @@ public abstract class FieldManager {
      */
     public enum Field {
         MazeGeneratorDensity("mazeGenerator.density"),
-        MazeGeneratorWallsPerShape("mazeGenerator.wallsPerShape"),
         DebugAnimateGeneration("debug.animateGeneration"),
         DebugShowDistance("debug.showDistance"),
         DebugShowPath("debug.showPath"),
@@ -224,15 +223,6 @@ public abstract class FieldManager {
         throw new InvalidValueException("The variable at path "+path+" is of type "+var.getType()+" and can not be read as float!");
     }
 
-    public static String getStringValueFromPath(String path) throws UnknownVariableException, InvalidValueException {
-        AtomicGameVariable var = getVariableValueFromPath(path);
-        Object o = var.getValue();
-        if (o instanceof String s) {
-            return s;
-        }
-        throw new InvalidValueException("The variable at path "+path+" is of type "+var.getType()+" and can not be read as string!");
-    }
-
 
     public static boolean resetValuesFromPath(String path) throws UnknownVariableException {
         GameVariable var = root.getVariableAtPath(path);
@@ -241,15 +231,4 @@ public abstract class FieldManager {
         save();
         return true;
     }
-
-    public static boolean isDefault(String path) throws UnknownVariableException {
-        GameVariable var = root.getVariableAtPath(path);
-        if (var == null) throw new UnknownVariableException("Unknown variable at path: "+path);
-        return var.isDefault();
-    }
-
-
-
-
-
 }

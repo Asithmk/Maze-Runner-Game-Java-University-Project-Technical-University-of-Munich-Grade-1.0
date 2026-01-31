@@ -337,8 +337,5 @@ public class Attack {
         }
     }
 
-    public Fighter getSender() {return sender;}
-    public Fighter getReceiver() {return receiver;}
-
 
 }

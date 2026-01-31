@@ -15,8 +15,6 @@ public abstract class Animations {
 
     public static final float CHARACTER_WALK_FRAME_DURATION = 0.1f;
 
-    private static Animation<TextureRegion> redZoneAnimation;
-
 
     private static final HashMap<Direction, Animation<TextureRegion>> characterMoveAnimations = new HashMap<>();
     private static Animation<TextureRegion>[][] enemyAnimations;

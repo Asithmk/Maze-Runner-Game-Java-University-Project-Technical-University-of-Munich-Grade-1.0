@@ -431,20 +431,7 @@ public class Player extends Fighter {
     public boolean hasShield(){
         return hasShield;
     }
-    public void setShield(boolean active) {
-         if (active && !this.hasShield) {
-            if (Shieldsound != null) {
-                Shieldsound.play(FieldManager.game.soundVolume);
-            }
-            this.shieldTimer = 10f;
-        }
 
-
-        this.hasShield = active;
-if (!active) {
-            this.shieldTimer = 0;
-        }
-    }
     public float getVisualX() {
         GridPos oldPos = getOldPos();
 

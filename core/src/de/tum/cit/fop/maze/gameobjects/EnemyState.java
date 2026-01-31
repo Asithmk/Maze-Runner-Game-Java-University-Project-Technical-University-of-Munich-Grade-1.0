@@ -14,7 +14,4 @@ public enum EnemyState {
 
     /** Enemy is moving, typically patrolling or chasing the player */
     WALK,
-
-    /** Enemy is performing an attack action */
-    ATTACK
 }

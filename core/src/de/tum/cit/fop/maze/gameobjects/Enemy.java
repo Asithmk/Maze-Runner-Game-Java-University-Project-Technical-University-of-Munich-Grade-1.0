@@ -93,7 +93,7 @@ public class Enemy extends Fighter {
                 return i;
             }
         }
-        return -1; // Will not happen
+        return -1;
     }
 
     public void initializePlayer(Player p) {
@@ -420,10 +420,6 @@ public class Enemy extends Fighter {
     }
     public Vector2 getVisualPos() {
         return visualPos;
-    }
-
-    public Vector2 getOldPos() {
-        return oldPos;
     }
 
     public String toString() {

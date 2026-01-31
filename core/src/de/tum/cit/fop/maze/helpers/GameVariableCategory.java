@@ -61,7 +61,7 @@ public class GameVariableCategory extends GameVariable {
                 return children.get(childKey).getVariableAtPath(fullPath);
             }
         }
-        return null; // Should have found variable in tree already as they have the same depth, or it has no child with specified key
+        return null;
     }
 
     @Override
