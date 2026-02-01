@@ -4,8 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 
 /**
  * Represents a visual actor for a {@link SkillTreeNode} in the skill tree UI.
@@ -18,9 +16,6 @@ public class SkillTreeNodeActor extends Actor {
     /** The skill tree node represented by this actor. */
     private final SkillTreeNode node;
 
-    /** A runnable that executes when this actor is clicked. */
-    private Runnable clickRunnable;
-
     /**
      * Constructs a new SkillTreeNodeActor for the given skill tree node.
      * <p>
@@ -32,30 +27,6 @@ public class SkillTreeNodeActor extends Actor {
     public SkillTreeNodeActor(SkillTreeNode node) {
         this.node = node;
         setBounds(node.getPosition().x, node.getPosition().y, 64, 64);
-
-        addListener(new InputListener() {
-            @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                if (clickRunnable != null) clickRunnable.run();
-                return true;
-            }
-        });
-    }
-
-    /**
-     * Programmatically triggers the click action for this actor.
-     */
-    public void onClick() {
-        if (clickRunnable != null) clickRunnable.run();
-    }
-
-    /**
-     * Sets the {@link Runnable} to be executed when this actor is clicked.
-     *
-     * @param r the action to run on click
-     */
-    public void setClickRunnable(Runnable r) {
-        this.clickRunnable = r;
     }
 
     /**
@@ -87,15 +58,5 @@ public class SkillTreeNodeActor extends Actor {
         );
 
         batch.setColor(1, 1, 1, 1);
-    }
-
-    /**
-     * Animates the unlocking of this skill node.
-     * <p>
-     * Currently unimplemented, but can be used to add a visual effect
-     * when the player unlocks the skill.
-     */
-    public void animateUnlock() {
-        // TODO: Implement unlock animation (e.g., scaling, glowing)
     }
 }
