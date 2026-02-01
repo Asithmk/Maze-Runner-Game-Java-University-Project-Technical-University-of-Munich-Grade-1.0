@@ -141,7 +141,7 @@ This Screen includes sliders to adjust the volume of the background music and th
 
 ## Hud
 
-The Hud contains the green colour Health bar in the top right corner and below that is the blue colour stamina bar. Below the stamina bar will be the combo. Combo will increase as you kill enemies or counter their attacks without receiving damage yourself, and with each increase in combo the player will be able to cause more damage faster. Additionally the combo will start to decay if the player dosn't engage in combat with an enemy for a long time. The starting combo can be increased to X5 by purchasing it from the Skill Tree. 
+The Hud contains the green colour Health bar in the top right corner and below that is the blue colour stamina bar. Below the stamina bar will be the combo. Combo will increase as you kill enemies or counter their attacks without receiving damage yourself, and with each increase in combo the player will be able to cause more damage faster. Additionally, the combo will start to decay if the player doesn't engage in combat with an enemy for a long time. The starting combo can be increased to X5 by purchasing it from the Skill Tree. 
 
 On the left side will be the time of the game, compass and the power up countdowns. The compass points to the key if the key is not picked up. If the key is picked up the compass will point to the nearest exit. The power-up countdown will appear when the power-up is picked up by the player. The hud will also indicate whether the key is picked up or not. In the bottom right corner the Hud will display the picked up items such as the gauntlet and the Stones. Each time a stone is picked up it will be displayed on the Gauntlet.
 
