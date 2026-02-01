@@ -128,7 +128,6 @@ public class MapSelection implements Screen {
                 FieldManager.onlineMode = onlineMode.isChecked();
             }
         });
-        onlineMode.addListener(new TextTooltip("Enable online mode to submit your scores! You can not cheat in online mode!",game.getSkin()));
         TextButton backButton = new TextButton("Back", skin);
 
         table.add(level1).width(200).height(50).padBottom(10).row();

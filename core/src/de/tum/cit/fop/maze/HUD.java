@@ -206,7 +206,7 @@ public class HUD implements Disposable {
 
         warningGroup.add(bubble).right().padRight(10).row();
         warningGroup.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
-        warningGroup.add(corvImage).size(300, 300).right().padRight(5).padBottom(5);
+        warningGroup.add(corvImage).size(200, 300).right().padRight(5).padBottom(5);
 
         stage.addActor(warningGroup);
     }

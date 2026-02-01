@@ -100,7 +100,10 @@ public class LeaderboardScreen implements Screen {
     public void render(float delta) {
         FieldManager.game.getNetworker().checkResponses();
         NetworkRequest request;
-        if (displayOnline && requestId != null && (request = game.getNetworker().getRequest(requestId)) != null) {
+        if (!FieldManager.game.getNetworker().isLoggedIn() && networkFeedbackLabel != null) {
+            networkFeedbackLabel.setText("You are not logged in!");
+        }
+         else if (displayOnline && requestId != null && (request = game.getNetworker().getRequest(requestId)) != null) {
             if (request instanceof LeaderboardRequest lR) {
                 if (lR.isDone()) {
                     scoreTable.clear();

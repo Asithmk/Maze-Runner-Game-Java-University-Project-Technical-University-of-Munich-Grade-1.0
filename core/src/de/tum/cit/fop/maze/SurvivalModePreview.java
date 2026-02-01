@@ -118,15 +118,25 @@ public class SurvivalModePreview implements Screen {
         overlayImage.setFillParent(true);
         stage.addActor(overlayImage);
 
+        Table t = new Table();
+        t.bottom();
+        t.padBottom(50);
+        stage.addActor(t);
+        t.setFillParent(true);
+
+        Table top = new Table();
+        t.add(top).minHeight(150).row();
+
+
+
+
         ebonyImage = new Image(ebonyTexture);
-        ebonyImage.setSize(500, 650);
-        ebonyImage.setPosition(100, 30);
-        stage.addActor(ebonyImage);
+        t.add(ebonyImage).left().padLeft(40).prefWidth(300).prefHeight(600).minWidth(250);
+        Table spacer = new Table();
+        t.add(spacer).prefWidth(1000).minWidth(10);
 
         thanosImage = new Image(thanosTexture);
-        thanosImage.setSize(500, 700);
-        thanosImage.setPosition(1200, 40);
-        stage.addActor(thanosImage);
+        t.add(thanosImage).right().padRight(40).prefWidth(500).prefHeight(600).minWidth(400);
 
         ebonyLabel = new Label("", new Label.LabelStyle(font, Color.BLACK));
         ebonyLabel.setWrap(true);

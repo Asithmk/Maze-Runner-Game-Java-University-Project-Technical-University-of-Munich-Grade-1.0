@@ -139,7 +139,7 @@ public class LevelPreviewScreen implements Screen {
         rootTable.add(title).right().padRight(40).padBottom(20).row();
         rootTable.add(bubble).right().padRight(20).row();
         rootTable.add(tail).size(25, 25).right().padRight(160).padTop(-12).row();
-        rootTable.add(corvImage).size(600, 600).right().padRight(10).padBottom(10);
+        rootTable.add(corvImage).size(400, 600).right().padRight(10).padBottom(10);
 
         Image overlay = new Image(overlayTexture);
         overlay.setFillParent(true);

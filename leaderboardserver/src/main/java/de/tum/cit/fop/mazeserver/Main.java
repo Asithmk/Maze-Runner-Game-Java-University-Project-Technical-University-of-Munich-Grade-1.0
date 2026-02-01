@@ -45,10 +45,11 @@ public class Main {
 
     /**
      * Search in registered users for a mail address
-     * @param mail: Address to look for
+     * @param email: Address to look for
      * @return The user with this email address if found
      */
-    public User findUserWithMail(String mail) {
+    public User findUserWithMail(String email) {
+        String mail = makeEmailEqual(email);
         for (User u :users.values()) {
             if (u.getEmail().equals(mail)) {
                 return u;
@@ -56,8 +57,13 @@ public class Main {
         }
         return null;
     }
-
-    public User findMailInPendingUsers(String mail) {
+    /**
+     * Search in currently registering users for a mail address
+     * @param email: Address to look for
+     * @return The user with this email address if found
+     */
+    public User findMailInPendingUsers(String email) {
+        String mail = makeEmailEqual(email);
         for (User u :newPendingUsers.values()) {
             if (u.getEmail().equals(mail)) {
                 return u;
@@ -92,6 +98,10 @@ public class Main {
             }
         }
         return null;
+    }
+
+    public String makeEmailEqual(String email) {
+        return email.substring(0,7)+"@tum.de";
     }
 
 
@@ -135,7 +145,7 @@ public class Main {
                         response.setState(automaticEmailRegistering ? RegisterResponsePackage.RegisterState.SUCCESS :
                                 RegisterResponsePackage.RegisterState.AUTOMATIC_DISABLED);
                         try {
-                            User u = new User(email, User.hash(register.getPassword()), UUID.randomUUID().toString(), register.getUsername());
+                            User u = new User(makeEmailEqual(email), User.hash(register.getPassword()), UUID.randomUUID().toString(), register.getUsername());
                             byte[] random = new byte[4];
                             rng.nextBytes(random);
                             u.setActivationCode(User.bytesToHex(random));

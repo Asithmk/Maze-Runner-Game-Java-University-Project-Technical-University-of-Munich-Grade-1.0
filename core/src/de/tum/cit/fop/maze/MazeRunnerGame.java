@@ -327,7 +327,7 @@ public class MazeRunnerGame extends Game {
         if (gameScreen != null) {
             return gameScreen.getCurrentZoom();
         }
-        return 0.75f;
+        return 0.5f;
     }
 
     /**

@@ -16,11 +16,26 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
+
+/**
+ * This class handles all network connections with the leaderboard server.
+ * A second Thread is created to manage outgoing connections, which are requested by various parts of the game.
+ * The thread will continuously work on the requests, but discards old ones.
+ * Communication is done via TCP sockets. A new connection is established for every request.
+ */
 public class NetworkHandler {
 
-    private final String secretKey = "BBt95YhKE7YccE7jVzmDFHMFPwsHqGG6"; // ToDo: change!
-    //private final String address = "localhost";
+    /**
+     * Sent at the beginning of communication. The server will compare it to his own and discards the connection if not matching.
+     */
+    private final String secretKey = "BBt95YhKE7YccE7jVzmDFHMFPwsHqGG6";
+    /**
+     * Server address of a privately rented server in cologne.
+     */
     private final String address = "193.187.255.188";
+    /**
+     * Port for connections on that server
+     */
     private final int port = 9090;
 
     private final String tokenPath = "token.txt";
@@ -52,6 +67,10 @@ public class NetworkHandler {
     private final TaskHandler taskHandler = new TaskHandler();
 
 
+    /**
+     * The lowest level of a network task, which is executed. Sends the already packed network package and returns the answer if there is any.
+     * Throws errors if something goes wrong.
+     */
     private class NetworkCallable implements Callable<NetworkPackage> {
         private final NetworkPackage sendPackage;
         public NetworkCallable(NetworkPackage s) {
@@ -76,10 +95,12 @@ public class NetworkHandler {
 
     public enum TaskType {
         LOGIN,
-        AUTHENTICATED,
-        USUAL
+        AUTHENTICATED
     }
-    
+
+    /**
+     * A custom Task class to implement some more functionalities for convenient processing
+     */
     private static class Task extends FutureTask<NetworkPackage> {
         public TaskType taskType;
         public String id;
@@ -88,9 +109,18 @@ public class NetworkHandler {
         }
     }
 
+    /**
+     * Runnable which is run by the second thread. Keeps holdTasks in a separate list to hold back tasks until a login is accomplished.
+     * Otherwise, it uses the various queues to communicate with the other thread
+     */
     private class TaskHandler implements Runnable {
         private final LinkedList<Task> holdTasks = new LinkedList<>();
         private final List<String> cancelIds = new LinkedList<>();
+        /**
+         * The mainloop of the second thread.
+         * Searches for new requests all the time and handles them.
+         * Differentiates between AUTHENTICATED and LOGIN tasks. With the first needing a session token.
+         */
         @Override
         public void run() {
             while (!shutDown) {
@@ -144,7 +174,9 @@ public class NetworkHandler {
         }
     }
 
-
+    /**
+     * Start the thread and try to load and test the session token.
+     */
     public NetworkHandler() {
         networkThread = new Thread(taskHandler);
         networkThread.start();
@@ -152,8 +184,13 @@ public class NetworkHandler {
         testToken();
     }
 
-
-    public String sendPackage(NetworkPackage pack, TaskType type) {
+    /**
+     * General method to send a Network package. This will wrap it in a task and create a request, which can be followed up later.
+     * @param pack The package to send
+     * @param type Task type
+     * @return The request id, which can be used to view the status of the request and eventually get the result
+     */
+    private String sendPackage(NetworkPackage pack, TaskType type) {
         NetworkCallable nC = new NetworkCallable(pack);
         Task task = new Task(nC);
         task.id = pack.getId().toString();
@@ -166,13 +203,20 @@ public class NetworkHandler {
         return id;
     }
 
+    /**
+     * Checks for incomingPackages, which were received by the second thread and put into the queue
+     */
     public void checkResponses() {
         while (!incomingPackages.isEmpty()) {
             handleResponse(incomingPackages.poll());
         }
     }
 
-    public void handleResponse(NetworkPackage pack) {
+    /**
+     * Differentiates between received packages, extracts the data and fills requests with it.
+     * @param pack The new package from the server that needs to be handled
+     */
+    private void handleResponse(NetworkPackage pack) {
         Gdx.app.debug("Network","Handling response: "+pack);
         if (pack instanceof TokenTestResponsePackage tTRP) {
             loggedIn = tTRP.valid;
@@ -216,7 +260,10 @@ public class NetworkHandler {
         }
     }
 
-    public void saveToken() {
+    /**
+     * Saves the token and uid, which can be used on the next startup to login without having the user to do anything.
+     */
+    private void saveToken() {
         if (token != null && !token.isBlank()) {
             Gdx.app.debug("Network","Saving token!");
             FileHandle file = Gdx.files.local(tokenPath);
@@ -225,7 +272,11 @@ public class NetworkHandler {
 
         }
     }
-    public void loadToken() {
+
+    /**
+     * Tries to extract token and uid from the file, if previously saved.
+     */
+    private void loadToken() {
         FileHandle file = Gdx.files.local(tokenPath);
         if (file.exists()) {
             String[] lines = file.readString().split("\n");
@@ -239,12 +290,19 @@ public class NetworkHandler {
         }
     }
 
+    /**
+     * Requests a TokenTestPackage to be sent to the server to verify the validity of the token. The token will expire once the server restarts.
+     */
     public void testToken() {
         if (token != null && !token.isBlank()) {
             sendPackage(new TokenTestPackage(token,uid),TaskType.LOGIN);
         }
     }
 
+    /**
+     * Standard method called by second thread to open a socket.
+     * @return If the socket opening worked
+     */
     public boolean startConnection() {
         Gdx.app.debug("Network","Opening new socket");
         try {
@@ -262,19 +320,31 @@ public class NetworkHandler {
         return true;
     }
 
+    /**
+     * Called to add a register request
+     * @param rPack The register package to be sent to the server
+     * @return Request id
+     */
     public String register(RegisterPackage rPack) {
         return sendPackage(rPack,TaskType.LOGIN);
     }
 
+    /**
+     * Called to add a login request
+     * @param lPack Login package that should be sent
+     * @return Request id to check the results
+     */
     public String login(LoginPackage lPack) {
         return sendPackage(lPack,TaskType.LOGIN);
     }
 
+    /**
+     * Adds a new task for submitting an achieved score to the leaderboard
+     * @param entry
+     */
     public void scheduleScoreSubmission(ScoreEntry entry) {
-        try {
-            submitScore(entry);
-        } catch (IOException ignored) {
-
+        if (token != null && uid != null) {
+            sendPackage(new ScorePackage(token,uid,entry),TaskType.AUTHENTICATED);
         }
     }
 
@@ -285,12 +355,11 @@ public class NetworkHandler {
         return connectable;
     }
 
-    public void submitScore(ScoreEntry entry) throws IOException {
-        if (token != null && uid != null) {
-            sendPackage(new ScorePackage(token,uid,entry),TaskType.AUTHENTICATED);
-        }
-    }
-
+    /**
+     * Requesting a page from the online leaderboard
+     * @param page Page number to request
+     * @return The request id to view the results later
+     */
     public String getOnlineScorePage(int page) {
         if (token!=null && uid != null) {
             ScoreRequestPackage p = new ScoreRequestPackage(token,uid);
@@ -303,6 +372,11 @@ public class NetworkHandler {
         return shouldVerify;
     }
 
+    /**
+     * Deciding, based on the specific response, if the client is now logged in or not.
+     * @param p The login response which came from the server
+     * @return String with a message of what went wrong / right
+     */
     public String handleLoginResponse(LoginResponsePackage p) {
         token = p.getToken();
         uid = p.getUid();
@@ -319,21 +393,40 @@ public class NetworkHandler {
         };
     }
 
+    /**
+     * Requesting an activation package to be sent
+     * @param code The activation code to use inside the package
+     * @return The request id to follow up on the results
+     */
     public String activateWithCode(String code) {
         ActivationPackage aP = new ActivationPackage();
         aP.setActivationCode(code);
         return sendPackage(aP,TaskType.LOGIN);
     }
 
+    /**
+     * Get a request which was scheduled earlier to view if it has finished already
+     * @param id The request id
+     * @return Request or null if it does not exist
+     */
     public NetworkRequest getRequest(String id) {
         NetworkRequest request = requestMap.get(id);
         if (request != null) request.networkError = !connectable;
         return request;
     }
+
+    /**
+     * Cancel a request again so that the network handler and server do not communicate over irrelevant stuff.
+     * @param id Request id for the request to cancel
+     */
     public void cancelRequest(String id) {
         cancelledIds.add(id);
         requestMap.remove(id);
     }
+
+    /**
+     * Stops the second thread
+     */
     public void stop() {
         shutDown = true;
         networkThread.interrupt();

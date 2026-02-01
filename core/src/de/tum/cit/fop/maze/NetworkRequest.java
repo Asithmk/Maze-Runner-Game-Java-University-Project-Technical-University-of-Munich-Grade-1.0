@@ -4,6 +4,9 @@ import de.tum.cit.fop.network.NetworkPackage;
 
 import java.util.UUID;
 
+/**
+ * A request storing the information received from the server and keeps track of whether the package has already returned or not.
+ */
 public class NetworkRequest {
     private final NetworkPackage sendPackage;
     private String errMessage;
