@@ -24,10 +24,10 @@ public class Lootbox {
     public static float[] getWeights(BoosterCardPile.BoosterQuality lootboxQual) {
         return switch(lootboxQual) {
             case COMMON -> new float[]{0.9f,0.08f,0.017f,0.0029f,0.0001f};
-            case UNCOMMON -> new float[]{0.2f,0.7f,0.08f,0.017f,0.003f};
-            case RARE -> new float[]{0.05f,0.15f,0.7f,0.08f,0.02f};
-            case EPIC -> new float[]{0.005f,0.045f,0.2f,0.68f,0.07f};
-            case LEGENDARY -> new float[]{0.005f,0.045f,0.1f,0.2f,0.65f};
+            case UNCOMMON -> new float[]{0.5f,0.4f,0.08f,0.017f,0.003f};
+            case RARE -> new float[]{0.25f,0.35f,0.3f,0.08f,0.02f};
+            case EPIC -> new float[]{0.045f,0.225f,0.42f,0.28f,0.03f};
+            case LEGENDARY -> new float[]{0.005f,0.095f,0.25f,0.4f,0.25f};
         };
     }
 
