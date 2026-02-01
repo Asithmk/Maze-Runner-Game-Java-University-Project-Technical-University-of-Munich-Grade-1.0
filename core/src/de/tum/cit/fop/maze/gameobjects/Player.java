@@ -387,20 +387,18 @@ public class Player extends Fighter {
         this.hasShield = true;
     }
 
-
-    @Override
-    public void takeDamage(int amount) {
+    public void takeDamage(int amount, boolean ignoreResistance) {
         if(gameScreen.getInvincibilityTimer()>0)return;
         if (health <= 0) return;
         if (shieldTimer > 0 || FieldManager.getIntValueFromPath(FieldManager.Field.PlayerGodMode.path) == 1) return;
         damagetimer=flashduration;
 
-        int resistance = gameScreen.getBoosterValue(BoosterCardPile.BoosterType.RESISTANCE);
+        int resistance = ignoreResistance ? 0 : gameScreen.getBoosterValue(BoosterCardPile.BoosterType.RESISTANCE);
 
         int finalDamage = (int)Math.ceil(amount *
-            (1f/
-                (1f+ (resistance/4f * Math.log(1+resistance) ))
-        ));
+                (1f/
+                        (1f+ (resistance/4f * Math.log(1+resistance) ))
+                ));
         health -= finalDamage;
         gameScreen.triggerShake(0.2f,8f);
 
@@ -411,6 +409,12 @@ public class Player extends Fighter {
         if(gameScreen.getHUD()!=null){
             gameScreen.getHUD().triggerDamageWarning();
         }
+    }
+
+
+    @Override
+    public void takeDamage(int amount) {
+        takeDamage(amount,false);
     }
 
 
@@ -461,10 +465,6 @@ public class Player extends Fighter {
     public int minCombo() {
         boolean unlocked = gameScreen.getPlayerProgression().getSkillTree().getLevel(SkillType.START_COMBO) >= 1;
         return unlocked ? 5 : 0;
-    }
-    public void setInvincible(float duration) {
-        this.activateShield(duration);
-        Gdx.app.log("POWER", "Reality Stone: Player is now invincible!");
     }
     public void snapTo(int x, int y) {
         this.partialDistanceWalked = 0f;

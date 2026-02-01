@@ -188,8 +188,9 @@ public class KeyBindings {
             if (conflict != null && override) {
                 keys.remove(conflict);
             }
-            if (conflict == null || override) {
+            if (override) {
                 keys.put(action, keycode);
+
             }
             save();
         }

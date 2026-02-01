@@ -139,7 +139,7 @@ public class SkillTreeScreen implements Screen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         batch.begin();
-        batch.draw(backgroundTexture, 0, 0, 2048, 1152);
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getDisplayMode().width, Gdx.graphics.getDisplayMode().height);
         batch.end();
 
         int cursorX = Gdx.input.getX();

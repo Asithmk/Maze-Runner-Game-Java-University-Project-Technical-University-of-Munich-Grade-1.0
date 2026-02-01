@@ -40,7 +40,7 @@ public class Enemy extends Fighter {
     /**
      * Factor for scaling base damage based on enemy type index.
      */
-    private static final float damageScalingFactor = 2.5f;
+    private static final float damageScalingFactor = 3f;
 
     /**
      * Factor for scaling enemy reaction time based on difficulty.

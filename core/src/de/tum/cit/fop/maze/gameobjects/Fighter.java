@@ -209,12 +209,12 @@ public abstract class Fighter extends DynamicGameObject implements Sufferable {
                 }
                 if (skills.getLevel(SkillType.SWING_AOE) >= 1 && attack.getAttackType() == Attack.AttackType.Swing) {
                     boolean useHigherDamage = skills.getLevel(SkillType.SWING_AOE_PLUS) >= 1;
-                    float damageFrac = Math.min(attack.getDamage()/e.getMaxHealth(),0.95f);
+                    float damageFrac = Math.min(attack.getDamage()/e.getMaxHealth(),0.5f);
                     for (int i =0;i<4;i++) {
                         DynamicGameObject obj = gameScreen.getObjAt(p.getGridPos().neighbor(i));
                         if (obj instanceof Enemy e2 && e2!=this) {
                             float damage = attack.getDamage()*0.3f;
-                            if (useHigherDamage) damage = Math.max((e2.getMaxHealth()*damageFrac),damage);
+                            if (useHigherDamage) damage = Math.min(Math.max((e2.getMaxHealth()*damageFrac),damage),e.getMaxHealth()*3);
                             e2.takeDamage((int)damage);
                             if (e2.isDead()) gameScreen.countKill(e2);
                         }

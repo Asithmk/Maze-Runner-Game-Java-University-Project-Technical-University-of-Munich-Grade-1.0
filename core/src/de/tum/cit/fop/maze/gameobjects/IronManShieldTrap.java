@@ -122,7 +122,7 @@ public class IronManShieldTrap extends Trap {
     private void triggerBeam(Player player) {
         cooldown = COOLDOWN_TIME;
         gameScreen.spawnWhiteBeam(this.getIntX(), this.getIntY());
-        player.takeDamage(10);
-        Gdx.app.log("STARK_TECH", "Shield Trap Activated!");
+        player.takeDamage(10,true);
+        Gdx.app.debug("STARK_TECH", "Shield Trap Activated!");
     }
 }
