@@ -40,6 +40,10 @@ There are few components included in the project:
 - Progression - Keeps track of the player progress.
 - MazeRunnerGame - Handles the overall functionality of the program.
 
+## UML Diagram
+
+_The UML diagram for the game can be found in the root folder of the project. This has been created only to represent the relationship between GameObjects._ 
+
 ## Gameplay Overview
 
 - Navigate through the Maze
