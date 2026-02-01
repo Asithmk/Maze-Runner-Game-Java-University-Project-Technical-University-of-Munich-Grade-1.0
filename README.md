@@ -11,7 +11,7 @@ Thanos must retrieve the Infinity Stones to restore balance to the Universe. How
 ## Running the Game
 1. Clone the repository.
 2. Make sure you have Java 17 or above installed.
-3. Make sure the run configuration is adjusted for your device.
+3. Make sure the run configuration is adjusted for your device (Select module `desktop.main` and class `de.tum.cit.fop.maze.DesktopLauncher`).
 4. Run the game.
 5. Click the Help Button in the Lobby to find basic instructions on how to play the game.
 
@@ -190,6 +190,8 @@ To this date the leaderboard-software is running on a privately rented server in
 Once successfully logged in, the client will save the session token for the next startup and login will only be necessary on a server restart.
 When the client is logged in and has a stable connection with the server, scores from the endless mode are automatically submitted when in 'Online-Mode', which may be toggled via command or the corresponding button in the Map-Selection menu.
 In order for a run to be submittable, the endless mode must be completed fully during online-mode, as the offline-mode enables cheating via the developer console, which is considered unfair.
+
+The server is contained in the `leaderboardserver.main` module and shared dependencies between client and server can be found at `network.main`
 
 ## Obstacles
 

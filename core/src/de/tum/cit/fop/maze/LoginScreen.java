@@ -25,22 +25,18 @@ public class LoginScreen implements Screen {
 
     private final Stage stage;
     private final Texture backgroundTexturelob;
-    private GameScreen gameScreen;
 
     private TextField emailField;
     private TextField passwordField;
     private TextField usernameField;
-    private TextField activationField;
     private Label errText;
-
-    private TextButton toggleButton;
-
-    private Table loginTable;
 
     private int visualState = 0;
 
     private String currentRunningRequestId;
-    private Lobby lobby;
+    private final Lobby lobby;
+
+    private boolean displayingLoggedIn = false;
 
     /**
      * Initialize background and the stage
@@ -87,17 +83,18 @@ public class LoginScreen implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 FieldManager.game.goToLobby();
+                System.out.println("Hi");
             }
         });
         boolean loggedIn = FieldManager.game.getNetworker().isLoggedIn() && FieldManager.game.getNetworker().isConnectable();
         if (!loggedIn) {
-
+            displayingLoggedIn = false;
             Table topRight = new Table();
-            toggleButton = new TextButton(switch(visualState) {
-                case 0->"Register instead";
-                case 1->"Activate instead";
-                default->"Login instead";
-            },lobby.getSkin());
+            TextButton toggleButton = new TextButton(switch (visualState) {
+                case 0 -> "Register instead";
+                case 1 -> "Activate instead";
+                default -> "Login instead";
+            }, lobby.getSkin());
             toggleButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -112,7 +109,7 @@ public class LoginScreen implements Screen {
             stage.addActor(topRight);
 
 
-            loginTable = new Table();
+            Table loginTable = new Table();
             loginTable.setFillParent(true);
             String titleText = switch(visualState) {
                 case 0->"Login";
@@ -138,7 +135,7 @@ public class LoginScreen implements Screen {
             errText.setColor(0.8f,0.2f,0.2f,1.0f);
             errText.setWrap(true);
 
-            activationField = new TextField("",FieldManager.game.getSkin());
+            TextField activationField = new TextField("", FieldManager.game.getSkin());
             activationField.setMessageText("Enter the activation code here ...");
             activationField.setTextFieldListener((textField, c) -> {
                 if (textField.getText().length() == 8) {
@@ -171,6 +168,7 @@ public class LoginScreen implements Screen {
             stage.addActor(loginTable);
 
         } else {
+            displayingLoggedIn = true;
             Table t = new Table();
             t.setFillParent(true);
             t.add(new Label("You are already logged in!",FieldManager.game.getSkin())).padBottom(30).row();
@@ -246,6 +244,9 @@ public class LoginScreen implements Screen {
             } else {
                 errText.setText(request.getErrMessage());
                 errText.invalidate();
+                if (FieldManager.game.getNetworker().isLoggedIn() && !displayingLoggedIn) {
+                    show();
+                }
             }
         }
         Gdx.gl.glClearColor(0, 0, 0, 1);
