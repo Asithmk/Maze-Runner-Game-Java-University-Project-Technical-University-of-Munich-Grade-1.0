@@ -190,7 +190,8 @@ public class KeyBindings {
             }
             if (override) {
                 keys.put(action, keycode);
-
+            } else if (conflict == null) {
+                keys.putIfAbsent(action,keycode);
             }
             save();
         }
