@@ -1,0 +1,234 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class Achievement
+class AchievementManager
+class AchievementsScreen
+class ActivationPackage
+class Animations
+class AtomicGameVariable<T>
+class Attack
+class AuthenticatedPackage
+class BoosterCardPile
+class Boosters
+class Build_gradle
+class CommandSyntaxException
+class DesktopLauncher
+class DevConsole
+enum Direction << enumeration >>
+class DragReceivingImage
+class DynamicGameObject
+class Enemy
+enum EnemyState << enumeration >>
+class EntryPoint
+class ExitPoint
+class FieldManager
+class Fighter
+class GameMenu
+class GameObject
+class GameOverScreen
+class GameScreen
+class GameVariable
+class GameVariableCategory
+entity GridPos << record >>
+class HUD
+class Heart
+class HelpScreen
+class InvalidMapFileException
+class InvalidValueException
+class IronManShieldTrap
+class Key
+class KeyBindings
+enum KeyType << enumeration >>
+class LeaderboardManager
+class LeaderboardRequest
+class LeaderboardScreen
+class LevelPreviewScreen
+class LightningZone
+class Lobby
+class LoginPackage
+class LoginResponsePackage
+class LoginScreen
+class Lootbox
+class Main
+class MapSelection
+class MazeGenerator
+class MazeRunnerGame
+class MazeWall
+class MenuScreen
+class NetworkConnectionError
+class NetworkHandler
+class NetworkPackage
+class NetworkRequest
+class NoPermissionException
+class NotLoggedInException
+class OldTaskException
+class OnlineModeException
+class Player
+class PlayerProgression
+class PowerUp
+class RegisterPackage
+class RegisterResponsePackage
+class ScoreContainer
+class ScoreDeliveryPackage
+class ScoreEntry
+class ScorePackage
+class ScoreRankingPackage
+class ScoreRequestPackage
+class SettingsScreen
+class ShapePlaceMazeGenerator
+class ShieldPowerUp
+class SimpleFileMazeGenerator
+class SkillTree
+class SkillTreeNode
+class SkillTreeNodeActor
+class SkillTreeScreen
+enum SkillType << enumeration >>
+class SpeedPowerUp
+class StaticGameObject
+interface Sufferable << interface >>
+class SurvivalModePreview
+class TokenTestPackage
+class TokenTestResponsePackage
+interface Touchable << interface >>
+class Trap
+class UnknownVariableException
+class User
+class VictoryScreen
+class VisualSkillTree
+class build
+class settings
+
+AchievementManager       "1" *-[#595959,plain]-> "achievements\n*" Achievement              
+AchievementManager       "1" *-[#595959,plain]-> "hud\n1" HUD                      
+AchievementsScreen       "1" *-[#595959,plain]-> "manager\n1" AchievementManager       
+AchievementsScreen       "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+AchievementsScreen       "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+ActivationPackage         -[#000082,plain]-^  NetworkPackage           
+Animations               "1" *-[#595959,plain]-> "characterMoveAnimations\n*" Direction                
+AtomicGameVariable        -[#000082,plain]-^  GameVariable             
+Attack                   "1" *-[#595959,plain]-> "sender\n1" Fighter                  
+AuthenticatedPackage      -[#000082,plain]-^  NetworkPackage           
+Boosters                 "1" *-[#595959,plain]-> "allBoosters\n*" BoosterCardPile          
+Boosters                 "1" *-[#595959,plain]-> "lootboxes\n*" Lootbox                  
+Boosters                 "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+DevConsole               "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+DevConsole               "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+DragReceivingImage       "1" *-[#595959,plain]-> "b\n1" Boosters                 
+DynamicGameObject         -[#000082,plain]-^  GameObject               
+Enemy                    "1" *-[#595959,plain]-> "facing\n1" Direction                
+Enemy                    "1" *-[#595959,plain]-> "state\n1" EnemyState               
+Enemy                     -[#000082,plain]-^  Fighter                  
+Enemy                    "1" *-[#595959,plain]-> "player\n1" Player                   
+EntryPoint                -[#000082,plain]-^  StaticGameObject         
+ExitPoint                 -[#000082,plain]-^  StaticGameObject         
+FieldManager             "1" *-[#595959,plain]-> "root\n1" GameVariable             
+FieldManager             "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+Fighter                  "1" *-[#595959,plain]-> "outgoingAttack\n1" Attack                   
+Fighter                   -[#000082,plain]-^  DynamicGameObject        
+Fighter                   -[#008200,dashed]-^  Sufferable               
+GameMenu                 "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+GameMenu                 "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+GameMenu                 "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+GameObject               "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+GameOverScreen           "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+GameOverScreen           "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+GameScreen               "1" *-[#595959,plain]-> "achievementManager\n1" AchievementManager       
+GameScreen               "1" *-[#595959,plain]-> "dynamicObjects\n*" DynamicGameObject        
+GameScreen               "1" *-[#595959,plain]-> "grid\n*" GridPos                  
+GameScreen               "1" *-[#595959,plain]-> "hud\n1" HUD                      
+GameScreen               "1" *-[#595959,plain]-> "activeHeart\n1" Heart                    
+GameScreen               "1" *-[#595959,plain]-> "currentKey\n1" KeyType                  
+GameScreen               "1" *-[#595959,plain]-> "lightningZone\n1" LightningZone            
+GameScreen               "1" *-[#595959,plain]-> "generator\n1" MazeGenerator            
+GameScreen               "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+GameScreen               "1" *-[#595959,plain]-> "player\n1" Player                   
+GameScreen               "1" *-[#595959,plain]-> "progression\n1" PlayerProgression        
+GameScreen               "1" *-[#595959,plain]-> "grid\n*" StaticGameObject         
+GameVariableCategory     "1" *-[#595959,plain]-> "children\n*" GameVariable             
+GameVariableCategory      -[#000082,plain]-^  GameVariable             
+HUD                      "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+Heart                     -[#000082,plain]-^  StaticGameObject         
+Heart                     -[#008200,dashed]-^  Touchable                
+HelpScreen               "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+HelpScreen               "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+IronManShieldTrap         -[#000082,plain]-^  Trap                     
+Key                       -[#000082,plain]-^  StaticGameObject         
+Key                       -[#008200,dashed]-^  Touchable                
+LeaderboardManager       "1" *-[#595959,plain]-> "scores\n*" ScoreEntry               
+LeaderboardRequest        -[#000082,plain]-^  NetworkRequest           
+LeaderboardRequest       "1" *-[#595959,plain]-> "scores\n*" ScoreEntry               
+LeaderboardScreen        "1" *-[#595959,plain]-> "leaderboard\n1" LeaderboardManager       
+LeaderboardScreen        "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+LeaderboardScreen        "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+LevelPreviewScreen       "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+LightningZone            "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+Lobby                    "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+Lobby                    "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+LoginPackage              -[#000082,plain]-^  NetworkPackage           
+LoginResponsePackage      -[#000082,plain]-^  NetworkPackage           
+LoginScreen              "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+Main                     "1" *-[#595959,plain]-> "rootContainer\n1" ScoreContainer           
+Main                     "1" *-[#595959,plain]-> "users\n*" User                     
+MapSelection             "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+MapSelection             "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+MazeGenerator            "1" *-[#595959,plain]-> "queuedObjects\n*" GameObject               
+MazeGenerator            "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+MazeRunnerGame           "1" *-[#595959,plain]-> "achievementManager\n1" AchievementManager       
+MazeRunnerGame           "1" *-[#595959,plain]-> "boosters\n1" Boosters                 
+MazeRunnerGame           "1" *-[#595959,plain]-> "console\n1" DevConsole               
+MazeRunnerGame           "1" *-[#595959,plain]-> "gameScreen\n1" GameScreen               
+MazeRunnerGame           "1" *-[#595959,plain]-> "collectedStones\n*" KeyType                  
+MazeRunnerGame           "1" *-[#595959,plain]-> "leaderboardManager\n1" LeaderboardManager       
+MazeRunnerGame           "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+MazeRunnerGame           "1" *-[#595959,plain]-> "loginScreen\n1" LoginScreen              
+MazeRunnerGame           "1" *-[#595959,plain]-> "menuScreen\n1" MenuScreen               
+MazeRunnerGame           "1" *-[#595959,plain]-> "networker\n1" NetworkHandler           
+MazeRunnerGame           "1" *-[#595959,plain]-> "playerProgression\n1" PlayerProgression        
+MazeWall                  -[#000082,plain]-^  StaticGameObject         
+MenuScreen               "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+MenuScreen               "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+NetworkHandler           "1" *-[#595959,plain]-> "incomingPackages\n*" NetworkPackage           
+NetworkHandler           "1" *-[#595959,plain]-> "requestMap\n*" NetworkRequest           
+NetworkRequest           "1" *-[#595959,plain]-> "sendPackage\n1" NetworkPackage           
+Player                   "1" *-[#595959,plain]-> "facing\n1" Direction                
+Player                    -[#000082,plain]-^  Fighter                  
+Player                   "1" *-[#595959,plain]-> "progression\n1" PlayerProgression        
+PlayerProgression        "1" *-[#595959,plain]-> "skillTree\n1" SkillTree                
+PowerUp                   -[#000082,plain]-^  StaticGameObject         
+PowerUp                   -[#008200,dashed]-^  Touchable                
+RegisterPackage           -[#000082,plain]-^  LoginPackage             
+RegisterResponsePackage   -[#000082,plain]-^  NetworkPackage           
+ScoreContainer           "1" *-[#595959,plain]-> "scores\n*" ScoreEntry               
+ScoreDeliveryPackage      -[#000082,plain]-^  NetworkPackage           
+ScoreDeliveryPackage     "1" *-[#595959,plain]-> "scores\n*" ScoreEntry               
+ScorePackage              -[#000082,plain]-^  AuthenticatedPackage     
+ScorePackage             "1" *-[#595959,plain]-> "score\n1" ScoreEntry               
+ScoreRankingPackage       -[#000082,plain]-^  NetworkPackage           
+ScoreRequestPackage       -[#000082,plain]-^  AuthenticatedPackage     
+SettingsScreen           "1" *-[#595959,plain]-> "achievementsScreen\n1" AchievementsScreen       
+SettingsScreen           "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+SettingsScreen           "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+ShapePlaceMazeGenerator  "1" *-[#595959,plain]-> "placedObjects\n*" GridPos                  
+ShapePlaceMazeGenerator   -[#000082,plain]-^  MazeGenerator            
+ShieldPowerUp             -[#000082,plain]-^  PowerUp                  
+SimpleFileMazeGenerator   -[#000082,plain]-^  MazeGenerator            
+SkillTreeNode            "1" *-[#595959,plain]-> "type\n1" SkillType                
+SkillTreeNodeActor       "1" *-[#595959,plain]-> "node\n1" SkillTreeNode            
+SkillTreeScreen          "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+SkillTreeScreen          "1" *-[#595959,plain]-> "progression\n1" PlayerProgression        
+SkillTreeScreen          "1" *-[#595959,plain]-> "tree\n1" VisualSkillTree          
+SpeedPowerUp              -[#000082,plain]-^  PowerUp                  
+StaticGameObject          -[#000082,plain]-^  GameObject               
+SurvivalModePreview      "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+TokenTestPackage          -[#000082,plain]-^  AuthenticatedPackage     
+TokenTestResponsePackage  -[#000082,plain]-^  NetworkPackage           
+Trap                      -[#000082,plain]-^  StaticGameObject         
+Trap                      -[#008200,dashed]-^  Touchable                
+VictoryScreen            "1" *-[#595959,plain]-> "lobby\n1" Lobby                    
+VictoryScreen            "1" *-[#595959,plain]-> "game\n1" MazeRunnerGame           
+VisualSkillTree          "1" *-[#595959,plain]-> "nodes\n*" SkillTreeNode            
+@enduml
