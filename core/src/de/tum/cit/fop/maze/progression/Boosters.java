@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.Lobby;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
 import java.util.*;
@@ -62,6 +63,7 @@ public class Boosters implements Screen {
     private Image backgroundOverlay;
     private Texture backgroundTexture;
     private Image backgroundImage;
+    private Lobby lobby;
 
 
 
@@ -117,6 +119,7 @@ public class Boosters implements Screen {
         map.fill();
         transparentScreen = new Texture(map);
         map.dispose();
+        this.lobby = new Lobby(game);
 
         setupLootboxes();
         updateStats();
@@ -358,7 +361,7 @@ public class Boosters implements Screen {
 
             mainTable = new Table();
         mainTable.setFillParent(true);
-        backButton = new TextButton("Back",game.getButtonSkin());
+        backButton = new TextButton("Back",lobby.getSkin());
         backButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 game.goToLobby();

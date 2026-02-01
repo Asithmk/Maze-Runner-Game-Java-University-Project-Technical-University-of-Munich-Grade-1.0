@@ -40,6 +40,7 @@ public class LoginScreen implements Screen {
     private int visualState = 0;
 
     private String currentRunningRequestId;
+    private Lobby lobby;
 
     /**
      * Initialize background and the stage
@@ -47,6 +48,7 @@ public class LoginScreen implements Screen {
     public LoginScreen() {
         this.backgroundTexturelob = new Texture(Gdx.files.internal("NewBack_.png"));
         stage = new Stage(new ScreenViewport());
+        this.lobby = new Lobby(FieldManager.game);
     }
 
 
@@ -80,7 +82,7 @@ public class LoginScreen implements Screen {
         warningTable.top();
         stage.addActor(warningTable);
 
-        TextButton back = new TextButton("Back",FieldManager.game.getButtonSkin());
+        TextButton back = new TextButton("Back", lobby.getSkin());
         back.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -95,7 +97,7 @@ public class LoginScreen implements Screen {
                 case 0->"Register instead";
                 case 1->"Activate instead";
                 default->"Login instead";
-            },FieldManager.game.getButtonSkin());
+            },lobby.getSkin());
             toggleButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -105,7 +107,7 @@ public class LoginScreen implements Screen {
                 }
             });
             topRight.setFillParent(true);
-            topRight.add(toggleButton).width(120).height(50).padTop(30).padRight(20);
+            topRight.add(toggleButton).width(220).height(50).padTop(30).padRight(20);
             topRight.top().right();
             stage.addActor(topRight);
 
@@ -145,7 +147,7 @@ public class LoginScreen implements Screen {
                 }
             });
 
-            TextButton button = new TextButton(titleText,FieldManager.game.getButtonSkin());
+            TextButton button = new TextButton(titleText, lobby.getSkin());
             button.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {

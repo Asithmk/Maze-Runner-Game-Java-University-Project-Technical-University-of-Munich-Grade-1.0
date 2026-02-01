@@ -38,6 +38,7 @@ public class SkillTreeScreen implements Screen {
     private Texture backgroundTexture;
     private Texture overlayTexture;
     private SpriteBatch batch;
+    private Lobby lobby;
 
     /**
      * Constructs a new {@code SkillTreeScreen}.
@@ -50,6 +51,7 @@ public class SkillTreeScreen implements Screen {
         this.tree = new VisualSkillTree();
         this.progression = game.getPlayerProgression();
         this.shapeRenderer = new ShapeRenderer();
+        this.lobby = new Lobby(game);
     }
 
     /**
@@ -101,7 +103,7 @@ public class SkillTreeScreen implements Screen {
         }
 
 
-        TextButton back = new TextButton("Back", game.getButtonSkin());
+        TextButton back = new TextButton("Back", lobby.getSkin());
         back.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
