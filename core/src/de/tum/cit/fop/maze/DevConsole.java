@@ -249,11 +249,13 @@ public class DevConsole extends Window {
             }
             if (words.length >= 1) {
 
-                // var command for viewing and manipulating variables
-                if (words[0].equals("var")) { // var
+                /** var command for viewing and manipulating variables
+                 *
+                 */
+                if (words[0].equals("var")) {
                     if (words.length <= 1) return helpMap.get("var");
                     if (onlineMode) throw new OnlineModeException();
-                    if (words[1].equals("set")) { // var set
+                    if (words[1].equals("set")) {
                         if (words.length == 4) {
                             String path = words[2];
                             if (setVariableValue_FromString(path, words[3])) {
@@ -261,19 +263,19 @@ public class DevConsole extends Window {
                             }
                         }
                         throw new CommandSyntaxException(command,"var set [path] [value]");
-                    } else if (words[1].equals("?")) { // var ?
+                    } else if (words[1].equals("?")) {
                         if (words.length <= 3) {
                             String path = words.length == 2 ? "" : words[2];
                             return getVariableDescription(path);
                         }
                         throw new CommandSyntaxException(command,"var ? [path]");
-                    } else if (words[1].equals("get")) { // var get
+                    } else if (words[1].equals("get")) {
                         if (words.length <= 3) {
                             String path = words.length == 2 ? "" : words[2];
                             return getValueAsStringFromPath(path);
                         }
                         throw new CommandSyntaxException(command,"var get [path]");
-                    } else if (words[1].equals("reset")) { // var reset
+                    } else if (words[1].equals("reset")) {
                         if (words.length <= 3) {
                             String path = words.length == 2 ? "" : words[2];
                             resetValuesFromPath(path);
@@ -285,8 +287,10 @@ public class DevConsole extends Window {
                     }
                 }
 
-                // Clear command for clearing the console
-                else if (words[0].equals("clear")) { // clear
+                /** Clear command for clearing the console
+                 *
+                 */
+                else if (words[0].equals("clear")) {
                     if (words.length == 1) {
                         textOutput.setText("");
                         updateScrollbar();
@@ -295,8 +299,10 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,"clear");
                 }
 
-                // replay command (=restart in Esc-Menu)
-                else if (words[0].equals("replay")) { // replay
+                /** replay command (=restart in Esc-Menu)
+                 *
+                 */
+                else if (words[0].equals("replay")) {
                     if (words.length == 1) {
                         game.replay();
                         return "Restarted game!";
@@ -304,7 +310,10 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,"replay");
                 }
 
-                // instantly give the key to the player and remove it from the map
+                /**
+                 * instantly give the key to the player and remove it from the map
+                  */
+
                 else if (words[0].equals("givekey")) {
                     if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
@@ -315,7 +324,6 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,"givekey");
                 }
 
-                // teleport to the exit
                 else if (words[0].equals("tpexit")) {
                     if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();
@@ -326,7 +334,6 @@ public class DevConsole extends Window {
                     throw new CommandSyntaxException(command,"tpexit");
                 }
 
-                // teleport to given position
                 else if (words[0].equals("tp")) {
                     if (onlineMode) throw new OnlineModeException();
                     if (getIntValueFromPath(Field.Cheats.path)==0) throw new NoPermissionException();

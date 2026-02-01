@@ -52,9 +52,18 @@ public class BoosterCardPile {
     private final BoosterType bType;
     private final BoosterQuality bQual;
 
-    private int count = 1; // How many cards does the player own?
-    private int countSelected=0; // How many cards of this one are currently in the loadout
-    private int chosenCount = 0; // How many cards of this one are currently chosen for lootbox purchase
+    /**
+     * How many cards does the player own?
+     */
+    private int count = 1;
+    /**
+     * How many cards of this one are currently in the loadout
+     */
+    private int countSelected=0;
+    /**
+     * How many cards of this one are currently chosen for lootbox purchase
+     */
+    private int chosenCount = 0;
 
     private final TextureRegion texture;
     private final Image image;

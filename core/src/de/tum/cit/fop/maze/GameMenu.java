@@ -146,7 +146,7 @@ public class GameMenu implements Screen {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 
         batch.begin();
-        batch.setColor(0, 0, 0, 0.65f); // dark overlay
+        batch.setColor(0, 0, 0, 0.65f);
         batch.draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.setColor(1, 1, 1, 1);
         batch.end();

@@ -69,8 +69,14 @@ public class Boosters implements Screen {
      * Models the screen state
      */
     private enum Mode {
-        LOADOUT, // In Loadout mode, the user can select up to five boosters, which will be active during gameplay
-        LOOTBOX // In Lootbox mode, the user can puy lootboxes and view the addicting opening
+        /**
+         * In Loadout mode, the user can select up to five boosters, which will be active during gameplay
+         */
+        LOADOUT,
+        /**
+         * In Lootbox mode, the user can puy lootboxes and view the addicting opening
+         */
+        LOOTBOX
     }
     private Mode currentMode = Mode.LOADOUT;
 
@@ -337,7 +343,7 @@ public class Boosters implements Screen {
 
 
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            pixmap.setColor(0f, 0f, 0f, 0.5f); // dark overlay
+            pixmap.setColor(0f, 0f, 0f, 0.5f);
             pixmap.fill();
             Texture overlayTexture = new Texture(pixmap);
             pixmap.dispose();

@@ -179,8 +179,6 @@ public class Lobby implements Screen {
         Label title = new Label("Infinity Hunt", game.getSkin(), "title");
         table.add(title).padBottom(50).row();
 
-        // Inventory Button (Top Right)
-
 
         ImageButton circleButton = new ImageButton(getStyleFromPath("skillTreeButton.png"));
         circleButton.addListener(new ClickListener() {
@@ -295,7 +293,6 @@ public class Lobby implements Screen {
 
         table.add(startButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(resumeButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
-        //table.add(restartButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(leaderboardButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(achievementsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();
         table.add(settingsButton).width(buttonWidth).height(buttonHeight).padBottom(10).row();

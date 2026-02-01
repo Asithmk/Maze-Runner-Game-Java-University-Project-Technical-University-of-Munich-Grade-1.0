@@ -85,7 +85,7 @@ public class MapSelection implements Screen {
 
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(0, 0, 0, 0.45f); // 45% darkness
+        pixmap.setColor(0, 0, 0, 0.45f);
         pixmap.fill();
 
         overlayTexture = new Texture(pixmap);
@@ -178,7 +178,6 @@ public class MapSelection implements Screen {
         survivalMode.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // Open the Survival Mode Preview dialogue first
                 game.setScreen(new SurvivalModePreview(game));
             }
         });

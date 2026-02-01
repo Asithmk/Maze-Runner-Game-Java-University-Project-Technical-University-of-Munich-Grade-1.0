@@ -2,6 +2,8 @@ package de.tum.cit.fop.mazeserver;
 import java.net.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -14,7 +16,7 @@ import de.tum.cit.fop.network.*;
  */
 public class Main {
 
-    private final Map<String,User> users = new HashMap<>(); // ID -> User
+    private final Map<String,User> users = new HashMap<>();
     private final Map<String,User> newPendingUsers = new HashMap<>();
 
     private ScoreContainer rootContainer;
@@ -26,6 +28,7 @@ public class Main {
     private static final String usersPath = "users.csv";
     private static final String scoresPath = "scores.bin";
     private static final String validationOutput = "codes.txt";
+    private static final String whitelist = "whitelist.txt";
     private static final Random rng = new Random();
 
     private final boolean automaticEmailRegistering = false;
@@ -49,7 +52,7 @@ public class Main {
      * @return The user with this email address if found
      */
     public User findUserWithMail(String email) {
-        String mail = makeEmailEqual(email);
+        String mail = whiteListed(email) ? email : makeEmailEqual(email);
         for (User u :users.values()) {
             if (u.getEmail().equals(mail)) {
                 return u;
@@ -100,6 +103,16 @@ public class Main {
         return null;
     }
 
+    public boolean whiteListed(String s) {
+        try {
+            String[] fileString = Files.readString(Paths.get(whitelist),StandardCharsets.UTF_8).split("\n");
+            for (String str : fileString) {
+                if (str.equals(s)) return true;
+            }
+        } catch (IOException ignored) {}
+        return false;
+    }
+
     public String makeEmailEqual(String email) {
         return email.substring(0,7)+"@tum.de";
     }
@@ -129,13 +142,14 @@ public class Main {
             if (o instanceof LoginPackage login) {
                 if (o instanceof RegisterPackage register) {
                     String email = register.getEmailText();
+                    boolean isWhiteListed = whiteListed(email);
                     Matcher emailMatcher = emailPattern.matcher(email);
                     RegisterResponsePackage response = new RegisterResponsePackage(register.getId());
-                    if (!emailMatcher.matches()) {
+                    if (!emailMatcher.matches() && !isWhiteListed) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_MAIL);
                     } else if (findUserWithMail(email) != null || findMailInPendingUsers(email) != null) {
                         response.setState(RegisterResponsePackage.RegisterState.ALREADY_REGISTERED);
-                    }else if (register.getPassword().length() < 6) {
+                    } else if (register.getPassword().length() < 6) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_PASSWORD);
                     } else if (!usernamePattern.matcher(register.getUsername()).matches()) {
                         response.setState(RegisterResponsePackage.RegisterState.INVALID_USERNAME);
@@ -145,17 +159,22 @@ public class Main {
                         response.setState(automaticEmailRegistering ? RegisterResponsePackage.RegisterState.SUCCESS :
                                 RegisterResponsePackage.RegisterState.AUTOMATIC_DISABLED);
                         try {
-                            User u = new User(makeEmailEqual(email), User.hash(register.getPassword()), UUID.randomUUID().toString(), register.getUsername());
+                            String mailToUse = email;
+                            if (!isWhiteListed) {
+                                mailToUse = makeEmailEqual(email);
+                            }
+                            User u = new User(mailToUse, User.hash(register.getPassword()), UUID.randomUUID().toString(), register.getUsername());
                             byte[] random = new byte[4];
                             rng.nextBytes(random);
                             u.setActivationCode(User.bytesToHex(random));
-                            newPendingUsers.put(u.getActivationCode(),u);
+                            newPendingUsers.put(u.getActivationCode(), u);
                             if (automaticEmailRegistering) {
                                 System.err.println("Automatic email registering is not implemented yet!");
                             }
-                            validationQueue.add(ScoreEntry.dateFormatter.format(new Date())+
-                                    ": "+u.getEmail() +" - '"+u.getUserName()+"': "+u.getActivationCode());
-                        } catch (NoSuchAlgorithmException ignored) {}
+                            validationQueue.add(ScoreEntry.dateFormatter.format(new Date()) +
+                                    ": " + u.getEmail() + " - '" + u.getUserName() + "': " + u.getActivationCode());
+                        } catch (NoSuchAlgorithmException ignored) {
+                        }
                     }
                     out.writeObject(response);
                     out.flush();
@@ -165,7 +184,7 @@ public class Main {
                     Matcher emailMatcher = emailPattern.matcher(enteredText);
                     Matcher tumIdentMatcher = tumIdentifierPattern.matcher(enteredText);
                     User user;
-                    if (emailMatcher.matches()) {
+                    if (emailMatcher.matches() || whiteListed(enteredText)) {
                         user = findUserWithMail(enteredText);
                     } else if (tumIdentMatcher.matches()) {
                         user = findUserWithIdent(enteredText);
@@ -436,9 +455,10 @@ public class Main {
 
 
         BufferedReader inReader = new BufferedReader(new InputStreamReader(System.in));
-
-        while (!inReader.readLine().equals("stop")) {
+        String input = inReader.readLine();
+        while (input==null || !input.equals("stop")) {
             Thread.sleep(500);
+            input = inReader.readLine();
         }
         m.running = false;
     }

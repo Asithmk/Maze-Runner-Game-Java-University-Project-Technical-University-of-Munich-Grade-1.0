@@ -48,8 +48,8 @@ public class IronManShieldTrap extends Trap {
      */
     public IronManShieldTrap(GameScreen gameScreen, int x, int y) {
         super(gameScreen, x, y);
-        this.usesLeft = -1;       // unlimited uses
-        this.damageTickTime = -1.0f; // no recurring damage
+        this.usesLeft = -1;
+        this.damageTickTime = -1.0f;
         texture = new TextureRegion(new Texture(Gdx.files.internal("ironman.png")));
     }
 
@@ -89,7 +89,6 @@ public class IronManShieldTrap extends Trap {
      */
     @Override
     public void touch(DynamicGameObject obj) {
-        // No direct touch behavior
     }
 
     /**

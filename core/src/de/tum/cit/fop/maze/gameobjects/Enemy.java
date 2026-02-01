@@ -173,7 +173,7 @@ public class Enemy extends Fighter {
                 return i;
             }
         }
-        return -1; // Will not happen
+        return -1;
     }
 
     public void initializePlayer(Player p) {

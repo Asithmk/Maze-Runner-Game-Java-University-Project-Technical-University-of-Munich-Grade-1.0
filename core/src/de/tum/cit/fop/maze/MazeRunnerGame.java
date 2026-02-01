@@ -37,7 +37,6 @@ public class MazeRunnerGame extends Game {
     }
 
     NativeFileChooser fileChooser;
-    // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
     GameScreen oldGameScreen;
@@ -63,14 +62,10 @@ public class MazeRunnerGame extends Game {
     private float zoom = 0.75f;
 
 
-    // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
 
-    // UI Skin
     private Skin skin;
 
-    // Character animation downwards
-    private Animation<TextureRegion> characterDownAnimation;
     private AchievementManager  achievementManager;
     private Skin buttonSkin;
 
@@ -109,8 +104,8 @@ public class MazeRunnerGame extends Game {
         FieldManager.game = this;
 
         this.achievementManager = new AchievementManager();
-        spriteBatch = new SpriteBatch(); // Create SpriteBatch
-        skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
+        spriteBatch = new SpriteBatch();
+        skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json"));
         Animations.loadAnimations();
         KeyBindings.load();
         initializeButtonSkin();
@@ -142,7 +137,7 @@ public class MazeRunnerGame extends Game {
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("music/GitarrenQuartett.mp3"));
 
 
-        goToMenu(); // Navigate to the menu screen
+        goToMenu();
     }
 
     public NetworkHandler getNetworker() {
@@ -154,12 +149,21 @@ public class MazeRunnerGame extends Game {
      * @param music: The music to play
      */
     public void playMusic(Music music) {
-        if (music == backgroundMusic && backgroundMusic.isPlaying()) return; // Dont reset the music if already running
-        if (backgroundMusic != null) { // pause music if possible
+        /**
+         * Dont reset the music if already running
+         */
+        if (music == backgroundMusic && backgroundMusic.isPlaying()) return;
+        /**
+         * pause music if possible
+         */
+        if (backgroundMusic != null) {
             if (backgroundMusic == menuMusic)  backgroundMusic.stop(); else backgroundMusic.pause();
         }
         backgroundMusic = music;
-        backgroundMusic.setVolume(musicVolumne); // adjust the volume to the general musicVolume
+        /**
+         * adjust the volume to the general musicVolume
+         */
+        backgroundMusic.setVolume(musicVolumne);
         backgroundMusic.setLooping(false);
         backgroundMusic.play();
         backgroundMusic.setOnCompletionListener(music1 -> musicDone());
@@ -244,10 +248,10 @@ public class MazeRunnerGame extends Game {
      * Switches to the menu screen.
      */
     public void goToMenu() {
-        this.setScreen(new MenuScreen(this)); // Set the current screen to MenuScreen
+        this.setScreen(new MenuScreen(this));
         playMusic(menuMusic);
         if (gameScreen != null) {
-            gameScreen.dispose(); // Dispose the game screen if it exists
+            gameScreen.dispose();
             gameScreen = null;
         }
         if (lobby != null) {
@@ -432,7 +436,7 @@ public class MazeRunnerGame extends Game {
 
     public void disposeAll() {
         if (menuScreen != null) {
-            menuScreen.dispose(); // Dispose the menu screen if it exists
+            menuScreen.dispose();
             menuScreen = null;
         }
         oldGameScreen = gameScreen;
@@ -488,15 +492,14 @@ public class MazeRunnerGame extends Game {
      */
     @Override
     public void dispose() {
-        getScreen().hide(); // Hide the current screen
-        getScreen().dispose(); // Dispose the current screen
-        spriteBatch.dispose(); // Dispose the spriteBatch
-        skin.dispose(); // Dispose the skin
+        getScreen().hide();
+        getScreen().dispose();
+        spriteBatch.dispose();
+        skin.dispose();
         backgroundMusic.dispose();
         if (networker != null) networker.stop();
     }
 
-    // Getter methods
     public Skin getSkin() {
         return skin;
     }

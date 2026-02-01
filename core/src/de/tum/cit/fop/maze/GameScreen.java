@@ -205,7 +205,7 @@ private static Texture backgroundback;
 
 
         Pixmap circlePixmap = new Pixmap(64, 64, Pixmap.Format.RGBA8888);
-        circlePixmap.setColor(0.7f, 0f, 0f, 1f); // Blood Red
+        circlePixmap.setColor(0.7f, 0f, 0f, 1f);
         circlePixmap.fillCircle(32, 32, 20);
         for (int r = 20; r < 32; r++) {
             float alpha = (32 - r) / 12f;
@@ -226,7 +226,7 @@ private static Texture backgroundback;
         circlePixmap1.dispose();
 
         Pixmap dotPixmap = new Pixmap(4, 4, Pixmap.Format.RGBA8888);
-        dotPixmap.setColor(0.9f, 0f, 0f, 1f); // Bright Red
+        dotPixmap.setColor(0.9f, 0f, 0f, 1f);
         dotPixmap.fill();
         this.whitePixelTexture = new Texture(dotPixmap);
         Sprite whitePixelSprite = new Sprite(whitePixelTexture);
@@ -582,7 +582,10 @@ private static Texture backgroundback;
     public void tickEntities(float delta) {
         if (player != null && !playerHidden) {
             player.handleCombat();
-            player.handleInputs(); // After going to the exit, when disintegration happens, player will become null
+            player.handleInputs();
+            /**
+             * After going to the exit, when disintegration happens, player will become null
+             */
             if (player == null) return;
             player.tick(delta);
             survivalTimer += delta;
@@ -687,10 +690,9 @@ private static Texture backgroundback;
      */
     public void renderDynamicGameObjects(SpriteBatch batch,float delta) {
         batch.setShader(disintegrationShaderProgram);
-        // Draw dynamic objects
         for (DynamicGameObject dynObj : dynamicObjects) {
             if (dynObj instanceof Enemy) {
-                dynObj.draw(batch); // beginning and ending batch itself
+                dynObj.draw(batch);
             }
         }
 
@@ -781,7 +783,7 @@ private static Texture backgroundback;
             gameTime += delta;
         }
 
-        game.disposePreviousScreen(); // If there was a previous screen, it can now be removed, as this one obviously replaced it
+        game.disposePreviousScreen();
 
         if (generator != null && generator.hasNext()) {
             revealCountdown -= delta;
@@ -825,7 +827,7 @@ private static Texture backgroundback;
 
         batch.end();
 
-        renderDynamicGameObjects(batch,delta); // begins batch
+        renderDynamicGameObjects(batch,delta);
 
         if (deathEffectStarted) {
             deathEffect.update(delta);
@@ -849,7 +851,6 @@ private static Texture backgroundback;
         renderDisintegration(batch);
         game.getConsole().render();
 
-        // Trigger Death
         if (player != null && player.getHealth() <= 0 && !deathEffectStarted) {
             if (lightningZone != null) lightningZone.stopSound();
 
@@ -976,7 +977,6 @@ private static Texture backgroundback;
             }
         }
         heartSpawnTimer += delta;
-        // New heart every 15s
         float HEART_SPAWN_INTERVAL = 1f;
         if (heartSpawnTimer >= HEART_SPAWN_INTERVAL) {
             spawnRandomHeart();
@@ -1063,7 +1063,7 @@ private static Texture backgroundback;
      * @return Whether the gridPos is empty and can possibly be moved to. Returns false if off map
      */
     public boolean isPosEmpty(GridPos gp) {
-        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false; // Out of map bounds
+        if (gp.x() < 0 || gp.y() < 0 || gp.x() > maxX || gp.y() > maxY) return false;
         if (grid.containsKey(gp) && grid.get(gp).hasCollision()) {
             return false;
         }

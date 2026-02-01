@@ -45,7 +45,7 @@ public abstract class FieldManager {
     private static FileHandle writeFile;
 
     public static GameVariable root;
-    public static GameVariable reference; // Read only tree initialize from internal files
+    public static GameVariable reference;
 
     private static final JsonReader reader = new JsonReader();
 

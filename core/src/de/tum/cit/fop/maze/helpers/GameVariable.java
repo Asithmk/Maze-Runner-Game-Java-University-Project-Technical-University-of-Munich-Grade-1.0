@@ -105,7 +105,7 @@ public abstract class GameVariable {
                     if (data.get(i).isObject()) {
                         GameVariable nVar = GameVariable.fromJson(data.get(i),cat.getFullPath(),data.get(i).name);
                         String name = data.get(i).name.toLowerCase();
-                        if (nVar != null) // VarType is probably unknown, thus do not add it to children
+                        if (nVar != null)
                             cat.getChildren().put(name,nVar);
                         else
                             Gdx.app.error("FieldManager","Error when parsing variable at path "+path+". Serializer returned null! Suspecting unknown variable type in json.");

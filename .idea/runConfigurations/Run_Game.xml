@@ -3,10 +3,14 @@
     <option name="ALTERNATIVE_JRE_PATH" value="17" />
     <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <option name="MAIN_CLASS_NAME" value="de.tum.cit.fop.maze.DesktopLauncher" />
-    <module name="fopws2526projectfop-legionzerof12.desktop.main" />
+    <module name="fopws2526projectfop-legionzero.desktop.main" />
     <extension name="coverage">
       <pattern>
         <option name="PATTERN" value="de.tum.cit.ase.maze.*" />
+        <option name="ENABLED" value="false" />
+      </pattern>
+      <pattern>
+        <option name="PATTERN" value="de.tum.cit.fop.maze.DesktopLauncher" />
         <option name="ENABLED" value="true" />
       </pattern>
     </extension>

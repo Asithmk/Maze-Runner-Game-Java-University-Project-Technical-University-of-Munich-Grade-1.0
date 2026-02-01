@@ -281,7 +281,7 @@ public class Player extends Fighter {
 
     @Override
     public boolean canAttackNow(Attack.AttackType type) {
-        return (int)(Math.min((Attack.getStaminaUsage(type,0f)*maxStam),15)) <= stam || getCombo() > 15; // Subtract combo afterwards
+        return (int)(Math.min((Attack.getStaminaUsage(type,0f)*maxStam),15)) <= stam || getCombo() > 15;
     }
 
 
@@ -339,15 +339,15 @@ public class Player extends Fighter {
 
         isSprinting = KeyBindings.isKeyPressed(KeyBindings.KeyBind.RUN);
 
-        if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) { // Still holding the key for the same direction
+        if ((nextFacing != Direction.NOWHERE) && Gdx.input.isKeyPressed(nextFacing.associatedKey)) {
 
-        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.UP)) { // not holding key anymore, but pressing UP
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.UP)) {
             nextFacing = Direction.UP;
-        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.DOWN)) { // ..., but pressing DOWN
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.DOWN)) {
             nextFacing = Direction.DOWN;
-        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.LEFT)) { // ..., but pressing LEFT
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.LEFT)) {
             nextFacing = Direction.LEFT;
-        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.RIGHT)) { // ..., but pressing RIGHT
+        } else if (KeyBindings.isKeyPressed(KeyBindings.KeyBind.RIGHT)) {
             nextFacing = Direction.RIGHT;
         } else {
             nextFacing = Direction.NOWHERE;

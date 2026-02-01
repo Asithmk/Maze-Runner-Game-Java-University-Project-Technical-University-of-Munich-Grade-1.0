@@ -162,7 +162,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      * @return true if empty, false if not
      */
     public boolean isPosEmpty(GridPos gp) {
-        if (gp.x() < 1 || gp.x() >= maze_width-1 || gp.y() < 1 || gp.y() >= maze_height-1) { // Account for the maze wall, which is one block in from the actual edge
+        if (gp.x() < 1 || gp.x() >= maze_width-1 || gp.y() < 1 || gp.y() >= maze_height-1) {
             return false;
         }
         return !placedObjects.contains(gp);
@@ -179,7 +179,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
             GridPos neighbor = getAdjacent(gp,i);
             if (isPosEmpty(neighbor)) emptyCells.add(neighbor);
         }
-        if (emptyCells.size() < 2) return false; // less than one empty cell next to it -> cannot block anything
+        if (emptyCells.size() < 2) return false;
 
         Queue<GridPos> front = new LinkedList<>();
         Set<GridPos> checkedPositions = new HashSet<>();
@@ -221,7 +221,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
             boolean placed = false;
             while (c < MAX_TRIES && !placed) {
                 GridPos placementPos = new GridPos(rng.nextInt(maze_width),rng.nextInt(maze_height));
-                int rot = rng.nextInt(8); // Rotate/Mirror the shape.
+                int rot = rng.nextInt(8);
                 Set<GridPos> shape = shapes.get(rng.nextInt(shapes.size()));
 
                 boolean canBePlaced = true;
@@ -278,9 +278,8 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
      */
     private void placeKey() {
         final float distance_factor = 0.8f;
-        // Select a position approx 80% of max way from Entry
         int distance = (int)(entryDistanceMap.table.size()*distance_factor);
-        int index = rng.nextInt(entryDistanceMap.table.get(distance),entryDistanceMap.table.get(distance+1)); // Pick a random gridPos with this distance
+        int index = rng.nextInt(entryDistanceMap.table.get(distance),entryDistanceMap.table.get(distance+1));
         keyPos = entryDistanceMap.order.get(index);
         queuedObjects.add(new Key(gameScreen,keyPos.x(),keyPos.y()));
 
@@ -472,7 +471,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         }
         arr[0] = difficultyNumber;
         for (int i = 0; i<Enemy.order.length; i++) {
-            map.put(Enemy.order[i], randomClip(applyFallOff(i,arr[i],mul,difficultyNumber) * ((maze_width-2)*(maze_height-2)*ENEMIES_FACTOR))); // Put remaining as TonyStark
+            map.put(Enemy.order[i], randomClip(applyFallOff(i,arr[i],mul,difficultyNumber) * ((maze_width-2)*(maze_height-2)*ENEMIES_FACTOR)));
         }
         return map;
     }
@@ -524,15 +523,25 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
     private DistanceMap getDistances(Queue<GridPos> front) {
         ArrayList<GridPos> order = new ArrayList<>();
 
-        // Stores startIdx of the distances e.g. all positions with distances of 5 will start at orderIdx=table.get(5)
+        /**
+         * Stores startIdx of the distances e.g. all positions with distances of 5 will start at orderIdx=table.get(5)
+          */
+
         ArrayList<Integer> table = new ArrayList<>();
         table.add(0);
-        table.add(front.size()); // the first element (will be at idx front.size()) after the front will have distance of 1
+        /**
+         * the first element (will be at idx front.size()) after the front will have distance of 1
+         */
+        table.add(front.size());
         while (!front.isEmpty()) {
             GridPos gp = front.poll();
             int orderIdx = order.size();
-            if (table.get(table.size()-1) <= orderIdx) { // this is the first cell with the next distance
-                table.add(orderIdx+front.size()+1); // -> all nodes in front plus this one will have this distance, next distance starting frontSize + 1 further
+            if (table.get(table.size()-1) <= orderIdx) {
+                /**
+                 * this is the first cell with the next distance
+                 * -> all nodes in front plus this one will have this distance, next distance starting frontSize + 1 further
+                 */
+                table.add(orderIdx+front.size()+1);
             }
             order.add(gp);
             for (int i = 0; i<4; i++) {
@@ -582,7 +591,7 @@ public class ShapePlaceMazeGenerator extends MazeGenerator {
         path.add(pos);
         while (currDist > 0) {
             for (int i = 0; i<4; i++) {
-                GridPos neighbor = getAdjacent(currPos,(i+currDist)%4); // Add currDist to give it a bit of "randomness"
+                GridPos neighbor = getAdjacent(currPos,(i+currDist)%4);
                 boolean isCloser = false;
                 for (int idx = map.table.get(currDist-1); idx<map.table.get(currDist); idx++) {
                     if (neighbor.equals(map.order.get(idx))) {

@@ -29,18 +29,32 @@ public class ScoreContainer {
      * @param arr: The array that should be filled
      */
     public void getScorePage(int start,int remainingCount,ScoreEntry[] arr) {
-        if (start<length && start >= 0) { // Use scores from this container to fill arr
+        /**
+         * Use scores from this container to fill arr
+         */
+        if (start<length && start >= 0) {
             int count = Math.min(length - start, remainingCount);
             if (count >= 0) System.arraycopy(scores, start + 0, arr, 0 + arr.length - remainingCount, count);
             start = length;
             remainingCount = remainingCount - count;
         }
-        if (remainingCount>0) { // Still some more copying needed from next page
-            if (next == null ||start <0) { // fill with null
+        /**
+         * Still some more copying needed from next page
+         */
+        if (remainingCount>0) {
+            /**
+             * fill with null
+             */
+            if (next == null ||start <0) {
                 for (int i = arr.length-remainingCount; i<arr.length; i++) {
                     arr[i]=null;
                 }
-            } else { // use recursion on next container
+
+            }
+            /**
+             * use recursion on next container
+             */
+            else {
                 next.getScorePage(start-length,remainingCount,arr);
             }
         }
@@ -55,9 +69,9 @@ public class ScoreContainer {
         int b = length;
         while (a<b) {
             int mid = (a+b-1)/2;
-            if (arr[mid].compareTo(entry) >= 0) { // Place before
+            if (arr[mid].compareTo(entry) >= 0) {
                 b = mid-1;
-            } else { // place after
+            } else {
                 a = mid+1;
             }
         }
@@ -79,7 +93,7 @@ public class ScoreContainer {
             if (idx<length) shiftArray(idx);
             scores[idx] = entry;
             length++;
-            if (length==SIZE*2) { // Split
+            if (length==SIZE*2) {
                 ScoreEntry[] newArr = new ScoreEntry[2*SIZE];
                 System.arraycopy(scores,SIZE,newArr,0,SIZE);
                 ScoreContainer newContainer = new ScoreContainer(this,newArr,SIZE);

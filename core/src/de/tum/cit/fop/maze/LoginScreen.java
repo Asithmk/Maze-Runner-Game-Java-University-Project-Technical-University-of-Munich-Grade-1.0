@@ -196,7 +196,7 @@ public class LoginScreen implements Screen {
         if (usernameField.getText().isBlank()) {
             return "Can not login: Please check your input!";
         }
-        return getErrorMessage_login(); // Check email and password as well
+        return getErrorMessage_login();
     }
 
     /**
